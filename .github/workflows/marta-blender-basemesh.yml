@@ -13,6 +13,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: marta-sculpt-basemesh-art
+  cancel-in-progress: true
+
 jobs:
   sculpt-baseline:
     runs-on: ubuntu-24.04
@@ -23,6 +27,13 @@ jobs:
       ART_OUTPUT: "art/characters/marta/wip"
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install Blender headless runtime dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libopengl0 libgl1 libgl1-mesa-dri libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0
 
       - name: Download Blender 4.5 LTS executable
         shell: bash
@@ -62,10 +73,10 @@ jobs:
             --bundle /tmp/human-base-source/human_base_meshes_bundle.blend \
             --output "$ART_OUTPUT" 2>&1 | tee /tmp/marta-blender.log
           grep -q "MARTA_BASE_MESH_OK" /tmp/marta-blender.log
-          test -s "$ART_OUTPUT/Marta_CCO_Anatomical_Basemesh_v01.blend"
-          test -s "$ART_OUTPUT/Marta_CCO_Anatomical_Basemesh_v01_preview.glb"
+          test -s "$ART_OUTPUT/Marta_CC0_Anatomical_Basemesh_v01.blend"
+          test -s "$ART_OUTPUT/Marta_CC0_Anatomical_Basemesh_v01_preview.glb"
           python3 -m json.tool "$ART_OUTPUT/asset_provenance.json" >/dev/null
-          test "$(stat -c %s "$ART_OUTPUT/Marta_CCO_Anatomical_Basemesh_v01.blend")" -lt 90000000
+          test "$(stat -c %s "$ART_OUTPUT/Marta_CC0_Anatomical_Basemesh_v01.blend")" -lt 90000000
 
       - name: Verify provenance and that no false art approval is recorded
         shell: bash
