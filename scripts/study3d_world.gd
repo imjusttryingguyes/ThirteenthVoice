@@ -28,11 +28,7 @@ func _process(dt: float) -> void:
         marta_visual.rotation.y = sin(elapsed * 0.8) * 0.016
 
 func _mat(color: Color, rough: float = 1.0) -> StandardMaterial3D:
-    var m := StandardMaterial3D.new()
-    m.albedo_color = color
-    m.roughness = rough
-    m.metallic = 0.03 if rough > 0.6 else 0.55
-    return m
+    return Study3DPaint.make_material(color, 0.03 if rough > 0.6 else 0.55)
 
 func _box(parent: Node3D, name: String, at: Vector3, dimensions: Vector3, color: Color) -> MeshInstance3D:
     var mesh := BoxMesh.new()
