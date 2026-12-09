@@ -117,6 +117,37 @@ jobs:
           )
           test -s build/ThirteenthVoice-Windows-x64.zip
 
+      - name: Cache Chromium for visual smoke tests
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-1.58.2-v1
+
+      - name: Install Playwright browser
+        shell: bash
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium
+
+      - name: Capture live Godot Web screenshots
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --directory build/web > /tmp/demo-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          node tests/web_smoke.mjs
+
+      - name: Upload visual smoke screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-web-screenshots
+          path: build/screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Upload playable Windows build
         uses: actions/upload-artifact@v4
         with:
