@@ -85,7 +85,10 @@ jobs:
           assert p["Godot_integration_status"].startswith("Not integrated")
           for name in p["review_images"]:
               assert (out/name).stat().st_size > 3000
-          assert (out/p["output_blend"]).read_bytes()[:7] == b"BLENDER"
+          # Blender 4.5 compressed .blend files begin with a Zstandard frame.
+          # Uncompressed files begin with BLENDER; both are genuine native masters.
+          magic = (out/p["output_blend"]).open("rb").read(7)
+          assert magic == b"BLENDER" or magic[:4] == bytes.fromhex("28b52ffd"), "Unexpected .blend magic"
           assert (out/p["output_glb"]).read_bytes()[:4] == b"glTF"
           print("MARTA_B1_EDITABLE_FACE_STUDY_VERIFIED")
           PY
