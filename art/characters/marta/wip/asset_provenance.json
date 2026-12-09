@@ -1,5 +1,9 @@
 {
   "source": "https://mirror.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip",
+  "eye_centers_z_m": [
+    1.5528,
+    1.5528
+  ],
   "source_collection": "Body Female - Realistic",
   "license": "CC0 1.0",
   "role": "Anatomical sculpt starting point — NOT approved Marta",
