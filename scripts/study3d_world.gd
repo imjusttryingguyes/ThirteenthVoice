@@ -169,11 +169,11 @@ func _build() -> void:
     for i in range(8):
         var sx := -3.1 + float((i*17)%13)*.20
         var sz := -.96 + float((i*11)%7)*.20
-        var paper := _box(self,"DisplacedPaper",Vector3(sx,1.092,sz),Vector3(.38,.009,.52),CREAM)
+        var paper := _box(self,"DisplacedPaper",Vector3(sx,1.153,sz),Vector3(.38,.009,.52),CREAM)
         paper.rotation.y = float(i%5)*.16
-    _box(self,"OpenArchiveBook",Vector3(-1.0,1.11,-1.18),Vector3(.48,.055,.62),LINEN)
-    _box(self,"InkBottle",Vector3(-2.9,1.18,-1.58),Vector3(.24,.22,.22),INK)
-    _cylinder(self,"WaxStamp",Vector3(-.6,1.19,-.55),.26,.13,.13,BRASS)
+    _box(self,"OpenArchiveBook",Vector3(-1.0,1.185,-1.18),Vector3(.48,.055,.62),LINEN)
+    _box(self,"InkBottle",Vector3(-2.9,1.28,-1.58),Vector3(.24,.22,.22),INK)
+    _cylinder(self,"WaxStamp",Vector3(-.6,1.29,-.55),.26,.13,.13,BRASS)
     # Torn paper, shifted chair, stripped shelves: an invasive search, not decor.
     var chair := _solid("MovedChair",Vector3(-1.5,.56,1.9),Vector3(.78,1.12,.7),LEATHER)
     _box(chair,"ChairBack",Vector3(0,.50,-.27),Vector3(.79,.92,.16),WOOD)
