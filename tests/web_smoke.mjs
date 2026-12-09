@@ -45,13 +45,14 @@ try {
     });
     assert(state.canvasWidth > 0 && state.canvasHeight > 0, `${name}: blank canvas dimensions`);
     assert(state.rectWidth > 0 && state.rectHeight > 0, `${name}: canvas hidden`);
-    await page.screenshot({ path: path.join(out, `${name}-intro.png`) });
+    const introImage = await page.screenshot({ path: path.join(out, `${name}-intro.png`) });
     if (name === "desktop") {
-      // Intro button sits in the right-hand portrait panel; take a second
-      // screenshot after a best-effort click (not a gameplay success assertion).
-      await page.mouse.click(1030, 525);
+      // Button location verified in the actual 1366x768 screenshot.
+      // This tests leaving the intro, not merely loading a WebGL canvas.
+      await page.mouse.click(1030, 609);
       await page.waitForTimeout(1200);
-      await page.screenshot({ path: path.join(out, "desktop-after-click.png") });
+      const gameImage = await page.screenshot({ path: path.join(out, "desktop-after-click.png") });
+      assert(!introImage.equals(gameImage), "desktop: the intro did not transition into gameplay");
     }
     console.log(`VISUAL SMOKE ${name}: canvas ${JSON.stringify(state)}, screenshot saved`);
     await page.close();
