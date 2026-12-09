@@ -47,6 +47,19 @@ func _initialize() -> void:
     check(str(ans.get("response", "")).contains("Юстен Нор"), "witness names Nora in player-visible speech")
     check(z.has_knowledge("nor_identity"), "witness conveys identity")
     check(not z.can_use(z.find_action("nor_formal")), "cannot take action against departed Nor")
+    # After a time skip, the title shows the new period, but narration must
+    # describe the period which the player just spent.
+    check(HouseState.elapsed_period_caption(0).contains("остаток утра"), "morning skip narration")
+    check(HouseState.elapsed_period_caption(1).contains("остаток дня"), "day skip narration")
+    check(HouseState.elapsed_period_caption(2).contains("остаток вечера"), "evening skip narration")
+    check(HouseState.elapsed_period_caption(3).contains("остаток ночи"), "night skip narration")
+    var clock := HouseState.new()
+    clock.advance_period("wait")
+    check(clock.period_label().contains("День 2 · День"), "morning advances to day")
+    var previous_period: int = int(clock.world["period"])
+    clock.advance_period("wait")
+    check(clock.period_label().contains("День 2 · Вечер"), "day advances to evening")
+    check(HouseState.elapsed_period_caption(previous_period).contains("остаток дня"), "evening header uses elapsed day")
     if failed.is_empty():
         print("HOUSE TESTS PASSED: ", passed)
         quit(0)
