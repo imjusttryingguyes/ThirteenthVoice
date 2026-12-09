@@ -134,14 +134,16 @@ func use_action(id: String) -> Dictionary:
         operations[id] = true
     if bool(action.get("topic", false)):
         dialogue_history[id] = true
-    for e: Dictionary in action.get("effects", []):
-        _apply_effect(e)
+    # Compose the spoken witness testimony while the hero still lacks
+    # knowledge that the testimony itself is supposed to establish.
     var response: String = str(action.get("response", ""))
     if id.begins_with("marta_after_"):
         response = _marta_witness_answer()
         # Different variants describe the same topic after knowledge changes.
         for sibling in ["marta_after_stranger", "marta_after_known", "marta_after_met"]:
             dialogue_history[sibling] = true
+    for e: Dictionary in action.get("effects", []):
+        _apply_effect(e)
     var cost: int = int(action.get("cost", 0))
     var scenes: Array[String] = []
     if cost > 0:
