@@ -31,7 +31,7 @@ ASSET_URL = (
 )
 SOURCE_COLLECTION = "Body Female - Realistic"
 TARGET_HEIGHT_METERS = 1.66
-BASE_NAME = "Marta_CCO_Anatomical_Basemesh_v01"
+BASE_NAME = "Marta_CC0_Anatomical_Basemesh_v01"
 # CC0 anatomical starter; not a completed or approved character.
 
 
@@ -153,15 +153,31 @@ def add_review_camera(name: str, location: tuple, aim: tuple) -> bpy.types.Objec
 
 def save_review_renders(output: Path) -> list[str]:
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_WORKBENCH"
-    scene.render.resolution_x = 880
-    scene.render.resolution_y = 1120
+    # Cycles CPU, rather than Workbench, so GitHub headless runners need no
+    # GPU/EGL context to render the diagnostic views.
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 12
+    scene.render.resolution_x = 720
+    scene.render.resolution_y = 920
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
-    scene.display.shading.light = "STUDIO"
-    scene.display.shading.color_type = "MATERIAL"
-    scene.display.shading.show_shadows = True
-    scene.display.shading.show_cavity = True
+    scene.render.film_transparent = False
+    scene.world.use_nodes = True
+    background = scene.world.node_tree.nodes.get("Background")
+    if background is not None:
+        background.inputs["Color"].default_value = (.20, .19, .18, 1.0)
+        background.inputs["Strength"].default_value = .65
+    for name, pos, strength, size in [
+        ("Clay key", (-2.5, -3.0, 3.1), 480, 3.1),
+        ("Clay fill", (2.5, -1.6, 1.9), 270, 3.0),
+    ]:
+        bpy.ops.object.light_add(type="AREA", location=pos)
+        lamp = bpy.context.object
+        lamp.name = name
+        lamp.data.energy = strength
+        lamp.data.shape = "DISK"
+        lamp.data.size = size
 
     # Reference-sheet views, not marketing renders.
     cameras = [
@@ -213,8 +229,11 @@ def main() -> None:
         export_apply=False,
         export_animations=False,
     )
+    # Save the valuable editable source before any potentially fragile GPU /
+    # render operation. No .blend1 backups in generated WIP assets.
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend_path), compress=True)
     render_files = save_review_renders(args.output)
-
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path), compress=True)
     metadata = {
         "source": ASSET_URL,
