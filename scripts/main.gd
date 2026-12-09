@@ -481,10 +481,11 @@ func _on_confirm() -> void:
     if id == "__restart__":
         _restart_now()
     elif id == "__wait__":
+        var elapsed_period: int = int(state.world["period"])
         var scenes: Array[String] = state.advance_period("wait")
         _sync_world()
         _close_context()
-        _show_aftermath("Ты позволяешь утру пройти без особых распоряжений.\n\n" + "\n\n".join(PackedStringArray(scenes)))
+        _show_aftermath(HouseState.elapsed_period_caption(elapsed_period) + "\n\n" + "\n\n".join(PackedStringArray(scenes)))
     elif id != "":
         _perform(id)
 
