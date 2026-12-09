@@ -271,6 +271,7 @@ func _install_authored_models(desk: StaticBody3D, art: Study3DArt) -> void:
             desk_sculpt.name = "SculptedEdricDesk"
             desk_sculpt.position = Vector3(-1.75, 0, -.95)
             add_child(desk_sculpt)
+            _calibrate_model_pigments(desk_sculpt, .33)
             for piece in desk.get_children():
                 if piece is VisualInstance3D:
                     piece.visible = false
@@ -287,6 +288,7 @@ func _install_authored_models(desk: StaticBody3D, art: Study3DArt) -> void:
                     old_piece.visible = false
             carved_drawer.name = "CarvedDrawerVisual"
             drawer.add_child(carved_drawer)
+            _calibrate_model_pigments(carved_drawer, .28)
 
     var marta_resource: PackedScene = load("res://assets/models/marta_v01.gltf") as PackedScene
     if marta_resource != null and is_instance_valid(marta_visual):
@@ -297,3 +299,28 @@ func _install_authored_models(desk: StaticBody3D, art: Study3DArt) -> void:
                     primitive.visible = false
             marta_sculpt.name = "MartaSculpt"
             marta_visual.add_child(marta_sculpt)
+            _calibrate_model_pigments(marta_sculpt, .29)
+
+func _calibrate_model_pigments(sculpt: Node3D, base_darken: float) -> void:
+    # Imported glTF swatches look brighter than the same pigments in the
+    # technical room under our directional lighting. Keep material identities,
+    # but bring them into the restrained painting palette (no shiny porcelain).
+    for node in sculpt.find_children("*", "MeshInstance3D", true, false):
+        var mesh_part: MeshInstance3D = node as MeshInstance3D
+        if mesh_part == null:
+            continue
+        var imported_material: BaseMaterial3D = mesh_part.get_active_material(0) as BaseMaterial3D
+        if imported_material == null:
+            continue
+        var paint_material: BaseMaterial3D = imported_material.duplicate() as BaseMaterial3D
+        var name_lower: String = str(mesh_part.name).to_lower()
+        var shade: float = base_darken
+        if name_lower.contains("hair") or name_lower.contains("grey") or name_lower.contains("silver"):
+            shade = .43
+        elif name_lower.contains("brass") or name_lower.contains("gilt") or name_lower.contains("gold"):
+            shade = .47
+        elif name_lower.contains("face") or name_lower.contains("hand") or name_lower.contains("cheek") or name_lower.contains("nose"):
+            shade = .18
+        paint_material.albedo_color = paint_material.albedo_color.darkened(shade)
+        paint_material.roughness = 1.0
+        mesh_part.material_override = paint_material
