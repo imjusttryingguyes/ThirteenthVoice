@@ -12,6 +12,15 @@ on:
       - 'story/**'
       - 'tests/**'
       - '.github/workflows/build-demos.yml'
+  pull_request:
+    paths:
+      - 'project.godot'
+      - 'assets/**'
+      - 'scenes/**'
+      - 'scripts/**'
+      - 'story/**'
+      - 'tests/**'
+      - '.github/workflows/build-demos.yml'
   workflow_dispatch:
 
 permissions:
