@@ -1,0 +1,32 @@
+# Godot engine/editor cache
+.godot/
+.import/
+.export/
+# Exports and platform bundles
+build/
+dist/
+exports/
+*.pck
+*.exe
+*.apk
+*.aab
+*.x86_64
+# Common OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+# Local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.keystore
+# Python caches for offline story checks
+__pycache__/
+.pytest_cache/
+*.py[cod]
