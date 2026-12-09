@@ -83,6 +83,14 @@ jobs:
           set -o pipefail
           godot --headless --path . --script res://tests/headless.gd 2>&1 | tee godot-tests.log
 
+      - name: Verify physical 3D study scene
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --script res://tests/study3d_headless.gd 2>&1 | tee godot-study3d-tests.log
+          grep 'STUDY 3D TESTS PASSED:' godot-study3d-tests.log
+          if grep -E 'SCRIPT ERROR|STUDY 3D TESTS FAILED' godot-study3d-tests.log; then exit 1; fi
+
       - name: Upload Godot logs
         if: always() && steps.check.outputs.present == 'true'
         uses: actions/upload-artifact@v4
@@ -91,5 +99,6 @@ jobs:
           path: |
             godot-import.log
             godot-tests.log
+            godot-study3d-tests.log
           if-no-files-found: ignore
           retention-days: 14
