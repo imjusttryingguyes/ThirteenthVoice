@@ -31,11 +31,7 @@ func _group(label: String) -> Node3D:
     return group
 
 func _material(pigment: Color, metal: float = 0.0) -> StandardMaterial3D:
-    var material := StandardMaterial3D.new()
-    material.albedo_color = pigment
-    material.roughness = 0.94 if metal < 0.1 else 0.62
-    material.metallic = metal
-    return material
+    return Study3DPaint.make_material(pigment, metal)
 
 func _box(parent: Node3D, label: String, at: Vector3, dimensions: Vector3, pigment: Color) -> MeshInstance3D:
     var mesh := BoxMesh.new()
