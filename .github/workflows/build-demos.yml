@@ -3,9 +3,15 @@ name: Build Godot demos (Web + Windows)
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
+    paths:
+      - 'project.godot'
+      - 'export_presets.cfg'
+      - 'assets/**'
+      - 'scenes/**'
+      - 'scripts/**'
+      - 'story/**'
+      - 'tests/**'
+      - '.github/workflows/build-demos.yml'
   workflow_dispatch:
 
 permissions:
