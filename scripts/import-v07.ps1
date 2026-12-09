@@ -29,7 +29,7 @@ try {
             $target = Join-Path $repoRoot $item
             if ((Get-Item -LiteralPath $from).PSIsContainer) {
                 New-Item -ItemType Directory -Path $target -Force | Out-Null
-                Copy-Item -LiteralPath (Join-Path $from '*') -Destination $target -Recurse -Force
+                Get-ChildItem -LiteralPath $from -Force | Copy-Item -Destination $target -Recurse -Force
             } else { Copy-Item -LiteralPath $from -Destination $target -Force }
         }
     }
