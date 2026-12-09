@@ -210,14 +210,29 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Configure Pages
+        id: configure
         uses: actions/configure-pages@v5
+        continue-on-error: true
 
       - name: Publish demo
+        if: steps.configure.outcome == 'success'
         id: deployment
         uses: actions/deploy-pages@v4
 
-      - name: Show URL
+      - name: Show published URL
+        if: steps.configure.outcome == 'success'
         shell: bash
         run: |
           echo '### Browser demo published' >> "${GITHUB_STEP_SUMMARY}"
           echo "${{ steps.deployment.outputs.page_url }}" >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Explain one-time Pages setup
+        if: steps.configure.outcome != 'success'
+        shell: bash
+        run: |
+          echo "::warning::Enable GitHub Pages once in Settings > Pages > Source: GitHub Actions. Then rerun this workflow."
+          {
+            echo '### ⚠️ Export ready; Pages not enabled yet'
+            echo 'Both game builds are available in the build job Artifacts.'
+            echo '[Enable Pages → Settings → Pages](https://github.com/imjusttryingguyes/ThirteenthVoice/settings/pages) and choose **GitHub Actions**, then rerun the Build Godot demos workflow.'
+          } >> "${GITHUB_STEP_SUMMARY}"
