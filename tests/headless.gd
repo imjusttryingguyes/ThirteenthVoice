@@ -1,11 +1,13 @@
 extends SceneTree
 ## Run with: godot --headless --path . --script res://tests/headless.gd
 var passed: int = 0
+var failed: Array[String] = []
 func check(condition: bool, label: String) -> void:
     if not condition:
+        failed.append(label)
         push_error("FAIL: " + label)
-        quit(1)
-    passed += 1
+    else:
+        passed += 1
 func _initialize() -> void:
     var s := HouseState.new()
     check(s.story.get("actions", []).size() >= 25, "story loaded")
@@ -45,5 +47,9 @@ func _initialize() -> void:
     check(str(ans.get("response", "")).contains("Юстен Нор"), "witness names Nora in player-visible speech")
     check(z.has_knowledge("nor_identity"), "witness conveys identity")
     check(not z.can_use(z.find_action("nor_formal")), "cannot take action against departed Nor")
-    print("HOUSE TESTS PASSED: ", passed)
-    quit(0)
+    if failed.is_empty():
+        print("HOUSE TESTS PASSED: ", passed)
+        quit(0)
+    else:
+        print("HOUSE TESTS FAILED: ", failed.size(), " of ", passed + failed.size(), " | ", ", ".join(PackedStringArray(failed)))
+        quit(1)
