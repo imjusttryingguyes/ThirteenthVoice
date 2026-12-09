@@ -110,8 +110,18 @@ def normalize_for_game(meshes: list[bpy.types.Object]) -> None:
     center_y = (low.y + high.y) / 2
     move = Matrix.Translation(Vector((-center_x, -center_y, -low.z)))
     factor = Matrix.Scale(scale, 4)
+    # The Studio's eyes are children of the body. Transforming BOTH body
+    # and its children individually double-applies the offset and sends the
+    # eyes to the floor. Only transform the unique hierarchy roots.
+    roots = {}
     for obj in meshes:
-        obj.matrix_world = factor @ move @ obj.matrix_world
+        ancestor = obj
+        while ancestor.parent is not None:
+            ancestor = ancestor.parent
+        roots[ancestor.name] = ancestor
+    for ancestor in roots.values():
+        ancestor.matrix_world = factor @ move @ ancestor.matrix_world
+    for obj in meshes:
         obj.hide_render = False
 
     bpy.context.scene.unit_settings.system = "METRIC"
@@ -237,8 +247,24 @@ def main() -> None:
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path), compress=True)
     render_files = save_review_renders(args.output)
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path), compress=True)
+    def center_z_in_scene(obj):
+        points = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
+        return (min(p.z for p in points) + max(p.z for p in points)) / 2.0
+
+    eye_centers_z = [
+        round(center_z_in_scene(obj), 4)
+        for obj in meshes
+        if ".eye." in obj.name.lower()
+    ]
+    if len(eye_centers_z) != 2 or any(z < 1.34 for z in eye_centers_z):
+        raise RuntimeError(
+            "Studio eyes are disconnected from the head after normalization: "
+            + str(eye_centers_z)
+        )
+
     metadata = {
         "source": ASSET_URL,
+        "eye_centers_z_m": eye_centers_z,
         "source_collection": collection,
         "license": "CC0 1.0",
         "role": "Anatomical sculpt starting point — NOT approved Marta",
