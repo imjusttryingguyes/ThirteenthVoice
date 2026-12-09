@@ -1,0 +1,143 @@
+name: Marta B1 — Age anatomy reference atelier
+
+on:
+  push:
+    branches:
+      - art/marta-b1-aged-sculpt-reference
+    paths:
+      - "tools/blender/marta_b1_age_atelier.py"
+      - ".github/workflows/marta-b1-age-atelier.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: marta-b1-age-ateliers
+  cancel-in-progress: true
+
+jobs:
+  create-atlier:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 29
+    env:
+      BLENDER_VERSION: "4.5.5"
+      B1_MASTER: "art/characters/marta/sculpt/b1_study/Marta_B1_Facial_Anatomy_Study_v01.blend"
+      ART_OUTPUT: "art/characters/marta/sculpt/b1_age_atelier"
+      LIBRARY: "art/characters/marta/reference_3d"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blender CPU headless dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libopengl0 libgl1 libgl1-mesa-dri libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0
+
+      - name: Download Blender 4.5 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-delay 4 \
+            "https://mirror.blender.org/release/Blender4.5/blender-$BLENDER_VERSION-linux-x64.tar.xz" \
+            -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender-runtime
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender-runtime
+          BLENDER_BIN="$(find /tmp/blender-runtime -maxdepth 3 -type f -name blender | head -n 1)"
+          test -n "$BLENDER_BIN"
+          chmod +x "$BLENDER_BIN"
+          echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
+          "$BLENDER_BIN" --version | head -n 4
+
+      - name: Download openly licensed aged head and verify glTF
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$LIBRARY"
+          URL="https://cdn.mint.gg/owned-artifacts/3ac489e5fc771cda3e983fb4c71010095db7b6cdd2a3b21c7459e1cf20ae9fa6"
+          curl --fail --location --retry 4 --retry-delay 3 "$URL" \
+            -o "$LIBRARY/mint_old_woman_head_cc0.glb"
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,struct
+          file=Path("art/characters/marta/reference_3d/mint_old_woman_head_cc0.glb")
+          data=file.read_bytes()
+          assert data[:4]==b"glTF", "Not a valid binary glTF"
+          assert 500_000 < len(data) < 10_000_000, "Unexpected reference size"
+          length=struct.unpack("<I",data[8:12])[0]
+          assert length==len(data), "Corrupted GLB byte length"
+          print("VERIFIED_REFERENCE_GLB", len(data),hashlib.sha256(data).hexdigest())
+          PY
+
+      - name: Create separate Blender comparison study
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$B1_MASTER"
+          mkdir -p "$ART_OUTPUT"
+          "$BLENDER_BIN" -b --factory-startup -t 2 \
+            --python tools/blender/marta_b1_age_atelier.py -- \
+            --marta-blend "$B1_MASTER" \
+            --reference-glb "$LIBRARY/mint_old_woman_head_cc0.glb" \
+            --output "$ART_OUTPUT" 2>&1 | tee /tmp/marta-b1-age-atlier.log
+          grep -q MARTA_AGE_ATELIER_OK /tmp/marta-b1-age-atlier.log
+
+      - name: Assert source preserved and no artistic acceptance invented
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          folder=Path("art/characters/marta/sculpt/b1_age_atelier")
+          meta=json.loads((folder/"B1_age_reference_provenance.json").read_text())
+          assert meta["character_changed"] is False
+          assert meta["game_model_changed"] is False
+          assert meta["manual_sculpt_completed"] is False
+          assert meta["art_approved"] is False
+          assert meta["reference_license"]=="CC0 1.0 (declared by Mint)"
+          assert meta["reference_mesh_stats"]["polygons"] > 3000
+          assert len(meta["review_renders"])==5
+          for name in meta["review_renders"]:
+              assert (folder/name).stat().st_size>3000
+          source=folder/meta["master_blend"]
+          assert source.stat().st_size>1000000
+          magic=source.open("rb").read(7)
+          assert magic==b"BLENDER" or magic[:4]==bytes.fromhex("28b52ffd")
+          print("AGE_REFERENCE_ATELIER_VERIFIED")
+          PY
+
+      - name: Save original CC0 reference and editable atelier to art branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$ART_OUTPUT" "$LIBRARY"
+          if ! git diff --cached --quiet; then
+            git commit -m "art(marta): preserve B1 age comparison atelier WIP [skip ci]"
+            success=0
+            for attempt in 1 2 3 4 5 6; do
+              git fetch origin "$GITHUB_REF_NAME"
+              git rebase "origin/$GITHUB_REF_NAME"
+              if git push origin "HEAD:$GITHUB_REF_NAME"; then
+                success=1
+                break
+              fi
+              sleep "$((attempt * 2))"
+            done
+            test "$success" -eq 1
+          fi
+
+      - name: Archive separately from gameplay assets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Marta-B1-Age-Anatomy-Atelier-WIP
+          path: |
+            art/characters/marta/sculpt/b1_age_atelier/
+            art/characters/marta/reference_3d/
+            /tmp/marta-b1-age-atlier.log
+          if-no-files-found: warn
+          retention-days: 30
