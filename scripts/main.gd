@@ -20,6 +20,7 @@ var location_label: Label
 var journal_text: RichTextLabel
 var journal_panel: PanelContainer
 var confirm_box: ConfirmationDialog
+var close_button: Button
 var awaiting_action := ""
 var situation_label: Label
 var tip_label: Label
@@ -117,6 +118,9 @@ func _create_ui() -> void:
     title_v.add_child(_label("Дом Варенов   •   демонстрация первой игровой сцены", 13, MUTED))
     period_label = _label("", 16, GOLD)
     period_label.position = Vector2(1068, 36)
+    period_label.size = Vector2(255, 30)
+    period_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+    period_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     interface.add_child(period_label)
 
     var side := PanelContainer.new()
@@ -164,9 +168,9 @@ func _create_ui() -> void:
     options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     options.add_theme_constant_override("separation", 7)
     scroll.add_child(options)
-    var close_btn := _btn("Завершить разговор")
-    close_btn.pressed.connect(_close_context)
-    sv.add_child(close_btn)
+    close_button = _btn("Завершить разговор")
+    close_button.pressed.connect(_close_context)
+    sv.add_child(close_button)
 
     var bottom := PanelContainer.new()
     bottom.position = Vector2(17, 642)
@@ -310,6 +314,8 @@ func _open_context(context: String) -> void:
     if not state.is_here(context):
         return
     scene_context = context
+    if close_button != null:
+        close_button.visible = true
     var title: String = ""
     var desc: String = ""
     if context in ["nor", "ruta", "marta"]:
@@ -452,6 +458,8 @@ func _process(_delta: float) -> void:
 
 func _close_context() -> void:
     scene_context = ""
+    if close_button != null:
+        close_button.visible = false
     if subject_label != null:
         subject_label.text = "Дом Варенов"
     if person_card != null:
