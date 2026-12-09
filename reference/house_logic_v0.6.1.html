@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#121c24">
+<title>Тринадцатый голос · Дом Варенов · Сцена 0.6.1</title>
+<style>
+:root{color-scheme:dark;--bg:#0d161d;--panel:#1b2a32;--panel2:#283a43;--paper:#eae1d2;--muted:#aeb8b9;--gold:#cba878;--line:#655b50}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 21% 15%,#273139 0,transparent 50%),var(--bg);color:var(--paper);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.48}button{font:inherit}header{display:flex;align-items:center;gap:24px;justify-content:space-between;border-bottom:1px solid #35434c;background:rgba(13,23,31,.95);padding:14px clamp(14px,3vw,28px)}header .brand{font-family:Georgia,serif;letter-spacing:.095em;font-size:clamp(18px,2.1vw,27px);color:#e4c596;font-weight:600}header .sub{font-size:12px;color:#9fadb0;letter-spacing:.03em}header .clock{border:1px solid #685f50;border-radius:8px;padding:8px 12px;color:#edcb91;white-space:nowrap;font-size:15px}main{max-width:1490px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 376px;gap:15px;padding:15px}#scene{min-width:0}#map-shell{position:relative;overflow:hidden;border:1px solid #5d625e;border-radius:12px;background:radial-gradient(circle at 55% 40%,#303a3a,#0d181f 75%)}#stage{display:block;width:100%;height:535px;touch-action:manipulation;cursor:crosshair}#map-head{position:absolute;top:12px;left:14px;z-index:1;background:#15242cde;border:1px solid #4b575b;border-radius:8px;padding:8px 13px;pointer-events:none}#map-head b{display:block;font-family:Georgia,serif;font-size:19px;color:#ead2a6}#map-head small{color:#aebbc0;font-size:12px}#map-hint{position:absolute;bottom:12px;left:12px;right:12px;background:rgba(10,18,24,.87);border:1px solid #4f5e64;border-radius:7px;padding:8px 12px;font-size:13px;color:#c6d0ce;pointer-events:none}#events{margin-top:12px;background:#15242ced;border:1px solid #415059;border-radius:10px;padding:14px 19px}#events h3{font-size:12px;letter-spacing:.11em;color:#cba878;margin:0 0 7px}#event-lines{margin:0;color:#bbc6c8;font-size:14px;white-space:pre-line;min-height:60px}#panel{background:#1b2a32;border:1px solid #8b775d;border-radius:12px;padding:22px;display:flex;flex-direction:column;min-height:648px}#chapter{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#b7a58d}#sceneTitle{font-family:Georgia,serif;font-size:clamp(26px,2.4vw,33px);color:#e8c795;font-weight:normal;line-height:1.15;margin:15px 0 17px}#sceneText{white-space:pre-line;font-size:16px;line-height:1.72;color:#e0dfd4;flex:1;min-height:170px}#divider{border-top:1px solid #546069;margin:17px 0 12px}#actionsLabel{font-size:12px;letter-spacing:.14em;color:#a9bdc1;margin-bottom:8px}#actions{display:flex;flex-direction:column;gap:8px}.act,.tool,.close{background:#2c404b;border:1px solid #54646b;color:#f1ece2;border-radius:7px;padding:12px 14px;min-height:46px;text-align:left;cursor:pointer;transition:background .1s}.act:hover,.tool:hover,.close:hover{background:#3c5864;border-color:#bb9969}.act:active{transform:scale(.995)}.act.cost{border-color:#b29163}.act.chosen{border-color:#71898b;background:#22333b;color:#becacd}.act.chosen::after{content:" · обсуждено";font-size:11px;color:#a6b3b6}.act small{display:block;color:#efc98b;margin-top:3px;font-size:12px}.tools{display:flex;gap:8px;margin-top:18px}.tool{flex:1;text-align:center;background:#263640;font-size:14px}#overlay{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:18px;background:#070d12d9}#overlay.show{display:flex}#notecard{max-width:690px;width:100%;max-height:82vh;overflow:auto;background:#1b2b34;border:1px solid #c0a477;border-radius:13px;padding:28px;box-shadow:0 20px 80px #000b}#notecard h2{font-family:Georgia,serif;color:#e9c992;font-weight:normal;font-size:30px;margin:0 0 15px}#notes{white-space:pre-line;line-height:1.7;color:#d6dad3;font-size:15px}.close{width:100%;background:#bc9c71;color:#18252b;text-align:center;margin-top:15px;font-weight:700}#backMap{display:none}footer{max-width:1490px;padding:8px 22px 35px;color:#819299;font-size:12px;margin:auto}a{color:#e7c790}
+@media(max-width:520px){.tools{flex-wrap:wrap}.tool{flex:1 1 43%;min-height:44px}}@media(max-width:850px){header{padding:12px 15px;gap:10px}header .brand{font-size:18px}header .sub{font-size:11px}header .clock{font-size:13px;padding:6px 8px}main{display:flex;flex-direction:column;padding:9px;gap:10px}#stage{height:345px}#map-head{top:8px;left:8px;padding:6px 9px}#map-head b{font-size:16px}#map-head small{font-size:10px}#map-hint{font-size:11px;padding:6px 8px;bottom:8px;left:8px;right:8px}#events{margin-top:9px;padding:9px 12px}#event-lines{font-size:12px;min-height:0}#panel{min-height:unset;padding:18px 16px}#backMap{display:block}#sceneTitle{font-size:27px;margin:10px 0}#sceneText{min-height:0;font-size:15px;line-height:1.58}#divider{margin:11px 0}#actions{gap:7px}.act{min-height:50px}#notecard{padding:20px}footer{padding:7px 15px 30px}}
+</style></head><body>
+<header><div><div class="brand">ТРИЗНАДЦАТЫЙ ГОЛОС</div><div class="sub">Первая сцена · Дом Варенов · 0.6.1</div></div><div id="clock" class="clock">День 2 · Утро</div></header>
+<main><section id="scene"><div id="map-shell"><div id="map-head"><b id="room">Кабинет Эдрика</b><small>Нажми на предмет или человека</small></div><canvas id="stage" aria-label="Интерактивная изометрическая карта дома Варенов"></canvas><div id="map-hint">Касание пола — идти · касание предмета — осмотреть · можно уйти без выполнения заданий</div></div><div id="events"><h3>ЧТО ПРОИСХОДИТ РЯДОМ</h3><p id="event-lines"></p></div></section><aside id="panel"><div id="chapter">День после убийства короля</div><h1 id="sceneTitle">Дом Варенов</h1><div id="sceneText"></div><div id="divider"></div><div id="actionsLabel">ТВОИ ВОЗМОЖНОСТИ</div><div id="actions"></div><div class="tools"><button class="tool" id="diary">Дневник</button><button class="tool" id="restart">Перезапуск сцены</button><button class="tool" id="time">Время</button><button class="tool" id="backMap">К карте</button></div></aside></main>
+<div id="overlay"><div id="notecard"><h2>Записная книжка</h2><div id="notes"></div><button class="close" id="closeDiary">Закрыть</button></div></div>
+<footer>Версия 0.6.1: единый движок сюжета, намерения NPC и различные способы получить документы. Это не финальный арт и не полноценный сюжетный акт. Никаких кубиков и скрытых шкал успеха.</footer>
+<script>
+'use strict';
+/*
+ * House of Varen — domain state. Nothing here knows about the canvas or DOM.
+ * Keep objective world / player's knowledge / dialogue history / commitments apart.
+ */
+const PERIOD_NAMES=['Утро','День','Вечер','Ночь'];
+const PLACES={hall:'Передняя',study:'Кабинет Эдрика',nursery:'Старая детская'};
+function createGame(){return {
+ world:{day:2,period:0,room:'study',player:{x:7,y:6},
+   nor:{status:'waiting',copyMode:null,appeal:false,permission:false,formalDeny:false},
+   ruta:{present:true,delegate:false,accompanied:false},
+   marta:{guardPapers:false},
+   cabinet:{searched:false,sealCompared:false},
+   items:{},resolvedSlots:{}},
+ knowledge:{facts:[{id:'father_arrest',text:'Отец добровольно явился под стражу накануне смерти короля.',source:'прошлый вечер'},{id:'letter_missing',text:'Эдрик велел открыть тайник после смерти короля; теперь конверт отсутствует.',source:'ты видел пустой ящик'}],known:{},observations:[],notices:['В передней ожидают мужчина и женщина. Оба пока незнакомы тебе.']},
+ dialogueHistory:{},operations:{},commitments:{rutaTomorrow:false,rutaMet:false,rutaMissed:false},
+ lastTransition:{cause:null,scenes:[]},eventTrace:[]
+};}
+function clone(v){return JSON.parse(JSON.stringify(v));}
+const WorldState={
+ norPresent(g){return ['waiting','contested','admitted'].includes(g.world.nor.status);},
+ slot(g){return `${g.world.day}-${g.world.period}`;},
+ advance(g){g.world.period++;if(g.world.period>=4){g.world.period=0;g.world.day++;}},
+ canGuard(g){return this.norPresent(g)&&g.world.nor.status!=='admitted'&&!g.world.marta.guardPapers;},
+ periodLabel(g){return `День ${g.world.day} · ${PERIOD_NAMES[g.world.period]}`;}
+};
+const PlayerKnowledge={
+ has(g,id){return Boolean(g.knowledge.known[id]);},
+ learn(g,id,text,source){if(this.has(g,id))return false;g.knowledge.known[id]={source,text};if(text)g.knowledge.facts.push({id,text,source});return true;},
+ observe(g,id,text,source='личное наблюдение'){
+   // Recording a specific observation never implies a different hidden conclusion.
+   if(!g.knowledge.observations.some(x=>x.id===id))g.knowledge.observations.push({id,text,source});
+   this.notice(g,text);
+ },
+ notice(g,text){g.knowledge.notices.unshift(text);g.knowledge.notices=g.knowledge.notices.slice(0,12);},
+ personName(g,id){if(id==='nor'&&!this.has(g,'met_nor')&&!this.has(g,'nor_identity'))return 'Посетитель';if(id==='ruta'&&!this.has(g,'met_ruta')&&!this.has(g,'ruta_identity'))return 'Посетительница';return {nor:'Нор',ruta:'Рута',marta:'Марта'}[id]||id;},
+ evidenceSource(g,id){return g.knowledge.known[id]?.source||null;}
+};
+const DialogueHistory={
+ seen(g,id){return Boolean(g.dialogueHistory[id]);},
+ record(g,id){g.dialogueHistory[id]=true;},
+};
+const ActionHistory={
+ done(g,id){return Boolean(g.operations[id]);},
+ complete(g,id){g.operations[id]=true;}
+};
+function periodEnd(g,cause,resolver){
+ const slot=WorldState.slot(g);
+ if(g.world.resolvedSlots[slot])return {cause,scenes:[]};
+ const aftermath=resolver(g,cause);
+ g.world.resolvedSlots[slot]=true;
+ // Promised meeting on D3 morning is a real commitment; failure happens at end of its slot.
+ if(g.world.day===3&&g.world.period===0&&g.commitments.rutaTomorrow&&!g.commitments.rutaMet){
+   g.commitments.rutaMissed=true;
+   PlayerKnowledge.notice(g,'Ты не пришёл на обещанную встречу у тюрьмы. Рута продолжит действовать без тебя.');
+ }
+ WorldState.advance(g);
+ PlayerKnowledge.notice(g,`Теперь: день ${g.world.day}, ${PERIOD_NAMES[g.world.period].toLowerCase()}.`);
+ g.lastTransition={cause,scenes:aftermath.scenes};
+ return g.lastTransition;
+}
+
+
+/* NPCs have at most one main plan per period. No hidden time ticks from examining objects. */
+const IntentResolver={
+ resolve(g,cause){
+  const w=g.world,k=g.knowledge,scenes=[];
+  const atHome=!['rutaGo','leave','rutaTomorrow'].includes(cause);
+  const nearStudy=atHome&&(cause==='deskSearch'||cause==='norSupervise'||(cause==='wait'&&w.room==='study'));
+  const hearsEntrance=atHome&&(cause==='deskSearch'||cause==='wait'||cause==='norDispute'||cause==='norSupervise');
+  const trace=(actor,plan,result,detail={})=>g.eventTrace.push({slot:WorldState.slot(g),actor,plan,result,cause,method:detail.method||null,witnesses:detail.witnesses||[],playerPresence:detail.playerPresence||false,knowledgeSources:detail.knowledgeSources||[]});
+  // MARTHA: standing instruction to guard the documents; only effective against a guest without express admission.
+  const guardEffective=w.marta.guardPapers&&!w.nor.permission;
+  trace('marta','maintain_house',w.marta.guardPapers?'door_guard_assigned':'usual_work');
+  // RUTA: asks for help, otherwise leaves to look for other families. A promise is not fulfilled help.
+  if(w.ruta.present){
+    w.ruta.present=false;
+    if(cause==='rutaGo'){
+      w.ruta.accompanied=true;
+      PlayerKnowledge.learn(g,'families_met','С Рутой ты выслушал ещё две семьи заключённых и увидел их письма.','провёл время с Рутой');
+      scenes.push('Вы с Рутой уходите к родственникам заключённых. Она расспрашивает тебя о возможных связях семьи Варенов, но никаких обещаний спасения ты пока не даёшь.');
+      PlayerKnowledge.notice(g,'Ты провёл утро с Рутой. Она продолжает собирать доказательства.');
+      trace('ruta','seek_support','accompanied');
+    }else if(g.commitments.rutaTomorrow){
+      if(hearsEntrance)scenes.push('Из передней слышится голос женщины: «Завтра утром у ворот тюрьмы. Пожалуйста, не опаздывайте».');
+      PlayerKnowledge.notice(g,'Женщина ушла. На завтра у тебя назначена встреча у тюрьмы.');
+      trace('ruta','seek_support','promised_tomorrow');
+    }else if(w.ruta.delegate){
+      if(hearsEntrance)scenes.push('Женщина у двери говорит Марте: «Я сама соберу остальные бумаги. Если господин передумает, пусть найдёт меня».');
+      PlayerKnowledge.notice(g,'Посетительница отправилась искать документы у других семей.');
+      trace('ruta','seek_support','search_other_families');
+    }else{
+      if(hearsEntrance)scenes.push('Из передней доносится усталое женское «Больше не стану мешать». Хлопает парадная дверь.');
+      PlayerKnowledge.notice(g,'Ожидавшая женщина ушла из дома, не дождавшись твоей помощи.');
+      trace('ruta','seek_support','left_unassisted');
+    }
+  }
+  // NOR: one plan to get a copy. Supervising it is not the same as abandoning him to do it alone.
+  const nor=w.nor;
+  if(WorldState.norPresent(g)){
+    if(cause==='norDispute'){
+      nor.status='denied';nor.formalDeny=true;nor.appeal=true;
+      const text='Несколько часов ушло на проверку полномочий и письменный отказ. Нор забирает подписанный экземпляр. «Мне придётся пожаловаться на это решение», — говорит он, даже не повышая голоса.';
+      scenes.push(text);
+      PlayerKnowledge.observe(g,'nor_formal_refused','Ты лично отказал Нору в доступе и передал ему письменное решение.');
+      trace('nor','get_copy','formal_refusal',{method:'signed_refusal',witnesses:['player','nor'],playerPresence:true,knowledgeSources:['personal_observation']});
+    }else if(guardEffective){
+      nor.status='blocked';nor.appeal=true;
+      if(hearsEntrance){
+        const text='Из передней доносится спор. «Это служебные бумаги, Марта». — «Хозяин запретил доступ без его присутствия». — «Вы об этом ещё пожалеете». Каблуки резко стучат по камню, дверь захлопывается.';
+        scenes.push(text);
+        PlayerKnowledge.observe(g,'heard_guard_dispute','Ты слышал спор Марты с посетителем: она не пустила его к бумагам. Он ушёл недовольным.');
+      }else PlayerKnowledge.notice(g,'Один из посетителей покинул дом. Что произошло в передней, тебе пока неизвестно.');
+      trace('nor','get_copy','blocked_by_marta',{method:'guard_intervened',witnesses:['marta'],playerPresence:hearsEntrance,knowledgeSources:hearsEntrance?['overheard_argument']:[]});
+    }else if(cause==='norSupervise'){
+      nor.status='copied';nor.copyMode='supervised';
+      PlayerKnowledge.learn(g,'saw_copy','Ты лично видел, какие страницы служебного реестра Нор переписал и что он не взял оригинал.','личное наблюдение');
+      PlayerKnowledge.observe(g,'supervised_copy','Ты стоял рядом с Нором во время копирования; он переписал несколько страниц служебного реестра и вернул оригинал на место.');
+      scenes.push('Нор раскрывает реестр перед тобой. «Разрешите мне работать», — сухо просит он и аккуратно переписывает несколько имён и дат. Ты следишь за каждой страницей и видишь, что оригинал остаётся на столе.');
+      scenes.push('Марта заглядывает с подносом, замечает, что ты стоишь рядом с архивистом, и молча уносит чай. Нор складывает только свои копии. «Теперь вы точно знаете, что я забрал», — произносит он и уходит.');
+      trace('nor','get_copy','copied_under_supervision',{method:'copying_supervised',witnesses:['player','marta'],playerPresence:true,knowledgeSources:['direct_observation']});
+    }else{
+      nor.status='copied';nor.copyMode='unattended';
+      if(nearStudy){
+        const text='Пока ты занят своим делом, от двери кабинета доносится голос Марты: «Вам ещё что-нибудь понадобится?» — «Нет, благодарю. Всё нужное я получил». Ты слышишь шелест бумаги и удаляющиеся шаги.';
+        scenes.push(text);
+        PlayerKnowledge.observe(g,'heard_nor_papers','Ты слышал, как посетитель сказал Марте, что получил нужные бумаги. Какие именно — ты не видел.');
+      }else{
+        PlayerKnowledge.notice(g,'Один из посетителей покинул дом. Ты не видел, что происходило с бумагами.');
+        if(hearsEntrance)scenes.push('Слышится короткое прощание Марты с гостем; откуда он вернулся и что делал, тебе не видно.');
+      }
+      trace('nor','get_copy','copied_without_witness',{method:'copying_unattended',witnesses:['marta'],playerPresence:false,knowledgeSources:nearStudy?['heard_departure']:[]});
+    }
+  }
+  return {scenes};
+ }
+};
+
+
+/* A single declarative catalogue supplies BOTH visible options and executable actions. */
+const REPLY=(title,text)=>({title,text,kind:'dialogue'});
+const SCENE=(title,text)=>({title,text,kind:'scene'});
+const ActionRegistry={
+ rules:{},
+ register(id,entry){if(this.rules[id])throw Error('Duplicate action '+id);this.rules[id]={id,...entry};},
+ can(g,id){const a=this.rules[id];if(!a)return false;if(['marta','ruta','nor'].includes(a.context)&&!PlayerKnowledge.has(g,'met_'+a.context))return false;return (!a.once||!ActionHistory.done(g,id))&&(!a.when||a.when(g));},
+ options(g,context){return Object.values(this.rules).filter(a=>a.context===context&&this.can(g,a.id)).sort((a,b)=>(a.order||0)-(b.order||0)).map(a=>({id:a.id,label:typeof a.label==='function'?a.label(g):a.label,cost:a.cost||null,read:DialogueHistory.seen(g,a.id)}));},
+ use(g,id){const a=this.rules[id];if(!this.can(g,id))return {error:'Действие уже выполнено или сейчас невозможно. Мир изменился — обнови разговор или осмотр.'};
+   if(a.once)ActionHistory.complete(g,id);
+   if(a.topic)DialogueHistory.record(g,id);
+   let outcome=a.effect?a.effect(g):SCENE('Действие','');
+   if(a.cost){const t=periodEnd(g,id,IntentResolver.resolve.bind(IntentResolver));outcome={...outcome,text:[outcome.text,...t.scenes].filter(Boolean).join('\n\n'),kind:'scene'};}
+   return outcome;
+ }
+};
+const R=(id,context,label,when,effect,extra={})=>ActionRegistry.register(id,{context,label,when,effect,...extra});
+const has=(g,k)=>PlayerKnowledge.has(g,k),present=g=>WorldState.norPresent(g);
+const canTalk=g=>g.world.ruta.present;
+// Known family members and visitors: information, not quest switches.
+R('martaRaid','marta','Что случилось ночью?',null,g=>REPLY('Марта','«Пришли ночью. Велели дать ключи, в жилые комнаты почти не заходили. Перед королевской печатью мои ключи ничего не значат».'),{topic:true,order:10});
+R('martaAdela','marta','Куда исчезла Адела Весс?',null,g=>{PlayerKnowledge.learn(g,'adela_departed','По словам Марты, Адела Весс ушла до рассвета со своей дорожной сумкой.','рассказ Марты');return REPLY('Марта','«Адела ушла до рассвета. Сказала, надо уладить дела. Была напугана, но ничего не объяснила. Вчера в доме вопросы обходились слишком дорого».');},{topic:true,order:20});
+R('martaFather','marta','Каким был отец дома?',null,g=>REPLY('Марта','«Он мог месяц не замечать, что закончились дрова. А однажды вызвал для кухарки лучшего лекаря и оплатил лечение. Наутро даже не спросил, поправилась ли она. Не знаю, добрый ли он».'),{topic:true,order:30});
+// A witness must identify a stranger IN THE SPOKEN RESPONSE, not merely set a hidden knowledge flag.
+R('martaAfter','marta',g=>(has(g,'met_nor')||has(g,'nor_identity'))?'Что произошло с Нором, пока я занимался другим?':'Кто приходил и что здесь произошло?',g=>['copied','blocked'].includes(g.world.nor.status)&&g.world.nor.copyMode!=='supervised',g=>{
+ const n=g.world.nor;
+ const identified=has(g,'met_nor')||has(g,'nor_identity');
+ let response=[];
+ if(!identified){
+  response.push('«Мужчину зовут Юстен Нор. Я его помню: раньше он приходил к вашему отцу по делам архивного управления».');
+  PlayerKnowledge.learn(g,'nor_identity','Марта назвала посетителя Юстеном Нором — бывшим служащим архивного управления Эдрика.','рассказ Марты');
+ }
+ if(n.status==='copied'){
+  PlayerKnowledge.learn(g,'nor_copied_by_marta','Марта видела, как Юстен Нор переписал часть служебного реестра и ушёл с копией.','свидетельство Марты');
+  response.push('«Нор снимал копию с реестра. Я это видела сама. Потом сказал, что получил всё нужное. Кому он собирается передать свои листы, мне неизвестно».');
+ }else{
+  PlayerKnowledge.learn(g,'nor_blocked_by_marta','По словам Марты, она отказала Юстену Нору в доступе. Он пригрозил жалобой.','свидетельство Марты');
+  response.push('«Я не пустила Нора к бумагам, как вы и велели. Он сказал, что мы об этом пожалеем. Надеюсь, вы подтвердите моё распоряжение, если он подаст жалобу».');
+ }
+ if(!has(g,'met_ruta')&&!has(g,'ruta_identity')&&!g.world.ruta.present){
+  // Martha received the woman at the door: the protagonist knows her name only NOW.
+  response.push('«Была ещё девушка. Представилась Рутой Вейл, просила поговорить о брате, который сидит в тюрьме. Она не дождалась вас и ушла».');
+  PlayerKnowledge.learn(g,'ruta_identity','По словам Марты, вторую посетительницу зовут Рута Вейл; она хотела поговорить о заключённом брате.','рассказ Марты');
+ }
+ return REPLY('Марта',response.join('\n\n'));
+},{topic:true,order:40});
+R('martaGuard','marta','Не пускай Нора к отцовским бумагам',g=>has(g,'nor_seeks_copies')&&WorldState.canGuard(g),g=>{
+ g.world.marta.guardPapers=true;
+ PlayerKnowledge.notice(g,'Ты попросил Марту не давать посетителю доступ к реестру без личного разрешения. Она ждёт твоей поддержки в случае жалобы.');
+ return REPLY('Марта','Марта перекладывает связку ключей. «Запру кабинет, когда вы выйдете. Но если он пожалуется, скажете сами, чей это был приказ».');
+},{once:true,order:50});
+// Ruta — a person with her own agenda.
+R('rutaBrother','ruta','Что произошло с братом?',g=>g.world.ruta.present,g=>{
+ PlayerKnowledge.learn(g,'irven_detained','Брат Руты, Ирвен Вейл, уже семнадцать дней под стражей. Семье не предъявили окончательный приговор.','рассказ Руты');
+ return REPLY('Рута','«Мой брат переплетал книги. Иногда запрещённые. Я не знаю, невиновен ли он во всём, но приговора нам не показали. А теперь его хотят отправить на север».');
+},{topic:true,order:10});
+R('rutaFather','ruta','Почему обратилась ко мне?',g=>g.world.ruta.present,g=>REPLY('Рута','«Ваш отец написал многие из законов, по которым держат моего брата. Но ваша фамилия может открыть дверь, перед которой меня даже не стали слушать». '),{topic:true,order:20});
+R('rutaDelegate','ruta','Попросить другие семьи собрать документы',g=>g.world.ruta.present&&!g.world.ruta.delegate,g=>{g.world.ruta.delegate=true;PlayerKnowledge.notice(g,'Рута согласилась попробовать собрать документы у других семей.');return REPLY('Рута','«Попробую. Но если собираетесь забыть о нас, скажите прямо. Я уже потеряла слишком много времени на обещания».');},{once:true,order:30});
+R('rutaPromise','ruta','Назначить встречу завтра у тюрьмы',g=>g.world.ruta.present&&!g.commitments.rutaTomorrow,g=>{g.commitments.rutaTomorrow=true;PlayerKnowledge.notice(g,'Ты обещал Руте встречу утром третьего дня у тюрьмы. Реальная помощь займёт это утро.');return REPLY('Рута','«Буду ждать утром у тюрьмы. Только не обещайте, чтобы отделаться. Я не смогу ждать бесконечно».');},{once:true,order:40});
+R('rutaGo','ruta','Отправиться с Рутой к семьям',g=>g.world.ruta.present,g=>SCENE('Дело заключённых','Ты соглашаешься посвятить утро Руте, выслушать семьи и посмотреть их бумаги.'),{cost:'один период',once:true,order:50});
+// Nor: permission and direct supervision are separate. A successful copy has different observation modes.
+R('norReason','nor','Зачем вам служебные бумаги?',g=>present(g),g=>REPLY('Юстен Нор','«Реестр бывшего канцлера. После случившегося некоторые фамилии опасны и для государства, и для самих людей». На чей приказ он ссылается, Нор не объясняет.'),{topic:true,order:10});
+R('norProof','nor','Покажите полномочия',g=>present(g),g=>{PlayerKnowledge.learn(g,'nor_old_id','Нор предъявил старое удостоверение архивного управления, но не действующее распоряжение следователя.','документ Нора');return REPLY('Юстен Нор','Он протягивает потёртое удостоверение. «Этого должно быть достаточно». Разрешения следователя у него нет. «Вы вправе отказать, разумеется. Не уверен, что всем это понравится».');},{topic:true,order:20});
+R('norDeny','nor','Отказать Нору на словах',g=>g.world.nor.status==='waiting',g=>{g.world.nor.status='contested';PlayerKnowledge.notice(g,'Ты устно отказал Нору. Он оспаривает запрет и требует письменного решения.');return REPLY('Юстен Нор','«Устный отказ, господин Варен? Неужели вы полагаете, что этого достаточно?» Он садится, раскрывает блокнот и требует оформить решение письменно. Пока он остаётся в доме.');},{once:true,order:30});
+R('norDispute','nor','Оформить официальный отказ с проверкой полномочий',g=>['waiting','contested'].includes(g.world.nor.status),g=>SCENE('Официальный отказ','Ты посвящаешь остаток периода проверке полномочий и письменному ответу. На кабинет и чужие просьбы часов уже не останется.'),{cost:'один период',once:true,order:40});
+R('norAdmit','nor','Разрешить Нору снять копию',g=>['waiting','contested'].includes(g.world.nor.status),g=>{g.world.nor.status='admitted';g.world.nor.permission=true;PlayerKnowledge.notice(g,'Ты разрешил Нору работать с реестром; он ожидает, останешься ли ты контролировать процесс.');return REPLY('Юстен Нор','«Благодарю. Я буду осторожен». Он проходит к кабинету с пустой папкой, ожидая, будешь ли ты следить за ним или займёшься другими делами.');},{once:true,order:50});
+R('norSupervise','nor','Лично следить за копированием',g=>g.world.nor.status==='admitted',g=>SCENE('При Норе','Ты остаёшься рядом с архивистом на всё время копирования, не отходя от реестра.'),{cost:'один период',once:true,order:60});
+// Objects: short examinations are free; the serious search is an operation, once per save.
+R('deskQuick','desk','Бегло сверить опись со следами обыска',g=>!g.world.cabinet.sealCompared,g=>{g.world.cabinet.sealCompared=true;PlayerKnowledge.learn(g,'inventory_mismatch','В описи перечислено меньше вскрытых шкафов, чем видно по следам. Нужна детальная сверка.','осмотр описи');return SCENE('Слишком короткая опись','По документу вскрыли три хранилища, но следов больше. Пока неясно, ошибка это или чьё-то вмешательство.');},{once:true,order:10});
+R('deskSearch','desk','Тщательно обыскать кабинет',g=>!g.world.cabinet.searched,g=>{g.world.cabinet.searched=true;PlayerKnowledge.learn(g,'cabinet_searched','Ты тщательно обыскал кабинет; письмо не найдено, один шкаф отсутствует в официальной описи.','личный обыск');return SCENE('Обыск кабинета','Ты часами перебираешь ящики, передвигаешь мебель, проверяешь переплёты и тайные стенки. Письма нет. Один шкаф отсутствует в официальной описи.');},{cost:'один период',once:true,order:20});
+R('drawerLook','drawer','Проверить замок и следы',null,g=>{PlayerKnowledge.learn(g,'drawer_intact','Замок тайного ящика цел; неизвестно, кто забрал письмо.','осмотр ящика');return SCENE('Тайный ящик','Замок не взломан. Письмо могли достать ключом либо взять, пока ящик был открыт.');},{topic:true});
+R('ledgerLook','ledger','Прочитать последние записи',null,g=>{PlayerKnowledge.learn(g,'ledger_last','В книге приёмов вчера отмечен архивный служащий без подписи и ещё один гость после заката.','книга приёмов');return SCENE('Книга приёмов','Последняя строка вчерашнего вечера содержит лишь инициалы и пометку «приходил поздно». Полную фамилию ты не находишь.');},{topic:true});
+R('toyLook','toy','Вспомнить детство',null,g=>SCENE('Плюшевая акула','Отец несколько раз чинил эту игрушку, когда ты был маленьким. Плотные швы неровны, но ничего необычного ты не замечаешь.'),{topic:true});
+R('portraitLook','portrait','Вглядеться в лицо отца',null,g=>SCENE('Портрет семьи','Однажды Эдрик заставил художника исправить твою улыбку: «Мой ребёнок так не улыбается». Воспоминание почему-то оказывается особенно ясным.'),{topic:true});
+R('windowLook','window','Постоять у окна',null,g=>SCENE('Сад за окном','Когда-то здесь король учил тебя свистеть. Теперь рядом нет ни его, ни отца.'),{topic:true});
+R('benchLook','bench','Осмотреть старый сургуч',null,g=>SCENE('Скамья для посетителей','Свежий след сургуча ничего не доказывает. Здесь вчера ждали люди, которых никто не представил по имени.'),{topic:true});
+R('rutaTomorrow','door','Встретить Руту у тюрьмы (обещание)',g=>g.world.day===3&&g.world.period===0&&g.commitments.rutaTomorrow&&!g.commitments.rutaMet,g=>{g.commitments.rutaMet=true;PlayerKnowledge.learn(g,'ruta_meeting','Рута привела к тюрьме родственников заключённых с письмами.','личная встреча');return SCENE('У ворот тюрьмы','Рута уже собиралась уходить, но замечает тебя. Вы изучаете чужие письма и обсуждаете следующие шаги. Ты потратил утро, но не решил судьбу заключённых.');},{cost:'один период',once:true,order:10});
+R('leave','door','Выйти из дома по своим делам',null,g=>SCENE('Дом остаётся позади','Ты покидаешь дом Варенов. Город продолжает жить, независимо от того, успел ли ты со всеми познакомиться. В этой сборке внешняя локация пока не исследуется.'),{cost:'один период',order:20});
+R('pass','time','Переждать период',null,g=>SCENE('Прошло несколько часов','Ты сознательно не занимался долгим делом. За это время другие люди предприняли собственные шаги.'),{cost:'один период'});
+
+
+/* Display adapter. All story decisions come from ActionRegistry + IntentResolver. */
+const canvas=document.querySelector('#stage'),ctx=canvas.getContext('2d');
+const els={clock:document.querySelector('#clock'),room:document.querySelector('#room'),title:document.querySelector('#sceneTitle'),text:document.querySelector('#sceneText'),actions:document.querySelector('#actions'),events:document.querySelector('#event-lines'),overlay:document.querySelector('#overlay'),notes:document.querySelector('#notes')};
+const objects={desk:{x:8,y:5,name:'Стол Эдрика',kind:'вещь'},drawer:{x:9,y:6,name:'Тайный ящик',kind:'вещь'},ledger:{x:8,y:3,name:'Книга приёмов',kind:'вещь'},window:{x:7,y:2,name:'Окно в сад',kind:'вещь'},toy:{x:12,y:5,name:'Плюшевая акула',kind:'вещь'},portrait:{x:12,y:8,name:'Портрет семьи',kind:'вещь'},door:{x:2,y:5,name:'Парадная дверь',kind:'вещь'},bench:{x:3,y:7,name:'Скамья',kind:'вещь'},marta:{x:4,y:4,name:'Марта',kind:'человек'},ruta:{x:2,y:8,name:'Рута',kind:'человек'},nor:{x:3,y:3,name:'Юстен Нор',kind:'человек'}};
+let game=createGame(),activeContext=null,route=[],pending=null,currentPage=null,zoom=1,camx=0,camy=0,width=0,height=0;
+const encounters={
+ marta:{title:'Марта · знакомое лицо',body:'Ты знаешь Марту столько, сколько помнишь себя. Она пришла в дом ещё при жизни твоей матери и много лет заведует ключами, прислугой и тем, что в семье Варенов принято не замечать.\n\nСегодня её седые волосы выбились из тугого узла, на тёмном платье — пятно муки. На поясе висит тяжёлая связка ключей; правый мизинец чуть согнут после старой травмы. Она смотрит на тебя как на ребёнка, который когда-то поджёг её занавеску.\n\n«Ну наконец-то. Кто-нибудь в этом доме собирается отвечать за происходящее?»'},
+ ruta:{title:'Рута Вейл · незнакомка',body:'Перед тобой девушка лет двадцати пяти в дешёвом сером пальто с неподходящей пуговицей. На ладонях следы чернил и порезы от переплётного ножа. Тюремный ответ она держит обеими руками, хотя бумага уже вся измята.\n\nРаньше вы не встречались. Она выпрямляется, пряча страх за достоинством. «Меня зовут Рута Вейл. Мой брат в тюрьме. Прошу, выслушайте, прежде чем прогонять». '},
+ nor:{title:'Юстен Нор · неожиданный посетитель',body:'Человек лет пятидесяти в добротном, давно ношенном синем сюртуке. Перчатки сложены ладонью к ладони. Ногти подстрижены до одинаковой длины; на большом пальце пятно чернил. Серебряная цепочка часов скрывается в жилетном кармане.\n\nМанера поклона знакома по приёмам отца — учтивость без раболепия. Представившись Юстеном Нором, бывшим архивным чиновником, он прежде всего оглядывается на дверь кабинета. «Примите соболезнования. Я здесь по служебному делу». '}
+};
+const objectTexts={
+ desk:g=>g.world.cabinet.searched?'Кабинет уже тщательно обследован. Письма ты не нашёл. Повторять те же часы поисков бессмысленно, но можно ещё посмотреть на оставшиеся следы.':'Стол вскрыт, чернила засохли на бумагах, у шкафа отпечатки грязных сапог. Здесь явно искали не только деньги.',
+ drawer:()=> 'Тайный ящик, который отец велел открыть после смерти короля. Внутри пусто; возле задней стенки древесина светлее.',
+ ledger:()=> 'Старинная книга приёмов. В неё записывали имена людей, которых отец принимал дома.',
+ window:()=> 'Над садом висят мокрые ветви. Здесь король когда-то учил тебя свистеть.',
+ toy:()=> 'Плюшевая акула из детства. Швы перешивали много раз, и новых повреждений ты не замечаешь.',
+ portrait:()=> 'На семейном портрете отец кажется мягче, чем в твоих воспоминаниях.',
+ bench:()=> 'На скамье посетителей — свежие следы сургуча.',
+ door:()=> 'За дверью живёт город, который ещё вчера считал себя подданным живого короля.'
+};
+function refresh(){els.clock.textContent=WorldState.periodLabel(game);els.room.textContent=PLACES[game.world.room];els.events.textContent=game.knowledge.notices.slice(0,3).map(t=>'• '+t).join('\n');}
+function pageShow(title,text,choices=[]){currentPage={title,text,choices};els.title.textContent=title;els.text.textContent=text;els.actions.replaceChildren();
+ for(const option of choices){
+  const b=document.createElement('button');b.type='button';b.className='act'+(option.cost?' cost':'')+(option.read?' chosen':'');
+  b.textContent=(option.read?'✓  ':'')+option.label;
+  if(option.cost){const small=document.createElement('small');small.textContent='Цена: '+option.cost;b.appendChild(small);}
+  b.onclick=()=>chooseOption(option);els.actions.appendChild(b);
+ }
+ refresh();
+}
+function simple(label,id){return {label,id};}
+function homeView(){activeContext=null;pageShow('Дом Варенов',`Ты находишься в ${PLACES[game.world.room].toLowerCase()}. Осматривай комнаты, говори с людьми или займись серьёзным делом.\n\nОбычные действия не двигают время; если кто-то ушёл, это следствие твоих решений и прошедшего периода.`,[]);}
+function sceneTimeConfirm(option){
+ const names=[];
+ if(WorldState.norPresent(game))names.push(PlayerKnowledge.personName(game,'nor')+' продолжит добиваться доступа к документам');
+ if(game.world.ruta.present)names.push(PlayerKnowledge.personName(game,'ruta')+' будет искать помощь');
+ const other=names.length?'Пока ты занят, '+names.join('; ')+'.':'Другие люди в это время занимаются собственными делами.';
+ pageShow('Цена времени',`Это действие занимает ${option.cost}. ${other}\n\nПосле подтверждения этот период завершится.`,[
+ {...option,id:'confirm:'+option.id,label:'Подтвердить действие'},simple('Вернуться','cancelConfirm')]);
+}
+function chooseOption(option){
+ if(option.id==='close'){homeView();return;}
+ if(option.id==='cancelConfirm'){if(activeContext)renderContext(activeContext);else homeView();return;}
+ if(option.id==='meetContinue'){renderContext(activeContext);return;}
+ if(option.id==='restartConfirm'){restartScene();return;}
+ if(option.id==='restartCancel'){homeView();return;}
+ if(option.id.startsWith('confirm:'))return executeAction(option.id.slice(8));
+ const a=ActionRegistry.rules[option.id];if(!a){homeView();return;}
+ if(!ActionRegistry.can(game,option.id)){renderContext(activeContext);return;}
+ if(a.cost)sceneTimeConfirm(option);else executeAction(option.id);
+}
+function executeAction(id){const context=activeContext;const res=ActionRegistry.use(game,id);
+ if(res.error){pageShow('Обстоятельства изменились',res.error,[simple('Вернуться','cancelConfirm')]);return;}
+ if(res.kind==='dialogue'&&context&&['marta','ruta','nor'].includes(context)&&isPresent(context)){
+   renderContext(context,res.text);
+ }else{
+   activeContext=null;
+   pageShow(res.title,res.text,[simple('Вернуться к сцене','close')]);
+ }
+}
+function isPresent(id){return id==='marta'||(id==='nor'&&WorldState.norPresent(game))||(id==='ruta'&&game.world.ruta.present);}
+function renderContext(id,reply=null){activeContext=id;
+ if(['marta','ruta','nor'].includes(id)){
+   if(!isPresent(id)){homeView();return;}
+   const key='met_'+id;
+   if(!PlayerKnowledge.has(game,key)){
+     PlayerKnowledge.learn(game,key,`${{marta:'Ты давно знаком с Мартой.',ruta:'Посетительница представилась Рутой Вейл.',nor:'Посетитель представился Юстеном Нором.'}[id]}`,'личное знакомство');
+     const e=encounters[id];pageShow(e.title,e.body,[simple('Продолжить разговор','meetContinue'),simple('Отойти','close')]);return;
+   }
+   if(id==='nor'&&!PlayerKnowledge.has(game,'nor_seeks_copies'))PlayerKnowledge.learn(game,'nor_seeks_copies','Нор сообщил, что намерен снять копии нескольких служебных страниц.','личный разговор с Нором');
+   const intro=id==='marta'?'Марта поправляет связку ключей. «Надеюсь, вы не заставите меня снова угадывать, что следует делать».':id==='ruta'?'Рута разглаживает тюремный ответ. «Времени осталось мало».':game.world.nor.status==='admitted'?'Нор стоит в кабинете с пустыми листами. «Если вы намерены следить за мной, нам понадобится несколько часов».':game.world.nor.status==='contested'?'Нор не уходит. «Я жду письменного решения».':'Нор поправляет перчатки. «Мне нужны копии некоторых служебных страниц». ';
+   const options=ActionRegistry.options(game,id);
+   options.push(simple('Закончить разговор','close'));
+   pageShow(id==='marta'?'Марта · экономка':id==='ruta'?'Рута Вейл':'Юстен Нор',reply||intro,options);
+ }else{
+   const options=ActionRegistry.options(game,id);options.push(simple('Отойти','close'));
+   pageShow(objects[id].name,objectTexts[id](game),options);
+ }
+}
+function talk(id){renderContext(id)}
+function inspect(id){renderContext(id)}
+function restartScene(){game=createGame();route=[];pending=null;activeContext=null;els.overlay.classList.remove('show');
+ pageShow('Дом Варенов','Вчера убили короля. Твой отец сам явился к страже. В разгромленном кабинете исчез конверт, который он просил открыть после смерти государя.\n\nВ передней ожидают женщина и мужчина. У тебя есть утро. Обычные осмотры не тратят времени; важные дела требуют выбора.',[]);
+}
+
+
+function roomAt(x){return x<5?'hall':x<10?'study':'nursery'}
+function entryRoom(){const next=roomAt(game.world.player.x);if(next!==game.world.room){game.world.room=next;refresh();}}
+function can(x,y){return x>=1&&x<=13&&y>=1&&y<=10&&!(x===5&&y!==5)&&!(x===10&&y!==6)&&![[8,5],[7,3],[12,3],[12,9]].some(z=>z[0]===x&&z[1]===y)}
+function path(start,end){let arr=[[start.x,start.y]],par=new Map([[`${start.x},${start.y}`,null]]),head=0,ends=`${end.x},${end.y}`;while(head<arr.length){const [x,y]=arr[head++];if(`${x},${y}`===ends)break;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let X=x+dx,Y=y+dy,k=`${X},${Y}`;if(can(X,Y)&&!par.has(k)){par.set(k,`${x},${y}`);arr.push([X,Y])}}}if(!par.has(ends))return [];let result=[],cur=ends;while(cur&&cur!==`${start.x},${start.y}`){const [x,y]=cur.split(',').map(Number);result.unshift({x,y});cur=par.get(cur)}return result}
+function destination(x,y){if(can(x,y))return {x,y};for(let r=1;r<5;r++)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)if(Math.abs(dx)+Math.abs(dy)===r&&can(x+dx,y+dy))return {x:x+dx,y:y+dy};return {...game.world.player}}
+function moveTo(x,y,id=null){const d=destination(x,y);route=path({x:Math.round(game.world.player.x),y:Math.round(game.world.player.y)},d);pending=id;if(!route.length&&id)arrive(id)}
+function arrive(id){pending=null;if(id==='nor'&&!['waiting','contested','admitted'].includes(game.world.nor.status))return;if(objects[id].kind==='человек')talk(id);else inspect(id);if(window.innerWidth<850)setTimeout(()=>document.querySelector('#panel').scrollIntoView({behavior:'smooth',block:'start'}),80)}
+function currentNorPos(){return game.world.nor.status==='admitted'?{x:9,y:4}:{x:3,y:3}}
+function visibleItems(){return Object.entries(objects).filter(([id])=>(id!=='nor'||WorldState.norPresent(game))&&(id!=='ruta'||!!game.world.ruta.present)).map(([id,o])=>[id,{...o,name:(id==='nor'||id==='ruta'?PlayerKnowledge.personName(game,id):o.name)}])}
+function mapXY(x,y){return [(x-y)*38,(x+y)*20]}
+function resize(){const b=canvas.getBoundingClientRect(),ratio=Math.min(window.devicePixelRatio||1,2);width=b.width;height=b.height;canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0)}
+function camera(){const mobile=width<630;zoom=mobile?1.08:Math.min(1.04,Math.max(.68,width/900));const focus=mobile?game.world.player:{x:7,y:6};const [fx,fy]=mapXY(focus.x,focus.y);camx=mobile?width*.53-fx*zoom:width*.49-fx*zoom;camy=mobile?height*.56-fy*zoom:height*.50-fy*zoom}
+function xy(x,y){const [X,Y]=mapXY(x,y);return [X*zoom+camx,Y*zoom+camy]}
+function diamond(x,y,color,edge='#202c2f'){const [px,py]=xy(x,y),rx=38*zoom,ry=20*zoom;ctx.beginPath();ctx.moveTo(px,py-ry);ctx.lineTo(px+rx,py);ctx.lineTo(px,py+ry);ctx.lineTo(px-rx,py);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.lineWidth=.8;ctx.strokeStyle=edge;ctx.stroke()}
+function rectAt(x,y,w,h,color){const [px,py]=xy(x,y);ctx.fillStyle=color;ctx.fillRect(px-w*zoom/2,py-h*zoom,w*zoom,h*zoom)}
+function tag(x,y,label,type='obj'){const [px,py]=xy(x,y);const fs=(type==='npc'?14:11)*zoom;ctx.font=`${type==='npc'?'600':'400'} ${fs}px system-ui`;const sw=ctx.measureText(label).width+14;ctx.fillStyle=type==='npc'?'#1b3039e6':'#18272ec9';ctx.fillRect(px-sw/2,py-(type==='npc'?66:39)*zoom,sw,(fs+8));ctx.fillStyle=type==='npc'?'#f5d79d':'#dcd9c9';ctx.textAlign='center';ctx.fillText(label,px,py-(type==='npc'?54:27)*zoom)}
+function person(x,y,color,name,isPlayer=false){const [px,py]=xy(x,y),z=zoom;ctx.fillStyle='#0b1319b0';ctx.beginPath();ctx.ellipse(px,py+7*z,15*z,6*z,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(px,py-21*z);ctx.lineTo(px+10*z,py+9*z);ctx.lineTo(px-10*z,py+9*z);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.beginPath();ctx.arc(px,py-24*z,7*z,0,Math.PI*2);ctx.fillStyle='#d1aa8b';ctx.fill();ctx.beginPath();ctx.arc(px,py-28*z,7*z,Math.PI,Math.PI*2);ctx.strokeStyle='#202427';ctx.lineWidth=7*z;ctx.stroke();if(isPlayer){ctx.strokeStyle='#e5bd82';ctx.lineWidth=2*z;ctx.beginPath();ctx.ellipse(px,py+2*z,18*z,10*z,0,0,Math.PI*2);ctx.stroke()}else tag(x,y,name,'npc')}
+function drawMap(){const ratio=Math.min(window.devicePixelRatio||1,2);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);camera();for(let x=1;x<=13;x++)for(let y=1;y<=10;y++){let c=x<5?'#354851':x<10?'#55463d':'#465146';if((x+y)%2)c=x<5?'#3d5057':x<10?'#5d4d43':'#4d594d';diamond(x,y,c)}for(let y=1;y<=10;y++){for(const bx of [5,10])if(y!==(bx===5?5:6)){const [a,b]=xy(bx,y),[c,d]=xy(bx,y+1);ctx.strokeStyle=bx===5?'#b8a48d':'#9ba99c';ctx.lineWidth=8*zoom;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}}for(let x=1;x<=13;x++){const [a,b]=xy(x,1),[c,d]=xy(x+1,1);ctx.strokeStyle='#7c8680';ctx.lineWidth=6*zoom;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
+for(const [id,o] of visibleItems()){const p=id==='nor'?currentNorPos():o;const {x,y}=p;if(o.kind==='человек')continue;switch(id){case 'desk':rectAt(x,y,61,23,'#604639');break;case 'drawer':rectAt(x,y,34,19,'#836249');break;case 'ledger':rectAt(x,y,36,23,'#698476');break;case 'window':rectAt(x,y,49,43,'#77a7a1');break;case 'toy':{const [px,py]=xy(x,y);ctx.fillStyle='#7d9ba7';ctx.beginPath();ctx.ellipse(px,py-9*zoom,16*zoom,9*zoom,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(px,py-24*zoom);ctx.lineTo(px+9*zoom,py-8*zoom);ctx.lineTo(px-9*zoom,py-8*zoom);ctx.fill();break}case 'portrait':rectAt(x,y,28,42,'#b9a47b');break;case 'door':rectAt(x,y,38,36,'#8a624d');break;case 'bench':rectAt(x,y,54,18,'#80634a');break;}const dist=Math.hypot(x-game.world.player.x,y-game.world.player.y);if(dist<4||width>630)tag(x,y,o.name)}const chars=[];for(const [id,o] of visibleItems()){if(o.kind==='человек'){const p=id==='nor'?currentNorPos():o;chars.push({x:p.x,y:p.y,name:o.name,color:id==='marta'?'#b6be9b':id==='ruta'?'#cf9c84':'#af9fbe'})}}chars.push({x:game.world.player.x,y:game.world.player.y,name:'Ты',color:'#c7a47d',player:true});chars.sort((a,b)=>(a.x+a.y)-(b.x+b.y));for(const p of chars)person(p.x,p.y,p.color,p.name,p.player)}
+function pointer(e){const b=canvas.getBoundingClientRect();let px=e.clientX-b.left,py=e.clientY-b.top,best=30*zoom,id=null;for(const [name,o] of visibleItems()){const p=name==='nor'?currentNorPos():o;const [x,y]=xy(p.x,p.y);let d=Math.hypot(px-x,py-(y+(o.kind==='человек'?-14:0)*zoom));if(d<best){best=d;id=name}}if(id){const p=id==='nor'?currentNorPos():objects[id];moveTo(p.x,p.y,id);return}let u=(px-camx)/zoom/38,v=(py-camy)/zoom/20;let x=Math.round((u+v)/2),y=Math.round((v-u)/2);moveTo(x,y)}
+
+
+canvas.addEventListener('pointerdown',pointer);
+window.addEventListener('resize',resize);
+document.querySelector('#backMap').onclick=()=>document.querySelector('#map-shell').scrollIntoView({behavior:'smooth',block:'start'});
+document.querySelector('#diary').onclick=()=>{
+ els.notes.textContent='ТО, ЧТО ТЫ ЗНАЕШЬ\n\n'+game.knowledge.facts.map(x=>'• '+x.text+'\n  Источник: '+x.source).join('\n\n')+'\n\nЧТО ТЫ ЗАМЕТИЛ\n\n'+game.knowledge.observations.map(x=>'• '+x.text).join('\n\n')+'\n\nНАПОМИНАНИЯ\n\n'+game.knowledge.notices.map(x=>'— '+x).join('\n\n')+'\n\nСкрытые цели персонажей не раскрываются.';
+ els.overlay.classList.add('show');
+};
+document.querySelector('#closeDiary').onclick=()=>els.overlay.classList.remove('show');
+els.overlay.addEventListener('click',e=>{if(e.target===els.overlay)els.overlay.classList.remove('show')});
+document.querySelector('#time').onclick=()=>{activeContext='time';pageShow('Переждать период','Можешь добровольно пропустить остаток периода. Это не отменяет намерений других людей и не вернёт утраченного времени.',[...ActionRegistry.options(game,'time'),simple('Вернуться','close')]);};
+document.querySelector('#restart').onclick=()=>pageShow('Перезапуск сцены','Начать всё заново? Исчезнут знакомства, принятые решения, результаты NPC и история разговоров.',[simple('Да, перезапустить','restartConfirm'),simple('Нет','restartCancel')]);
+let lastFrame=performance.now();
+function animate(now){const dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;
+ if(route.length){const end=route[0],dx=end.x-game.world.player.x,dy=end.y-game.world.player.y,dist=Math.hypot(dx,dy),step=dt*3.4;
+  if(dist<=step){game.world.player={x:end.x,y:end.y};route.shift();entryRoom();if(!route.length&&pending){const target=pending;pending=null;arrive(target)}}
+  else{game.world.player.x+=dx/dist*step;game.world.player.y+=dy/dist*step;}}
+ drawMap();requestAnimationFrame(animate);
+}
+resize();restartScene();requestAnimationFrame(animate);
+
+</script></body></html>

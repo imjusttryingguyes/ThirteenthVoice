@@ -1,0 +1,609 @@
+{
+  "title": "Тринадцатый голос — Дом Варенов",
+  "version": "0.7.0-Godot",
+  "introductions": {
+    "marta": "Марта служит в доме почти столько же, сколько ты помнишь себя. Седые волосы стянуты в тугой узел, на поясе тяжёлая связка ключей. Руки потрескались от горячей воды, но держится она с достоинством. В детстве ты боялся её недовольного взгляда больше, чем отцовского. Сегодня под глазами у неё тени — она не спала после обыска.",
+    "ruta": "Незнакомая молодая женщина в выцветшем шерстяном платке. Подол мокрый от утреннего дождя; она сжимает конверт с тюремной печатью. Смотрит прямо, словно заранее приготовилась услышать отказ, но не собирается отступать.",
+    "nor": "Невысокий мужчина за сорок, в тёмном сюртуке, с небольшой папкой под мышкой. Круглые очки и аккуратно подрезанные ногти выдают привычку к бумажной работе. Он представляется Юстеном Нором, бывшим чиновником архивного управления твоего отца. Ты его прежде не встречал.",
+    "desk": "Кабинет разгромлен. Случайные листы на полу, раздвинутые шкафы, выбитая печать на одном ящике. Но тяжёлый письменный стол отца всё ещё стоит там, где всегда.",
+    "drawer": "Отцовский тайник устроен искусно: даже знать о нём — редкая привилегия.",
+    "toy": "В углу детской на низкой кровати лежит забытая плюшевая акула.",
+    "portrait": "Потемневшая от дыма рама, старый семейный портрет.",
+    "ledger": "Книга приёмов в кожаном переплёте.",
+    "window": "Высокое окно с видом на холодный сад.",
+    "door": "Тяжёлая дубовая дверь с потёртой бронзовой ручкой."
+  },
+  "actions": [
+    {
+      "id": "marta_raid",
+      "context": "marta",
+      "text": "Что случилось во время обыска?",
+      "response": "«Пришли ночью. Потребовали ключи, перевернули кабинет. Никто не сказал, что искали. Перед королевской печатью мои ключи ничего не стоят».",
+      "requires": [],
+      "effects": [],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 10
+    },
+    {
+      "id": "marta_adela",
+      "context": "marta",
+      "text": "Где Адела Весс?",
+      "response": "«Ушла ещё до рассвета. С дорожной сумкой, будто знала, что назад не вернётся. Сказала только: уладить дела вашего отца».",
+      "requires": [],
+      "effects": [
+        {
+          "scope": "knowledge",
+          "key": "adela_departed",
+          "value": true
+        }
+      ],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 20
+    },
+    {
+      "id": "marta_father",
+      "context": "marta",
+      "text": "Каким отец был дома?",
+      "response": "«Он мог не замечать людей неделями. Но когда кухарка заболела, вызвал к ней лучшего лекаря и заплатил сам. А наутро забыл спросить, как она».",
+      "requires": [],
+      "effects": [],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 30
+    },
+    {
+      "id": "marta_after_stranger",
+      "context": "marta",
+      "text": "Кто это был и что здесь произошло?",
+      "response": "",
+      "requires": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "in",
+          "value": [
+            "copied",
+            "blocked"
+          ]
+        },
+        {
+          "scope": "knowledge",
+          "key": "nor_identity",
+          "op": "not_true",
+          "value": true
+        },
+        {
+          "scope": "knowledge",
+          "key": "met_nor",
+          "op": "not_true",
+          "value": true
+        },
+        {
+          "scope": "world",
+          "key": "nor_copy_mode",
+          "op": "neq",
+          "value": "supervised"
+        }
+      ],
+      "effects": [
+        {
+          "scope": "knowledge",
+          "key": "nor_identity",
+          "value": true
+        },
+        {
+          "scope": "knowledge",
+          "key": "ruta_identity",
+          "value": true
+        }
+      ],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 40
+    },
+    {
+      "id": "marta_after_known",
+      "context": "marta",
+      "text": "Что произошло с Нором, пока меня не было?",
+      "response": "",
+      "requires": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "in",
+          "value": [
+            "copied",
+            "blocked"
+          ]
+        },
+        {
+          "scope": "knowledge",
+          "key": "nor_identity",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "scope": "world",
+          "key": "nor_copy_mode",
+          "op": "neq",
+          "value": "supervised"
+        }
+      ],
+      "effects": [],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 40
+    },
+    {
+      "id": "marta_after_met",
+      "context": "marta",
+      "text": "Что произошло с Нором, пока меня не было?",
+      "response": "",
+      "requires": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "in",
+          "value": [
+            "copied",
+            "blocked"
+          ]
+        },
+        {
+          "scope": "knowledge",
+          "key": "met_nor",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "scope": "knowledge",
+          "key": "nor_identity",
+          "op": "not_true",
+          "value": true
+        },
+        {
+          "scope": "world",
+          "key": "nor_copy_mode",
+          "op": "neq",
+          "value": "supervised"
+        }
+      ],
+      "effects": [],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 40
+    },
+    {
+      "id": "marta_guard",
+      "context": "marta",
+      "text": "Не пускай Нора к реестру без меня",
+      "response": "«Я закрою дверь. Но если он подаст жалобу, вы подтвердите, чей это был приказ?» Марта сжимает связку ключей.",
+      "requires": [
+        {
+          "scope": "knowledge",
+          "key": "nor_purpose",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "in",
+          "value": [
+            "waiting",
+            "contested"
+          ]
+        },
+        {
+          "scope": "world",
+          "key": "nor_permission",
+          "op": "eq",
+          "value": false
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "marta_guard",
+          "value": true
+        }
+      ],
+      "once": true,
+      "topic": false,
+      "cost": 0,
+      "order": 50
+    },
+    {
+      "id": "ruta_brother",
+      "context": "ruta",
+      "text": "Что произошло с вашим братом?",
+      "response": "«Ирвен переплетал книги. Иногда запрещённые. Семнадцать дней он под стражей, а нам так и не показали окончательный приговор. Теперь его отправят на север».",
+      "requires": [],
+      "effects": [
+        {
+          "scope": "knowledge",
+          "key": "irven_case",
+          "value": true
+        }
+      ],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 10
+    },
+    {
+      "id": "ruta_why",
+      "context": "ruta",
+      "text": "Почему вы обратились именно ко мне?",
+      "response": "«Ваш отец написал многие законы, по которым держат моего брата. Но ваша фамилия может открыть дверь, в которую меня даже не пускают».",
+      "requires": [],
+      "effects": [],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 20
+    },
+    {
+      "id": "ruta_delegate",
+      "context": "ruta",
+      "text": "Пусть другие семьи собирают документы",
+      "response": "«Попробую. Но не говорите этого только ради того, чтобы я ушла. Нам нужны свидетели, а не обещания».",
+      "requires": [
+        {
+          "scope": "world",
+          "key": "ruta_present",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "ruta_delegate",
+          "value": true
+        }
+      ],
+      "once": true,
+      "topic": false,
+      "cost": 0,
+      "order": 30
+    },
+    {
+      "id": "ruta_promise",
+      "context": "ruta",
+      "text": "Встретимся завтра утром у тюрьмы",
+      "response": "«Буду ждать. Только прошу: не заставляйте меня напрасно тратить ещё один день».",
+      "requires": [
+        {
+          "scope": "world",
+          "key": "ruta_present",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "effects": [
+        {
+          "scope": "commitments",
+          "key": "ruta_tomorrow",
+          "value": true
+        }
+      ],
+      "once": true,
+      "topic": false,
+      "cost": 0,
+      "order": 40
+    },
+    {
+      "id": "ruta_go",
+      "context": "ruta",
+      "text": "Пойти с Рутой к родственникам заключённых",
+      "response": "Ты выходишь вместе с Рутой. Её путь лежит в Нижний город, где уже ждут несколько семей.",
+      "requires": [
+        {
+          "scope": "world",
+          "key": "ruta_present",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "ruta_accompanied",
+          "value": true
+        }
+      ],
+      "once": true,
+      "topic": false,
+      "cost": 1,
+      "order": 50
+    },
+    {
+      "id": "nor_reason",
+      "context": "nor",
+      "text": "Зачем вам бумаги моего отца?",
+      "response": "«Реестр бывшего канцлера. После его ареста некоторые фамилии стали опасны. Я должен сделать точную копию. Вы не обязаны мне доверять».",
+      "requires": [],
+      "effects": [
+        {
+          "scope": "knowledge",
+          "key": "nor_purpose",
+          "value": true
+        }
+      ],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 10
+    },
+    {
+      "id": "nor_authority",
+      "context": "nor",
+      "text": "Покажите ваши полномочия",
+      "response": "Он достаёт потёртое удостоверение архивного ведомства. «Оно старое, да. Нового распоряжения я не получил. Но люди, которым нужны эти записи, не любят ждать».",
+      "requires": [],
+      "effects": [
+        {
+          "scope": "knowledge",
+          "key": "nor_old_id",
+          "value": true
+        }
+      ],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 20
+    },
+    {
+      "id": "nor_verbal_no",
+      "context": "nor",
+      "text": "Я запрещаю вам входить в кабинет",
+      "response": "«Устный запрет? Мне требуется письменное решение. Оформите его, и я уйду». Нор снимает перчатки и садится, словно располагаясь надолго.",
+      "requires": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "eq",
+          "value": "waiting"
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "value": "contested"
+        }
+      ],
+      "once": true,
+      "topic": false,
+      "cost": 0,
+      "order": 30
+    },
+    {
+      "id": "nor_formal",
+      "context": "nor",
+      "text": "Оформить официальный отказ",
+      "response": "Остаток утра уходит на проверку удостоверения, составление бумаги и разговор при свидетелях.",
+      "requires": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "in",
+          "value": [
+            "waiting",
+            "contested"
+          ]
+        }
+      ],
+      "effects": [],
+      "once": true,
+      "topic": false,
+      "cost": 1,
+      "order": 40
+    },
+    {
+      "id": "nor_allow",
+      "context": "nor",
+      "text": "Разрешить копирование",
+      "response": "«Благодарю». Нор открывает пустую папку. «Я могу работать один — или под вашим наблюдением, если пожелаете».",
+      "requires": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "in",
+          "value": [
+            "waiting",
+            "contested"
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "nor_permission",
+          "value": true
+        },
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "value": "admitted"
+        }
+      ],
+      "once": true,
+      "topic": false,
+      "cost": 0,
+      "order": 50
+    },
+    {
+      "id": "nor_supervise",
+      "context": "nor",
+      "text": "Лично следить за копированием",
+      "response": "Ты остаёшься рядом на всё утро, просматривая каждую переписанную страницу.",
+      "requires": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "eq",
+          "value": "admitted"
+        }
+      ],
+      "effects": [],
+      "once": true,
+      "topic": false,
+      "cost": 1,
+      "order": 60
+    },
+    {
+      "id": "desk_look",
+      "context": "desk",
+      "text": "Осмотреть письменный стол",
+      "response": "На отполированной поверхности видны вмятины от тяжёлых предметов. Кто-то двигал ящики, но не нашёл или не забрал всё.",
+      "requires": [],
+      "effects": [],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 10
+    },
+    {
+      "id": "desk_compare",
+      "context": "desk",
+      "text": "Сверить опись со следами обыска",
+      "response": "В описи значатся три вскрытых хранилища, но видимые повреждения говорят о большем. Нужна детальная проверка.",
+      "requires": [],
+      "effects": [
+        {
+          "scope": "knowledge",
+          "key": "inventory_mismatch",
+          "value": true
+        }
+      ],
+      "once": true,
+      "topic": false,
+      "cost": 0,
+      "order": 20
+    },
+    {
+      "id": "desk_search",
+      "context": "desk",
+      "text": "Тщательно обыскать кабинет",
+      "response": "Ты перебираешь книги, проверяешь фальшпанели, отодвигаешь тяжёлый стол. Обещанного письма нет. Один шкаф вообще отсутствует в официальной описи.",
+      "requires": [
+        {
+          "scope": "world",
+          "key": "desk_searched",
+          "op": "eq",
+          "value": false
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "desk_searched",
+          "value": true
+        },
+        {
+          "scope": "knowledge",
+          "key": "desk_search_result",
+          "value": true
+        }
+      ],
+      "once": true,
+      "topic": false,
+      "cost": 1,
+      "order": 30
+    },
+    {
+      "id": "drawer_open",
+      "context": "drawer",
+      "text": "Проверить секретный ящик",
+      "response": "Ты нащупываешь знакомую пружину в боковой стенке. Ящик открывается легко. Внутри — только прямоугольник более светлого дерева, где лежал конверт.",
+      "requires": [],
+      "effects": [],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 10
+    },
+    {
+      "id": "toy_look",
+      "context": "toy",
+      "text": "Осмотреть старую игрушку",
+      "response": "Пыльная плюшевая акула. На животе десятки неровных детских швов; один шов, кажется, светлее других. Ничего определённого.",
+      "requires": [],
+      "effects": [],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 10
+    },
+    {
+      "id": "toy_memories",
+      "context": "toy",
+      "text": "Вспомнить детство",
+      "response": "Когда-то отец чинил эту акулу сам. Он страшно злился на плохо натянутую нитку, а тебе почему-то запомнилось, что он не поручил работу слуге.",
+      "requires": [],
+      "effects": [],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 20
+    },
+    {
+      "id": "portrait_look",
+      "context": "portrait",
+      "text": "Осмотреть семейный портрет",
+      "response": "Молодой Эдрик стоит рядом с человеком, которого художник оставил чуть за границей рамы. На обороте — дата, совпадающая с последним счастливым летом семьи.",
+      "requires": [],
+      "effects": [],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 10
+    },
+    {
+      "id": "window_look",
+      "context": "window",
+      "text": "Посмотреть в сад",
+      "response": "В саду мокрые дорожки и голые кусты. Издалека доносится похоронный колокол: столицу постепенно заставляют привыкать к отсутствию короля.",
+      "requires": [],
+      "effects": [],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 10
+    },
+    {
+      "id": "ledger_look",
+      "context": "ledger",
+      "text": "Пролистать книгу приёмов",
+      "response": "В записной книге остались старые фамилии. Некоторые зачёркнуты, рядом с другими чужой рукой поставлены осторожные вопросительные знаки.",
+      "requires": [],
+      "effects": [],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 10
+    },
+    {
+      "id": "door_look",
+      "context": "door",
+      "text": "Взглянуть на парадную дверь",
+      "response": "Небольшая царапина на замке. Ночью вошли с ключом, но зачем-то проверяли, нельзя ли вскрыть его иначе.",
+      "requires": [],
+      "effects": [],
+      "once": false,
+      "topic": true,
+      "cost": 0,
+      "order": 10
+    }
+  ]
+}
