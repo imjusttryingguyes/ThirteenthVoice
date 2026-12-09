@@ -48,15 +48,17 @@ func _verify() -> void:
         check(camera.projection==Camera3D.PROJECTION_ORTHOGONAL,"isometric orthographic 3D camera")
     if pawn!=null:
         check(pawn.get_node_or_null("CollisionShape3D") is CollisionShape3D,"player has true 3D collision")
-    check(game.state!=null,"3D scene uses established HouseState")
-    check(game.state.actions_for("desk").size()>0,"3D desk reads existing narrative registry")
-    var original: int=int(game.state.world["period"])
-    game.state.meet("marta")
-    game.state.use_action("marta_raid")
-    check(int(game.state.world["period"])==original,"free 3D dialogue does not spend time")
-    game.state.use_action("desk_search")
-    check(int(game.state.world["period"])==original+1,"desk search costs one period in 3D")
-    check(not game.state.can_use(game.state.find_action("desk_search")),"3D desk search one-shot")
+    var narrative: HouseState=game.get("state") as HouseState
+    check(narrative!=null,"3D scene uses established HouseState")
+    if narrative!=null:
+        check(narrative.actions_for("desk").size()>0,"3D desk reads existing narrative registry")
+        var original: int=int(narrative.world["period"])
+        narrative.meet("marta")
+        narrative.use_action("marta_raid")
+        check(int(narrative.world["period"])==original,"free 3D dialogue does not spend time")
+        narrative.use_action("desk_search")
+        check(int(narrative.world["period"])==original+1,"desk search costs one period in 3D")
+        check(not narrative.can_use(narrative.find_action("desk_search")),"3D desk search one-shot")
     if failed.is_empty():
         print("STUDY 3D TESTS PASSED: ",passed)
         quit(0)
