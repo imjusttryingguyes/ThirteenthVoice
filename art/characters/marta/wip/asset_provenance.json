@@ -1,0 +1,37 @@
+{
+  "source": "https://mirror.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip",
+  "eye_centers_z_m": [
+    1.5528,
+    1.5528
+  ],
+  "source_collection": "Body Female - Realistic",
+  "license": "CC0 1.0",
+  "role": "Anatomical sculpt starting point — NOT approved Marta",
+  "material_status": "neutral diagnostic clay; not hand-painted",
+  "character_status": "no age sculpt, costume, hair, keys, face likeness, rig or animations",
+  "target_height_m": 1.66,
+  "objects": [
+    {
+      "name": "GEO-body_female_realistic",
+      "vertices": 10582,
+      "polygons": 10590
+    },
+    {
+      "name": "GEO-body_female_realistic.eye.L",
+      "vertices": 546,
+      "polygons": 544
+    },
+    {
+      "name": "GEO-body_female_realistic.eye.R",
+      "vertices": 546,
+      "polygons": 544
+    }
+  ],
+  "output_blend": "Marta_CC0_Anatomical_Basemesh_v01.blend",
+  "output_glb": "Marta_CC0_Anatomical_Basemesh_v01_preview.glb",
+  "review_renders": [
+    "marta_sculpt_base_front.png",
+    "marta_sculpt_base_three_quarter.png",
+    "marta_sculpt_base_side.png"
+  ]
+}

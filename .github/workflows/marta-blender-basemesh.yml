@@ -1,0 +1,125 @@
+name: Marta — Blender Studio CC0 sculpt baseline
+
+# Heavy art builds only run on the isolated art-production branch.
+on:
+  push:
+    branches:
+      - art/marta-studio-basemesh-pipeline
+    paths:
+      - "tools/blender/prepare_marta_basemesh.py"
+      - ".github/workflows/marta-blender-basemesh.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: marta-sculpt-basemesh-art
+  cancel-in-progress: true
+
+jobs:
+  sculpt-baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    env:
+      BLENDER_VERSION: "4.5.5"
+      BUNDLE_VERSION: "1.4.1"
+      ART_OUTPUT: "art/characters/marta/wip"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blender headless runtime dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libopengl0 libgl1 libgl1-mesa-dri libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0
+
+      - name: Download Blender 4.5 LTS executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-delay 4 \
+            "https://mirror.blender.org/release/Blender4.5/blender-$BLENDER_VERSION-linux-x64.tar.xz" \
+            -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender-runtime
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender-runtime
+          BLENDER_BIN="$(find /tmp/blender-runtime -maxdepth 3 -type f -name blender | head -n 1)"
+          test -n "$BLENDER_BIN"
+          chmod +x "$BLENDER_BIN"
+          echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
+          "$BLENDER_BIN" --version | head -n 4
+
+      - name: Download official CC0 Human Base Meshes source
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-delay 4 \
+            "https://mirror.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v$BUNDLE_VERSION.zip" \
+            -o /tmp/human-base-meshes.zip
+          unzip -tq /tmp/human-base-meshes.zip
+          mkdir -p /tmp/human-base-source
+          unzip -qj /tmp/human-base-meshes.zip "*human_base_meshes_bundle.blend" -d /tmp/human-base-source
+          test -s /tmp/human-base-source/human_base_meshes_bundle.blend
+          sha256sum /tmp/human-base-meshes.zip | tee /tmp/source-sha256.txt
+
+      - name: Create editable Marta anatomical sculpt base
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$ART_OUTPUT"
+          "$BLENDER_BIN" -b --factory-startup -t 2 \
+            --python tools/blender/prepare_marta_basemesh.py -- \
+            --bundle /tmp/human-base-source/human_base_meshes_bundle.blend \
+            --output "$ART_OUTPUT" 2>&1 | tee /tmp/marta-blender.log
+          grep -q "MARTA_BASE_MESH_OK" /tmp/marta-blender.log
+          test -s "$ART_OUTPUT/Marta_CC0_Anatomical_Basemesh_v01.blend"
+          test -s "$ART_OUTPUT/Marta_CC0_Anatomical_Basemesh_v01_preview.glb"
+          python3 -m json.tool "$ART_OUTPUT/asset_provenance.json" >/dev/null
+          test "$(stat -c %s "$ART_OUTPUT/Marta_CC0_Anatomical_Basemesh_v01.blend")" -lt 90000000
+
+      - name: Verify provenance and that no false art approval is recorded
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          info = json.loads(Path("art/characters/marta/wip/asset_provenance.json").read_text())
+          assert info["license"] == "CC0 1.0"
+          assert "NOT approved Marta" in info["role"]
+          assert sum(x["vertices"] for x in info["objects"]) > 1500
+          assert len(info["eye_centers_z_m"]) == 2
+          assert all(1.34 <= z <= 1.66 for z in info["eye_centers_z_m"]), "Eyes must be part of the head, not left on the floor"
+          assert info["output_blend"].endswith(".blend")
+          assert info["output_glb"].endswith(".glb")
+          print("ANATOMICAL_BASE_MESH_CONTRACT_OK")
+          PY
+
+      - name: Commit editable source on art branch (never to main automatically)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$ART_OUTPUT"
+          if ! git diff --cached --quiet; then
+            git commit -m "art(marta): add CC0 editable Blender anatomical sculpt baseline [skip ci]"
+            # A related documentation/.gdignore commit may land while Blender is
+            # rendering. Rebase to avoid overwriting colleagues' branch commits.
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+
+      - name: Upload source, GLB and clay-review views
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Marta-CC0-Blender-Sculpt-Base
+          path: |
+            art/characters/marta/wip/
+            /tmp/source-sha256.txt
+            /tmp/marta-blender.log
+          if-no-files-found: warn
+          retention-days: 30
