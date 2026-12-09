@@ -105,6 +105,10 @@ jobs:
           git add "$ART_OUTPUT"
           if ! git diff --cached --quiet; then
             git commit -m "art(marta): add CC0 editable Blender anatomical sculpt baseline [skip ci]"
+            # A related documentation/.gdignore commit may land while Blender is
+            # rendering. Rebase to avoid overwriting colleagues' branch commits.
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
 
