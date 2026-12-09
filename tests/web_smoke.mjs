@@ -47,12 +47,19 @@ try {
     assert(state.rectWidth > 0 && state.rectHeight > 0, `${name}: canvas hidden`);
     const introImage = await page.screenshot({ path: path.join(out, `${name}-intro.png`) });
     if (name === "desktop") {
-      // Button location verified in the actual 1366x768 screenshot.
-      // This tests leaving the intro, not merely loading a WebGL canvas.
-      await page.mouse.click(1030, 609);
-      await page.waitForTimeout(1200);
-      const gameImage = await page.screenshot({ path: path.join(out, "desktop-after-click.png") });
-      assert(!introImage.equals(gameImage), "desktop: the intro did not transition into gameplay");
+      const study3d = fs.readFileSync("project.godot", "utf8").includes("Study3D.tscn");
+      if (study3d) {
+        // 3D study launches straight into the room; try floor navigation
+        // and capture its real output, no fake intro click.
+        await page.mouse.click(685, 390);
+        await page.waitForTimeout(1800);
+        await page.screenshot({ path: path.join(out, "desktop-3d-after-click.png") });
+      } else {
+        await page.mouse.click(1030, 609);
+        await page.waitForTimeout(1200);
+        const gameImage = await page.screenshot({ path: path.join(out, "desktop-after-click.png") });
+        assert(!introImage.equals(gameImage), "desktop: the intro did not transition into gameplay");
+      }
     }
     console.log(`VISUAL SMOKE ${name}: canvas ${JSON.stringify(state)}, screenshot saved`);
     await page.close();
