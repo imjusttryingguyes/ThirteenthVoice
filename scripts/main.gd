@@ -200,6 +200,9 @@ func _create_ui() -> void:
     var save_btn := _btn("Сохранить")
     save_btn.pressed.connect(_save)
     utilities.add_child(save_btn)
+    var issue_btn := _btn("Сообщить баг")
+    issue_btn.pressed.connect(_report_issue)
+    utilities.add_child(issue_btn)
 
     confirm_box = ConfirmationDialog.new()
     confirm_box.title = "Время — ресурс"
@@ -514,6 +517,10 @@ func _restart_now() -> void:
     journal_panel.visible = false
     _close_context()
     _sync_world()
+
+func _report_issue() -> void:
+    # Explicit click/tap initiates opening an external bug-report form.
+    OS.shell_open("https://github.com/imjusttryingguyes/ThirteenthVoice/issues/new?template=bug_report.yml")
 
 func _save() -> void:
     state.save_game()
