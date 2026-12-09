@@ -1,0 +1,86 @@
+name: Godot quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify project documentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s AGENTS.md
+          test -s docs/GDD.md
+          test -s README.md
+          echo "Documentation OK."
+
+      - name: Check presence of Godot project
+        id: check
+        shell: bash
+        run: |
+          if test -f project.godot; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Godot project not imported yet; headless validation is pending, not passed."
+            echo "### Godot validation pending" >> "$GITHUB_STEP_SUMMARY"
+            echo "The v0.7 Godot source/assets are not yet committed. Only documentation checks ran." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Install pinned Godot 4.7.2
+        if: steps.check.outputs.present == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip" \
+            -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          GODOT_BIN="$(find /tmp/godot -maxdepth 1 -type f -name 'Godot*' | head -n 1)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          sudo install "$GODOT_BIN" /usr/local/bin/godot
+          godot --version
+
+      - name: Validate story JSON
+        if: steps.check.outputs.present == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m json.tool story/house.json >/dev/null
+          if test -f tests/check_story.py; then python3 tests/check_story.py; fi
+
+      - name: Import Godot project
+        if: steps.check.outputs.present == 'true'
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --editor --import --quit 2>&1 | tee godot-import.log
+
+      - name: Run Godot narrative tests
+        if: steps.check.outputs.present == 'true'
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --script res://tests/headless.gd 2>&1 | tee godot-tests.log
+
+      - name: Upload Godot logs
+        if: always() && steps.check.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-headless-logs
+          path: |
+            godot-import.log
+            godot-tests.log
+          if-no-files-found: ignore
+          retention-days: 14
