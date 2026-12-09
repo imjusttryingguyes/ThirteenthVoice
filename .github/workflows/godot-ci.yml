@@ -3,6 +3,15 @@ name: Godot quality checks
 on:
   push:
     branches: [main]
+    paths:
+      - 'project.godot'
+      - 'export_presets.cfg'
+      - 'assets/**'
+      - 'scenes/**'
+      - 'scripts/**'
+      - 'story/**'
+      - 'tests/**'
+      - '.github/workflows/godot-ci.yml'
   pull_request:
   workflow_dispatch:
 
