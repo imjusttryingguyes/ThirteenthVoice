@@ -102,9 +102,19 @@ jobs:
           git add "$ART_OUTPUT"
           if ! git diff --cached --quiet; then
             git commit -m "art(marta): record editable face study B1 WIP [skip ci]"
-            git fetch origin "$GITHUB_REF_NAME"
-            git rebase "origin/$GITHUB_REF_NAME"
-            git push origin "HEAD:$GITHUB_REF_NAME"
+            # Documentation may be updated concurrently. Retry a rebase/push
+            # instead of losing the sculpt source to a harmless race.
+            pushed=0
+            for attempt in 1 2 3 4 5; do
+              git fetch origin "$GITHUB_REF_NAME"
+              git rebase "origin/$GITHUB_REF_NAME"
+              if git push origin "HEAD:$GITHUB_REF_NAME"; then
+                pushed=1
+                break
+              fi
+              sleep "$((attempt * 2))"
+            done
+            test "$pushed" -eq 1
           fi
 
       - name: Archive Blender source and face comparison
