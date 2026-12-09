@@ -457,7 +457,17 @@ func _choose_action(id: String) -> void:
 func _confirm_action() -> void:
     var act:=pending_action
     pending_action=""
-    if act!="":
+    if act=="__wait__":
+        var old: int=int(state.world["period"])
+        var events: Array[String]=state.advance_period("wait")
+        current_context="__time__"
+        dialogue_heading.text="ВРЕМЯ ПРОШЛО · "+state.period_label()
+        dialogue_body.text=HouseState.elapsed_period_caption(old)+"\n\n"+"\n\n".join(PackedStringArray(events))
+        for child in choices.get_children():
+            child.queue_free()
+        dialogue.visible=true
+        _sync_status()
+    elif act!="":
         _execute_action(act)
 
 func _execute_action(id: String) -> void:
