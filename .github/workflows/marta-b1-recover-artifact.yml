@@ -1,0 +1,82 @@
+name: Marta B1 — recover verified sculpt artifact
+
+# One-time recovery path: preserve the successful Blender source after an
+# unrelated Git push race. Never use this to claim artistic approval.
+on:
+  push:
+    branches: [art/marta-b1-facial-anatomy-study]
+    paths:
+      - ".github/workflows/marta-b1-recover-artifact.yml"
+
+permissions:
+  contents: write
+  actions: read
+
+# The original expensive Blender rebuild is unnecessary: B1 asset already
+# passed content verification and is available as a GitHub Actions artifact.
+concurrency:
+  group: marta-b1-sculpt-master
+  cancel-in-progress: true
+
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve verified B1 source files from earlier Actions run
+        uses: actions/download-artifact@v4
+        with:
+          name: Marta-B1-Face-Study-WIP
+          run-id: 48316544929
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/marta-b1-verified
+
+      - name: Verify and preserve native Blender master
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASENAME="Marta_B1_Facial_Anatomy_Study_v01.blend"
+          FOUND="$(find /tmp/marta-b1-verified -type f -name "$BASENAME" -print -quit)"
+          test -n "$FOUND"
+          DEST="art/characters/marta/sculpt/b1_study"
+          mkdir -p "$DEST"
+          cp -a "$(dirname "$FOUND")/." "$DEST/"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          out=Path("art/characters/marta/sculpt/b1_study")
+          meta=json.loads((out/"B1_face_study_provenance.json").read_text())
+          assert meta["art_approved"] is False
+          assert meta["basis_vertices"] > 9000
+          assert len(meta["editable_shapes"]) == 3
+          assert all(stage["changed_vertices"] > 100 for stage in meta["editable_shapes"])
+          assert all(0 < stage["max_shift_mm"] < 20 for stage in meta["editable_shapes"])
+          assert all((out/shot).stat().st_size > 3000 for shot in meta["review_images"])
+          header=(out/meta["output_blend"]).open("rb").read(7)
+          assert header==b"BLENDER" or header[:4]==bytes.fromhex("28b52ffd")
+          assert (out/meta["output_glb"]).open("rb").read(4)==b"glTF"
+          print("MARTA_B1_VERIFIED_ARTIFACT_RESTORED")
+          PY
+
+      - name: Commit recovered B1 WIP to branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/characters/marta/sculpt/b1_study
+          if ! git diff --cached --quiet; then
+            git commit -m "art(marta): store verified B1 sculpt study and review frames [skip ci]"
+            success=0
+            for attempt in 1 2 3 4 5; do
+              git fetch origin "$GITHUB_REF_NAME"
+              git rebase "origin/$GITHUB_REF_NAME"
+              if git push origin "HEAD:$GITHUB_REF_NAME"; then
+                success=1
+                break
+              fi
+              sleep "$((attempt * 2))"
+            done
+            test "$success" -eq 1
+          fi
