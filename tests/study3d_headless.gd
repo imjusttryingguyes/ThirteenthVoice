@@ -1,0 +1,65 @@
+extends SceneTree
+## Run: godot --headless --path . --script res://tests/study3d_headless.gd
+var passed: int=0
+var failed: Array[String]=[]
+func check(ok: bool, label: String) -> void:
+    if ok:
+        passed+=1
+    else:
+        failed.append(label)
+        push_error("STUDY 3D FAIL: "+label)
+
+func _initialize() -> void:
+    call_deferred("_verify")
+
+func _verify() -> void:
+    var packed: PackedScene=load("res://scenes/Study3D.tscn")
+    check(packed!=null,"3D scene resource loads")
+    if packed==null:
+        quit(1)
+        return
+    var scene: Node=packed.instantiate()
+    root.add_child(scene)
+    await process_frame
+    await physics_frame
+    var game: Node3D=scene as Node3D
+    check(game!=null,"3D scene root is Node3D")
+    if game==null:
+        quit(1)
+        return
+    var room: Study3DWorld=game.get_node_or_null("PhysicalStudy") as Study3DWorld
+    var camera: Camera3D=game.get_node_or_null("IsometricCamera3D") as Camera3D
+    var pawn: CharacterBody3D=game.get_node_or_null("Player3D") as CharacterBody3D
+    check(room!=null,"physical study created")
+    check(camera!=null,"real Camera3D created")
+    check(pawn!=null,"real CharacterBody3D created")
+    if room!=null:
+        check(room.get_node_or_null("StoneFloor") is StaticBody3D,"floor has 3D collision")
+        check(room.get_node_or_null("Shelving") is StaticBody3D,"shelves have 3D collision")
+        check(room.get_node_or_null("Marta") is StaticBody3D,"Marta occupies physical space")
+        check(room.drawer!=null,"drawer has separate 3D mesh")
+        check(room.walkable(Vector2(0,4.0)),"open floor is walkable")
+        check(not room.walkable(Vector2(-1.75,-.95)),"cannot walk through desk")
+        check(not room.walkable(Vector2(4.3,-5.2)),"cannot walk through bookcase")
+        check(room.targets.has("marta") and room.targets.has("desk"),"3D context approach targets exist")
+        room.drawer_open_amount(1.0)
+        check(room.drawer.position.z>1.30,"3D drawer actually slides")
+    if camera!=null:
+        check(camera.projection==Camera3D.PROJECTION_ORTHOGONAL,"isometric orthographic 3D camera")
+    if pawn!=null:
+        check(pawn.get_node_or_null("CollisionShape3D") is CollisionShape3D,"player has true 3D collision")
+    check(game.state!=null,"3D scene uses established HouseState")
+    check(game.state.actions_for("desk").size()>0,"3D desk reads existing narrative registry")
+    var original: int=int(game.state.world["period"])
+    game.state.meet("marta")
+    game.state.use_action("marta_raid")
+    check(int(game.state.world["period"])==original,"free 3D dialogue does not spend time")
+    game.state.use_action("desk_search")
+    check(int(game.state.world["period"])==original+1,"desk search costs one period in 3D")
+    check(not game.state.can_use(game.state.find_action("desk_search")),"3D desk search one-shot")
+    if failed.is_empty():
+        print("STUDY 3D TESTS PASSED: ",passed)
+        quit(0)
+    else:
+        print("STUDY 3D TESTS FAILED: ",failed.size()," | ",", ".join(PackedStringArray(failed)))
+        quit(1)
