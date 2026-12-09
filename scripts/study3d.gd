@@ -52,6 +52,7 @@ func _spawn_player() -> void:
     player.collision_mask=1
     add_child(player)
     var coll := CollisionShape3D.new()
+    coll.name="CollisionShape3D"
     var capsule := CapsuleShape3D.new()
     capsule.radius=.31
     capsule.height=1.73
