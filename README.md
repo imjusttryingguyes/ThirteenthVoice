@@ -7,7 +7,7 @@
 ## ▶ Играть и тестировать
 
 - **[Открыть браузерное демо](https://imjusttryingguyes.github.io/ThirteenthVoice/)** — постоянная ссылка после включения GitHub Pages и первого успешного деплоя. Godot устанавливать не нужно.
-- **[Скачать последнюю Windows-сборку](https://github.com/imjusttryingguyes/ThirteenthVoice/releases/download/playtest-latest/ThirteenthVoice-Windows-x64.zip)** — постоянная ссылка на обновляемый тестовый ZIP (после первой публикации релиза). [Архивы конкретных сборок](https://github.com/imjusttryingguyes/ThirteenthVoice/actions/workflows/build-demos.yml) — в Artifacts.
+- **[Готовая Windows-сборка](https://github.com/imjusttryingguyes/ThirteenthVoice/actions/workflows/build-demos.yml)** — в последнем зелёном запуске открой **Artifacts → ThirteenthVoice-Windows-x64**. Для игры без скачивания используй браузерную ссылку выше.
 - **[Сообщить об ошибке](https://github.com/imjusttryingguyes/ThirteenthVoice/issues/new?template=bug_report.yml)** — запиши последовательность действий и ожидаемый результат.
 - **[Краткая инструкция для тестирования](docs/TESTING.md)** — запуск на ПК/телефоне, установка редактора и настройка Pages.
 
