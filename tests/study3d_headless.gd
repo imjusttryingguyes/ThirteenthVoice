@@ -49,6 +49,10 @@ func _verify() -> void:
                 check(art.get_node_or_null(name) is Node3D, "art group: " + name)
             check(art.get_node_or_null("WeatheredWallPanelling/FramedSurvey") is Node3D, "framed survey is actual 3D geometry")
             check(art.get_node_or_null("EdricDeskJoinery/LeatherWritingInset") is MeshInstance3D, "desk has sculpted writing surface")
+            var leather: MeshInstance3D = art.get_node_or_null("EdricDeskJoinery/LeatherWritingInset") as MeshInstance3D
+            if leather != null:
+                var paint: StandardMaterial3D = leather.material_override as StandardMaterial3D
+                check(paint != null and paint.albedo_texture != null, "3D assets share a real matte brush-grain texture")
             check(art.get_node_or_null("FadedWovenCarpet/FadedDiamond") is MeshInstance3D, "woven rug patterns are real 3D")
             check(not art.find_children("*", "StaticBody3D", true, false).size() > 0, "decorative meshes introduce no surprise colliders")
         check(room.targets.has("drawer") and room.targets.has("ledger"), "existing drawer and ledger targets stay reachable")
