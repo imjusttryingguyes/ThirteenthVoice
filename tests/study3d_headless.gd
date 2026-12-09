@@ -42,6 +42,16 @@ func _verify() -> void:
         check(not room.walkable(Vector2(-1.75,-.95)),"cannot walk through desk")
         check(not room.walkable(Vector2(4.3,-5.2)),"cannot walk through bookcase")
         check(room.targets.has("marta") and room.targets.has("desk"),"3D context approach targets exist")
+        var art: Node3D = room.get_node_or_null("ArtDressing") as Node3D
+        check(art != null, "art pass is built inside the physical 3D room")
+        if art != null:
+            for name in ["WeatheredWallPanelling", "WindowAndCurtains", "CarvedLibraryShelves", "EdricDeskJoinery", "FadedWovenCarpet", "AftermathOfTheSearch"]:
+                check(art.get_node_or_null(name) is Node3D, "art group: " + name)
+            check(art.get_node_or_null("WeatheredWallPanelling/FramedSurvey") is Node3D, "framed survey is actual 3D geometry")
+            check(art.get_node_or_null("EdricDeskJoinery/LeatherWritingInset") is MeshInstance3D, "desk has sculpted writing surface")
+            check(art.get_node_or_null("FadedWovenCarpet/FadedDiamond") is MeshInstance3D, "woven rug patterns are real 3D")
+            check(not art.find_children("*", "StaticBody3D", true, false).size() > 0, "decorative meshes introduce no surprise colliders")
+        check(room.targets.has("drawer") and room.targets.has("ledger"), "existing drawer and ledger targets stay reachable")
         room.drawer_open_amount(1.0)
         check(room.drawer.position.z>1.30,"3D drawer actually slides")
     if camera!=null:
