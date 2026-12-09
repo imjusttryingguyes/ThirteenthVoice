@@ -1,0 +1,35 @@
+{
+  "atelier": "B1.5: external age-anatomy comparison, not Marta sculpt",
+  "base": "Marta B1 source BLEND with unchanged three editable shape keys",
+  "reference_provider": "Mint",
+  "reference_url": "https://mint.gg/free-3d-models/old-woman-head",
+  "reference_direct_file": "https://cdn.mint.gg/owned-artifacts/3ac489e5fc771cda3e983fb4c71010095db7b6cdd2a3b21c7459e1cf20ae9fa6",
+  "reference_license": "CC0 1.0 (declared by Mint)",
+  "reference_sha256": "4941fff2de1b7b56d60c1747535e31153eb124fb7d4667eed922b775d8734462",
+  "reference_mesh_stats": {
+    "meshes": 1,
+    "polygons": 19662,
+    "size_m": [
+      0.2671828269958496,
+      0.3047873377799988,
+      0.4299999475479126
+    ],
+    "center_world_m": [
+      0.6800000071525574,
+      0.0,
+      1.4849998950958252
+    ]
+  },
+  "master_blend": "Marta_B1_Age_Atelier_WIP_v01.blend",
+  "review_renders": [
+    "marta_b1_clay_front.png",
+    "age_head_textured_front.png",
+    "age_head_textured_three_quarter.png",
+    "age_head_clay_front.png",
+    "age_head_clay_three_quarter.png"
+  ],
+  "character_changed": false,
+  "game_model_changed": false,
+  "art_approved": false,
+  "manual_sculpt_completed": false
+}
