@@ -1,0 +1,58 @@
+name: "🐞 Ошибка в игре"
+description: "Сообщить о сюжетном противоречии, сбое управления или интерфейса"
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за тестирование «Тринадцатого голоса»!
+        **Важно:** отчёты в этом репозитории публичные. Не включай личные данные, секреты и приватные ссылки.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Где обнаружена проблема?
+      options:
+        - Веб-демо — ПК
+        - Веб-демо — телефон
+        - Windows-сборка
+        - Godot Editor
+        - Автотест / GitHub Actions
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как воспроизвести?
+      description: "Укажи порядок действий. Например: «Не знакомился с Нором → обыскал кабинет → спросил Марту»."
+      placeholder: |
+        1. Перезапустил сцену
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Что произошло?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что должно было произойти?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия / коммит (необязательно)
+      description: "Можно взять из страницы сборки, не нужно искать вручную."
+      placeholder: "Например, 0.7 / main"
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Скриншоты или дополнительный контекст
+      description: "Прикрепи файлы прямо в поле, если есть."
+    validations:
+      required: false
