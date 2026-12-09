@@ -49,6 +49,13 @@ func period_name() -> String:
 func period_label() -> String:
     return "День %s · %s" % [world["day"], period_name()]
 
+static func elapsed_period_caption(previous_period: int) -> String:
+    # Narrate the period that was spent, NOT the new period in the header.
+    var forms: Array[String] = ["утра", "дня", "вечера", "ночи"]
+    if previous_period < 0 or previous_period >= forms.size():
+        return "Ты проводишь время без особых распоряжений."
+    return "Ты проводишь остаток %s без особых распоряжений." % forms[previous_period]
+
 func is_here(context: String) -> bool:
     if context == "nor":
         return str(world["nor_status"]) in ["waiting", "contested", "admitted"]
