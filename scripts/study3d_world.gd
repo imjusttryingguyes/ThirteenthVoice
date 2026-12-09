@@ -28,11 +28,7 @@ func _process(dt: float) -> void:
         marta_visual.rotation.y = sin(elapsed * 0.8) * 0.016
 
 func _mat(color: Color, rough: float = 1.0) -> StandardMaterial3D:
-    var m := StandardMaterial3D.new()
-    m.albedo_color = color
-    m.roughness = rough
-    m.metallic = 0.03 if rough > 0.6 else 0.55
-    return m
+    return Study3DPaint.make_material(color, 0.03 if rough > 0.6 else 0.55)
 
 func _box(parent: Node3D, name: String, at: Vector3, dimensions: Vector3, color: Color) -> MeshInstance3D:
     var mesh := BoxMesh.new()
@@ -188,7 +184,7 @@ func _build() -> void:
             var sheet := _box(self,"RansackedPage",Vector3(fx,.09,fz),Vector3(.32,.015,.46),CREAM.darkened(float(i%4)*.035))
             sheet.rotation.y = .3 + i*.19
     # Window shafts; visible paper tones but no fake 2D background.
-    _box(self,"SunlitFloor",Vector3(-5,.058,-2.55),Vector3(2.0,.012,2.1),Color("#847967"))
+    # Lighting must come from actual 3D lights, not a bright rectangular floor decal.
     var archive := _prop("ledger","Вскрытая картотека",Vector3(4.0,.52,-3.65),Vector3(1.6,.95,.75),WOOD_LIGHT,Vector3(3.6,0,-2.2))
     _box(archive,"BrokenLock",Vector3(.5,.25,.46),Vector3(.12,.15,.10),BRASS)
     # Marta is a three-dimensional character, not a sprite in the room.
@@ -239,7 +235,7 @@ func _build() -> void:
     env.background_color=Color("#171b1d")
     env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color=Color("#81908f")
-    env.ambient_light_energy=.40
+    env.ambient_light_energy=.31
     world_env.environment=env
     add_child(world_env)
     # One practical click target for the physical entrance.
@@ -247,6 +243,10 @@ func _build() -> void:
     door.visible=false
     # Decorative arch is visible; invisible collider is intentional.
     _box(self,"DoorArch",Vector3(7.55,3.15,-.2),Vector3(.44,.22,2.9),WOOD_LIGHT)
+    var art := Study3DArt.new()
+    art.name = "ArtDressing"
+    add_child(art)
+    art.build()
 
 func drawer_open_amount(value: float) -> void:
     if is_instance_valid(drawer):

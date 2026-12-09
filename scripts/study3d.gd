@@ -29,7 +29,7 @@ var choices: VBoxContainer
 var confirm: ConfirmationDialog
 var ui_root: Control
 var canvas: CanvasLayer
-var camera_zoom: float = 17.4
+var camera_zoom: float = 16.0
 
 func _ready() -> void:
     state = HouseState.new()
