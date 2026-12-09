@@ -39,6 +39,8 @@ func _verify() -> void:
         check(room.get_node_or_null("Marta") is StaticBody3D,"Marta occupies physical space")
         check(room.drawer!=null,"drawer has separate 3D mesh")
         check(room.get_node_or_null("SculptedEdricDesk") is Node3D, "new glTF Edric desk is instanced in game")
+        var evidence_paper: MeshInstance3D = room.get_node_or_null("DisplacedPaper") as MeshInstance3D
+        check(evidence_paper != null and evidence_paper.global_position.y >= 1.14, "evidence papers rest on sculpted desktop instead of intersecting it")
         check(room.get_node_or_null("Marta/Marta3D/MartaSculpt") is Node3D, "Marta is an imported 3D glTF scene")
         if room.drawer != null:
             check(room.drawer.get_node_or_null("CarvedDrawerVisual") is Node3D, "moving drawer has imported glTF geometry")
