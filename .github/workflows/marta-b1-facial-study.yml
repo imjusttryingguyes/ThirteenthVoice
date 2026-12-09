@@ -1,0 +1,129 @@
+name: Marta B1 — Facial anatomy clay study
+
+on:
+  push:
+    branches:
+      - art/marta-b1-facial-anatomy-study
+    paths:
+      - "tools/blender/marta_b1_face_study.py"
+      - ".github/workflows/marta-b1-facial-study.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: marta-b1-sculpt-master
+  cancel-in-progress: true
+
+jobs:
+  sculpt-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BLENDER_VERSION: "4.5.5"
+      ART_OUTPUT: "art/characters/marta/sculpt/b1_study"
+      B0_MASTER: "art/characters/marta/wip/Marta_CC0_Anatomical_Basemesh_v01.blend"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blender CPU sculpt/render dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libopengl0 libgl1 libgl1-mesa-dri libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0
+
+      - name: Download Blender 4.5 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-delay 4 \
+            "https://mirror.blender.org/release/Blender4.5/blender-$BLENDER_VERSION-linux-x64.tar.xz" \
+            -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender-runtime
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender-runtime
+          BLENDER_BIN="$(find /tmp/blender-runtime -maxdepth 3 -type f -name blender | head -n 1)"
+          test -n "$BLENDER_BIN"
+          echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
+          "$BLENDER_BIN" --version | head -n 4
+
+      - name: Build editable B1 face forms from B0 Studio CC0 anatomy
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$B0_MASTER"
+          mkdir -p "$ART_OUTPUT"
+          "$BLENDER_BIN" -b --factory-startup -t 2 \
+            --python tools/blender/marta_b1_face_study.py -- \
+            --base "$B0_MASTER" --output "$ART_OUTPUT" 2>&1 | tee /tmp/marta-b1.log
+          grep -q "MARTA_B1_STUDY_OK" /tmp/marta-b1.log
+          test -s "$ART_OUTPUT/Marta_B1_Facial_Anatomy_Study_v01.blend"
+          test -s "$ART_OUTPUT/Marta_B1_Facial_Anatomy_Study_v01_preview.glb"
+          test -s "$ART_OUTPUT/B1_before_front.png"
+          test -s "$ART_OUTPUT/B1_after_front.png"
+          test -s "$ART_OUTPUT/B1_after_three_quarter.png"
+          test -s "$ART_OUTPUT/B1_after_profile.png"
+
+      - name: Verify editable topology changes and art status
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import struct
+          out=Path("art/characters/marta/sculpt/b1_study")
+          p=json.loads((out/"B1_face_study_provenance.json").read_text())
+          assert p["license"] == "CC0 1.0"
+          assert p["basis_vertices"] > 9000
+          assert len(p["editable_shapes"]) == 3
+          assert all(shape["changed_vertices"] > 100 for shape in p["editable_shapes"])
+          assert all(0 < shape["max_shift_mm"] < 20 for shape in p["editable_shapes"])
+          assert p["art_approved"] is False
+          assert p["source_unchanged"] is True
+          assert p["Godot_integration_status"].startswith("Not integrated")
+          for name in p["review_images"]:
+              assert (out/name).stat().st_size > 3000
+          # Blender 4.5 compressed .blend files begin with a Zstandard frame.
+          # Uncompressed files begin with BLENDER; both are genuine native masters.
+          magic = (out/p["output_blend"]).open("rb").read(7)
+          assert magic == b"BLENDER" or magic[:4] == bytes.fromhex("28b52ffd"), "Unexpected .blend magic"
+          assert (out/p["output_glb"]).read_bytes()[:4] == b"glTF"
+          print("MARTA_B1_EDITABLE_FACE_STUDY_VERIFIED")
+          PY
+
+      - name: Commit B1 native master only to art branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$ART_OUTPUT"
+          if ! git diff --cached --quiet; then
+            git commit -m "art(marta): record editable face study B1 WIP [skip ci]"
+            # Documentation may be updated concurrently. Retry a rebase/push
+            # instead of losing the sculpt source to a harmless race.
+            pushed=0
+            for attempt in 1 2 3 4 5; do
+              git fetch origin "$GITHUB_REF_NAME"
+              git rebase "origin/$GITHUB_REF_NAME"
+              if git push origin "HEAD:$GITHUB_REF_NAME"; then
+                pushed=1
+                break
+              fi
+              sleep "$((attempt * 2))"
+            done
+            test "$pushed" -eq 1
+          fi
+
+      - name: Archive Blender source and face comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Marta-B1-Face-Study-WIP
+          path: |
+            art/characters/marta/sculpt/b1_study/
+            /tmp/marta-b1.log
+          retention-days: 30
+          if-no-files-found: warn
