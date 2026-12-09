@@ -399,7 +399,7 @@ func _open_context(context: String) -> void:
     current_context=context
     route.clear()
     destination_marker.visible=false
-    var title := {"desk":"Стол Эдрика","drawer":"Секретный ящик","ledger":"Картотека","marta":"Марта"}.get(context,context)
+    var title: String = str({"desk":"Стол Эдрика","drawer":"Секретный ящик","ledger":"Картотека","marta":"Марта"}.get(context,context))
     dialogue_heading.text=str(title)
     if context=="marta":
         var intro:=state.meet("marta")
