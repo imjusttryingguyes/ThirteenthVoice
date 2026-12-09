@@ -23,7 +23,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Pin supported Ubuntu for Playwright browser dependencies.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
       GODOT_VERSION: "4.7.2"
