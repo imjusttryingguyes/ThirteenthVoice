@@ -45,7 +45,11 @@ func _verify() -> void:
         var shaped_marta: Node3D = room.get_node_or_null("Marta/Marta3D/MartaSculpt") as Node3D
         if shaped_marta != null:
             check(shaped_marta.find_children("*", "MeshInstance3D", true, false).size() >= 30, "Marta model has independent clothing, hair and prop meshes")
-            check(shaped_marta.find_children("*Key*", "MeshInstance3D", true, false).size() >= 3, "Marta's keys are real 3D geometry")
+            var key_mesh_count: int = 0
+            for part in shaped_marta.find_children("*", "MeshInstance3D", true, false):
+                if str(part.name).to_lower().contains("key"):
+                    key_mesh_count += 1
+            check(key_mesh_count >= 3, "Marta's keys are real 3D geometry")
         var shaped_desk: Node3D = room.get_node_or_null("SculptedEdricDesk") as Node3D
         if shaped_desk != null:
             check(shaped_desk.find_children("*", "MeshInstance3D", true, false).size() >= 20, "desk model is assembled from real detailed meshes")
