@@ -247,6 +247,7 @@ func _build() -> void:
     art.name = "ArtDressing"
     add_child(art)
     art.build()
+    _install_authored_models(desk, art)
 
 func drawer_open_amount(value: float) -> void:
     if is_instance_valid(drawer):
@@ -259,3 +260,40 @@ func walkable(at: Vector2, pad: float = .35) -> bool:
         if Rect2(r.position-Vector2.ONE*pad,r.size+Vector2.ONE*pad*2.0).has_point(at):
             return false
     return true
+
+func _install_authored_models(desk: StaticBody3D, art: Study3DArt) -> void:
+    # Imported indexed glTF meshes replace the original blockout visuals.
+    # Collision bodies and the HouseState interaction target IDs stay unchanged.
+    var study_resource: PackedScene = load("res://assets/models/edric_desk_v01.gltf") as PackedScene
+    if study_resource != null:
+        var desk_sculpt: Node3D = study_resource.instantiate() as Node3D
+        if desk_sculpt != null:
+            desk_sculpt.name = "SculptedEdricDesk"
+            desk_sculpt.position = Vector3(-1.75, 0, -.95)
+            add_child(desk_sculpt)
+            for piece in desk.get_children():
+                if piece is VisualInstance3D:
+                    piece.visible = false
+            var old_joinery: Node3D = art.get_node_or_null("EdricDeskJoinery") as Node3D
+            if old_joinery != null:
+                old_joinery.visible = false
+
+    var drawer_resource: PackedScene = load("res://assets/models/edric_drawer_v01.gltf") as PackedScene
+    if drawer_resource != null and is_instance_valid(drawer):
+        var carved_drawer: Node3D = drawer_resource.instantiate() as Node3D
+        if carved_drawer != null:
+            for old_piece in drawer.get_children():
+                if old_piece is VisualInstance3D:
+                    old_piece.visible = false
+            carved_drawer.name = "CarvedDrawerVisual"
+            drawer.add_child(carved_drawer)
+
+    var marta_resource: PackedScene = load("res://assets/models/marta_v01.gltf") as PackedScene
+    if marta_resource != null and is_instance_valid(marta_visual):
+        var marta_sculpt: Node3D = marta_resource.instantiate() as Node3D
+        if marta_sculpt != null:
+            for primitive in marta_visual.get_children():
+                if primitive is VisualInstance3D:
+                    primitive.visible = false
+            marta_sculpt.name = "MartaSculpt"
+            marta_visual.add_child(marta_sculpt)
