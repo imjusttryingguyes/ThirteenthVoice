@@ -1,0 +1,186 @@
+name: Build Godot demos (Web + Windows)
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GODOT_VERSION: "4.7.2"
+      GODOT_TAG: "4.7.2-stable"
+      TEMPLATE_DIR: /home/runner/.local/share/godot/export_templates/4.7.2.stable
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Godot (pinned)
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 4 --retry-delay 4 \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_TAG}/Godot_v${GODOT_TAG}_linux.x86_64.zip" \
+            -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp
+          sudo install -m 755 "/tmp/Godot_v${GODOT_TAG}_linux.x86_64" /usr/local/bin/godot
+          godot --version
+
+      - name: Import project
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --editor --import --quit 2>&1 | tee godot-import.log
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' godot-import.log; then exit 1; fi
+
+      - name: Run narrative tests
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tests/check_story.py
+          godot --headless --path . --script res://tests/headless.gd 2>&1 | tee godot-tests.log
+          grep -E 'HOUSE TESTS PASSED' godot-tests.log
+          if grep -E 'SCRIPT ERROR|HOUSE TESTS FAILED' godot-tests.log; then exit 1; fi
+
+      - name: Smoke test main scene
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --quit-after 120 2>&1 | tee godot-scene.log
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:' godot-scene.log; then exit 1; fi
+
+      - name: Cache official export templates
+        id: templates-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.TEMPLATE_DIR }}
+          key: godot-4.7.2-web-win-x64-templates-v1
+
+      - name: Download and install export templates
+        if: steps.templates-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 4 --retry-delay 4 \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_TAG}/Godot_v${GODOT_TAG}_export_templates.tpz" \
+            -o /tmp/godot-templates.tpz
+          mkdir -p "${TEMPLATE_DIR}"
+          unzip -q -j /tmp/godot-templates.tpz \
+            'templates/web*' 'templates/windows_*x86_64*' 'templates/version.txt' \
+            -d "${TEMPLATE_DIR}"
+          test -s "${TEMPLATE_DIR}/web_release.zip"
+          test -s "${TEMPLATE_DIR}/windows_release_x86_64.exe"
+          echo "Templates installed."
+
+      - name: Build web export (single threaded)
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p build/web build/windows
+          godot --headless --path . --export-release "Web" build/web/index.html 2>&1 | tee godot-export-web.log
+          test -s build/web/index.html
+          test -s build/web/index.js
+          test -s build/web/index.wasm
+          test -s build/web/index.pck
+          touch build/web/.nojekyll
+          printf 'commit=%s\nbuilt=%s\ngodot=%s\n' \
+            "${GITHUB_SHA}" "$(date -u +%FT%TZ)" "${GODOT_VERSION}" > build/web/build-info.txt
+
+      - name: Build Windows x64 export
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --export-release "Windows Desktop" \
+            build/windows/ThirteenthVoice.exe 2>&1 | tee godot-export-windows.log
+          test -s build/windows/ThirteenthVoice.exe
+          (
+            cd build/windows
+            zip -q -9 -r ../ThirteenthVoice-Windows-x64.zip .
+          )
+          test -s build/ThirteenthVoice-Windows-x64.zip
+
+      - name: Upload playable Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThirteenthVoice-Windows-x64
+          path: build/ThirteenthVoice-Windows-x64.zip
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload playable Web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThirteenthVoice-Web
+          path: build/web/
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload GitHub Pages website
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web/
+
+      - name: Upload build and test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-build-logs
+          path: |
+            godot-import.log
+            godot-tests.log
+            godot-scene.log
+            godot-export-web.log
+            godot-export-windows.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Summarize build
+        if: success()
+        shell: bash
+        run: |
+          {
+            echo '### ✅ Godot Web + Windows exports built'
+            echo "Commit: \`${GITHUB_SHA}\`"
+            echo 'Windows and Web builds are in the workflow **Artifacts** section.'
+            echo 'The Web build has been prepared for GitHub Pages deployment.'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+  deploy:
+    name: Publish browser demo to GitHub Pages
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Publish demo
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Show URL
+        shell: bash
+        run: |
+          echo '### Browser demo published' >> "${GITHUB_STEP_SUMMARY}"
+          echo "${{ steps.deployment.outputs.page_url }}" >> "${GITHUB_STEP_SUMMARY}"
