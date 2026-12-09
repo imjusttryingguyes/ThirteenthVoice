@@ -169,11 +169,11 @@ func _build() -> void:
     for i in range(8):
         var sx := -3.1 + float((i*17)%13)*.20
         var sz := -.96 + float((i*11)%7)*.20
-        var paper := _box(self,"DisplacedPaper",Vector3(sx,1.092,sz),Vector3(.38,.009,.52),CREAM)
+        var paper := _box(self,"DisplacedPaper",Vector3(sx,1.153,sz),Vector3(.38,.009,.52),CREAM)
         paper.rotation.y = float(i%5)*.16
-    _box(self,"OpenArchiveBook",Vector3(-1.0,1.11,-1.18),Vector3(.48,.055,.62),LINEN)
-    _box(self,"InkBottle",Vector3(-2.9,1.18,-1.58),Vector3(.24,.22,.22),INK)
-    _cylinder(self,"WaxStamp",Vector3(-.6,1.19,-.55),.26,.13,.13,BRASS)
+    _box(self,"OpenArchiveBook",Vector3(-1.0,1.185,-1.18),Vector3(.48,.055,.62),LINEN)
+    _box(self,"InkBottle",Vector3(-2.9,1.28,-1.58),Vector3(.24,.22,.22),INK)
+    _cylinder(self,"WaxStamp",Vector3(-.6,1.29,-.55),.26,.13,.13,BRASS)
     # Torn paper, shifted chair, stripped shelves: an invasive search, not decor.
     var chair := _solid("MovedChair",Vector3(-1.5,.56,1.9),Vector3(.78,1.12,.7),LEATHER)
     _box(chair,"ChairBack",Vector3(0,.50,-.27),Vector3(.79,.92,.16),WOOD)
@@ -247,6 +247,7 @@ func _build() -> void:
     art.name = "ArtDressing"
     add_child(art)
     art.build()
+    _install_authored_models(desk, art)
 
 func drawer_open_amount(value: float) -> void:
     if is_instance_valid(drawer):
@@ -259,3 +260,67 @@ func walkable(at: Vector2, pad: float = .35) -> bool:
         if Rect2(r.position-Vector2.ONE*pad,r.size+Vector2.ONE*pad*2.0).has_point(at):
             return false
     return true
+
+func _install_authored_models(desk: StaticBody3D, art: Study3DArt) -> void:
+    # Imported indexed glTF meshes replace the original blockout visuals.
+    # Collision bodies and the HouseState interaction target IDs stay unchanged.
+    var study_resource: PackedScene = load("res://assets/models/edric_desk_v01.gltf") as PackedScene
+    if study_resource != null:
+        var desk_sculpt: Node3D = study_resource.instantiate() as Node3D
+        if desk_sculpt != null:
+            desk_sculpt.name = "SculptedEdricDesk"
+            desk_sculpt.position = Vector3(-1.75, 0, -.95)
+            add_child(desk_sculpt)
+            _calibrate_model_pigments(desk_sculpt, .33)
+            for piece in desk.get_children():
+                if piece is VisualInstance3D:
+                    piece.visible = false
+            var old_joinery: Node3D = art.get_node_or_null("EdricDeskJoinery") as Node3D
+            if old_joinery != null:
+                old_joinery.visible = false
+
+    var drawer_resource: PackedScene = load("res://assets/models/edric_drawer_v01.gltf") as PackedScene
+    if drawer_resource != null and is_instance_valid(drawer):
+        var carved_drawer: Node3D = drawer_resource.instantiate() as Node3D
+        if carved_drawer != null:
+            for old_piece in drawer.get_children():
+                if old_piece is VisualInstance3D:
+                    old_piece.visible = false
+            carved_drawer.name = "CarvedDrawerVisual"
+            drawer.add_child(carved_drawer)
+            _calibrate_model_pigments(carved_drawer, .28)
+
+    var marta_resource: PackedScene = load("res://assets/models/marta_v01.gltf") as PackedScene
+    if marta_resource != null and is_instance_valid(marta_visual):
+        var marta_sculpt: Node3D = marta_resource.instantiate() as Node3D
+        if marta_sculpt != null:
+            for primitive in marta_visual.get_children():
+                if primitive is VisualInstance3D:
+                    primitive.visible = false
+            marta_sculpt.name = "MartaSculpt"
+            marta_visual.add_child(marta_sculpt)
+            _calibrate_model_pigments(marta_sculpt, .29)
+
+func _calibrate_model_pigments(sculpt: Node3D, base_darken: float) -> void:
+    # Imported glTF swatches look brighter than the same pigments in the
+    # technical room under our directional lighting. Keep material identities,
+    # but bring them into the restrained painting palette (no shiny porcelain).
+    for node in sculpt.find_children("*", "MeshInstance3D", true, false):
+        var mesh_part: MeshInstance3D = node as MeshInstance3D
+        if mesh_part == null:
+            continue
+        var imported_material: BaseMaterial3D = mesh_part.get_active_material(0) as BaseMaterial3D
+        if imported_material == null:
+            continue
+        var paint_material: BaseMaterial3D = imported_material.duplicate() as BaseMaterial3D
+        var name_lower: String = str(mesh_part.name).to_lower()
+        var shade: float = base_darken
+        if name_lower.contains("hair") or name_lower.contains("grey") or name_lower.contains("silver"):
+            shade = .43
+        elif name_lower.contains("brass") or name_lower.contains("gilt") or name_lower.contains("gold"):
+            shade = .47
+        elif name_lower.contains("face") or name_lower.contains("hand") or name_lower.contains("cheek") or name_lower.contains("nose"):
+            shade = .18
+        paint_material.albedo_color = paint_material.albedo_color.darkened(shade)
+        paint_material.roughness = 1.0
+        mesh_part.material_override = paint_material

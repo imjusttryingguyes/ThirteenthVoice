@@ -38,6 +38,23 @@ func _verify() -> void:
         check(room.get_node_or_null("Shelving") is StaticBody3D,"shelves have 3D collision")
         check(room.get_node_or_null("Marta") is StaticBody3D,"Marta occupies physical space")
         check(room.drawer!=null,"drawer has separate 3D mesh")
+        check(room.get_node_or_null("SculptedEdricDesk") is Node3D, "new glTF Edric desk is instanced in game")
+        var evidence_paper: MeshInstance3D = room.get_node_or_null("DisplacedPaper") as MeshInstance3D
+        check(evidence_paper != null and evidence_paper.global_position.y >= 1.14, "evidence papers rest on sculpted desktop instead of intersecting it")
+        check(room.get_node_or_null("Marta/Marta3D/MartaSculpt") is Node3D, "Marta is an imported 3D glTF scene")
+        if room.drawer != null:
+            check(room.drawer.get_node_or_null("CarvedDrawerVisual") is Node3D, "moving drawer has imported glTF geometry")
+        var shaped_marta: Node3D = room.get_node_or_null("Marta/Marta3D/MartaSculpt") as Node3D
+        if shaped_marta != null:
+            check(shaped_marta.find_children("*", "MeshInstance3D", true, false).size() >= 30, "Marta model has independent clothing, hair and prop meshes")
+            var key_mesh_count: int = 0
+            for part in shaped_marta.find_children("*", "MeshInstance3D", true, false):
+                if str(part.name).to_lower().contains("key"):
+                    key_mesh_count += 1
+            check(key_mesh_count >= 3, "Marta's keys are real 3D geometry")
+        var shaped_desk: Node3D = room.get_node_or_null("SculptedEdricDesk") as Node3D
+        if shaped_desk != null:
+            check(shaped_desk.find_children("*", "MeshInstance3D", true, false).size() >= 20, "desk model is assembled from real detailed meshes")
         check(room.walkable(Vector2(0,4.0)),"open floor is walkable")
         check(not room.walkable(Vector2(-1.75,-.95)),"cannot walk through desk")
         check(not room.walkable(Vector2(4.3,-5.2)),"cannot walk through bookcase")
