@@ -1,0 +1,4 @@
+# Godot: do not scan/import this directory. It stores editable authoring
+# masters (.blend), human references, 3D QA previews and provenance.
+# Game-ready models must be explicitly exported to res://assets/models/
+# only after artistic approval.
