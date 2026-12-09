@@ -17,12 +17,11 @@ https://imjusttryingguyes.github.io/ThirteenthVoice/
 
 ## Вариант B — скачать готовую Windows-сборку, Godot не нужен
 
-1. Открой [последний запуск «Build Godot demos»](https://github.com/imjusttryingguyes/ThirteenthVoice/actions/workflows/build-demos.yml).
-2. Выбери верхний успешный запуск (зелёная галочка).
-3. В разделе **Artifacts** скачай `ThirteenthVoice-Windows-x64`.
-4. Распакуй ZIP и запусти `ThirteenthVoice.exe`.
+**Самый простой способ:** [скачать последнюю Windows-сборку одним кликом](https://github.com/imjusttryingguyes/ThirteenthVoice/releases/download/playtest-latest/ThirteenthVoice-Windows-x64.zip). Это постоянная ссылка на обновляемый тестовый релиз, доступная **после первой успешной публикации**. Распакуй ZIP и запусти `ThirteenthVoice.exe`.
 
-Артефакты хранятся 14 дней. Чтобы скачать артефакт, нужно войти в GitHub. Windows-сборка для тестов не подписана цифровой подписью, поэтому Windows может показать предупреждение SmartScreen.
+Если хочешь протестировать **конкретный коммит**, открой [Build Godot demos](https://github.com/imjusttryingguyes/ThirteenthVoice/actions/workflows/build-demos.yml) → нужный успешный запуск → **Artifacts → ThirteenthVoice-Windows-x64**.
+
+Артефакты конкретных запусков хранятся 14 дней и обычно требуют входа в GitHub. Windows-сборка для тестов не подписана цифровой подписью, поэтому Windows может показать предупреждение SmartScreen.
 
 ## Вариант C — разработка и тестирование в редакторе
 
