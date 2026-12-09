@@ -1,0 +1,41 @@
+{
+  "phase": "B1 facial anatomy parametric study; NOT artist approved",
+  "base": "Blender Studio CC0 Human Base Meshes v1.4.1",
+  "source_mesh": "GEO-body_female_realistic",
+  "license": "CC0 1.0",
+  "creative_source": "Author-approved Marta character sheet in conversation; not stored in public repository",
+  "basis_vertices": 10582,
+  "editable_shapes": [
+    {
+      "name": "B1_01_Bone_And_Cheek_Planes",
+      "changed_vertices": 2665,
+      "max_shift_mm": 4.3531,
+      "median_shift_mm": 1.068
+    },
+    {
+      "name": "B1_02_Wrinkles_And_Fold_Planes",
+      "changed_vertices": 1763,
+      "max_shift_mm": 2.4921,
+      "median_shift_mm": 0.1477
+    },
+    {
+      "name": "B1_03_Expression_Asymmetry",
+      "changed_vertices": 1734,
+      "max_shift_mm": 2.3691,
+      "median_shift_mm": 0.1556
+    }
+  ],
+  "source_unchanged": true,
+  "sculpt_status": "Preliminary editable landmark-guided blocking; manual sculpt and likeness review still required",
+  "hair_and_costume_status": "Not built (B2); nude anatomical source never treated as finished game art",
+  "Godot_integration_status": "Not integrated, no replacement of approved character",
+  "output_blend": "Marta_B1_Facial_Anatomy_Study_v01.blend",
+  "output_glb": "Marta_B1_Facial_Anatomy_Study_v01_preview.glb",
+  "review_images": [
+    "B1_before_front.png",
+    "B1_after_front.png",
+    "B1_after_three_quarter.png",
+    "B1_after_profile.png"
+  ],
+  "art_approved": false
+}
