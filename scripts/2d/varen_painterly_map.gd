@@ -173,7 +173,7 @@ func _bookcase(x: float, y: float, width: float, height: float, seed: int) -> vo
             var thick := rng.randf_range(5.5, 10.5)
             var tall := rng.randf_range(13.0, 20.0)
             var choice := rng.randi_range(0, 4)
-            var color := [Color("#866851"), Color("#8c7971"), Color("#596c6a"), Color("#765057"), Color("#ae8c64")][choice]
+            var color: Color = [Color("#866851"), Color("#8c7971"), Color("#596c6a"), Color("#765057"), Color("#ae8c64")][choice]
             draw_rect(Rect2(xx, top + (20.0 - tall), thick, tall), color)
             _brush_line(Vector2(xx + thick * 0.35, top + 4), Vector2(xx + thick * 0.35, top + 14), Color("#e1c698", 0.31), 0.9)
             xx += thick + 1.0
