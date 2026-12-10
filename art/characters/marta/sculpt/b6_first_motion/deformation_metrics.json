@@ -1,0 +1,434 @@
+{
+  "master": {
+    "vertices": 104761,
+    "triangles": 209998,
+    "materials": 3,
+    "shape_keys": [
+      "Basis",
+      "Blink",
+      "Gaze left",
+      "Elbow volume.L",
+      "Elbow volume.R"
+    ],
+    "bones": 16,
+    "textures": [
+      [
+        "Marta_B5_B4_color_neck_patch.png",
+        [
+          2048,
+          2048
+        ]
+      ],
+      [
+        "Marta_B5_neck_transfer.png",
+        [
+          1024,
+          24
+        ]
+      ],
+      [
+        "Meshy_AI_Matriarch_s_Resolve_20261210_texture.png",
+        [
+          2048,
+          2048
+        ]
+      ],
+      [
+        "Meshy_AI_Matriarch_s_Resolve_20261210_texture_metallic.png",
+        [
+          2048,
+          2048
+        ]
+      ],
+      [
+        "Meshy_AI_Matriarch_s_Resolve_20261210_texture_normal.png",
+        [
+          2048,
+          2048
+        ]
+      ],
+      [
+        "Meshy_AI_Matriarch_s_Resolve_20261210_texture_roughness.png",
+        [
+          2048,
+          2048
+        ]
+      ],
+      [
+        "Meshy_AI_The_Stern_Housekeeper_20261210_texture_metallic.png",
+        [
+          2048,
+          2048
+        ]
+      ],
+      [
+        "Meshy_AI_The_Stern_Housekeeper_20261210_texture_normal.png",
+        [
+          2048,
+          2048
+        ]
+      ],
+      [
+        "Meshy_AI_The_Stern_Housekeeper_20261210_texture_roughness.png",
+        [
+          2048,
+          2048
+        ]
+      ]
+    ],
+    "action_names": [
+      "B6 Arm Tests | skeleton",
+      "B6 Arm Tests | surface",
+      "B6 Face Tests | skeleton",
+      "B6 Face Tests | surface",
+      "B6 Hand Tests | skeleton",
+      "B6 Hand Tests | surface",
+      "B6 Head Tests | skeleton",
+      "B6 Head Tests | surface",
+      "B6 Idle | skeleton",
+      "B6 Idle | surface"
+    ],
+    "neutral_max_delta_mm": 0.00024,
+    "topology": {
+      "boundary": 0,
+      "nonmanifold": 0,
+      "inconsistent_winding": 0
+    }
+  },
+  "poses": {
+    "B6 Head Tests": {
+      "neutral": {
+        "edge_ratios_p05_p50_p95": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 0.0,
+        "local_overlaps": 14,
+        "local_overlaps_new_vs_neutral": 0,
+        "new_pairs_by_material_slot": {},
+        "head_angle_deg": 0.0
+      },
+      "yaw_left": {
+        "edge_ratios_p05_p50_p95": [
+          0.79,
+          1.0,
+          1.554
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 70.672,
+        "local_overlaps": 26,
+        "local_overlaps_new_vs_neutral": 13,
+        "new_pairs_by_material_slot": {
+          "0/1": 11,
+          "1/1": 2
+        },
+        "head_angle_deg": 30.0
+      },
+      "yaw_right": {
+        "edge_ratios_p05_p50_p95": [
+          0.776,
+          1.0,
+          1.507
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 70.861,
+        "local_overlaps": 48,
+        "local_overlaps_new_vs_neutral": 38,
+        "new_pairs_by_material_slot": {
+          "1/1": 28,
+          "0/1": 10
+        },
+        "head_angle_deg": 30.0
+      },
+      "pitch_down": {
+        "edge_ratios_p05_p50_p95": [
+          0.975,
+          1.003,
+          1.375
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 36.009,
+        "local_overlaps": 48,
+        "local_overlaps_new_vs_neutral": 38,
+        "new_pairs_by_material_slot": {
+          "0/1": 38
+        },
+        "head_angle_deg": 15.0
+      },
+      "pitch_up": {
+        "edge_ratios_p05_p50_p95": [
+          0.725,
+          0.997,
+          1.03
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 34.77,
+        "local_overlaps": 48,
+        "local_overlaps_new_vs_neutral": 34,
+        "new_pairs_by_material_slot": {
+          "1/1": 34
+        },
+        "head_angle_deg": 15.0
+      },
+      "roll_left": {
+        "edge_ratios_p05_p50_p95": [
+          0.945,
+          1.0,
+          1.089
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 21.316,
+        "local_overlaps": 33,
+        "local_overlaps_new_vs_neutral": 19,
+        "new_pairs_by_material_slot": {
+          "0/1": 16,
+          "1/1": 3
+        },
+        "head_angle_deg": 10.0
+      },
+      "roll_right": {
+        "edge_ratios_p05_p50_p95": [
+          0.922,
+          1.0,
+          1.061
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 20.879,
+        "local_overlaps": 27,
+        "local_overlaps_new_vs_neutral": 13,
+        "new_pairs_by_material_slot": {
+          "0/1": 13
+        },
+        "head_angle_deg": 10.0
+      }
+    },
+    "B6 Arm Tests": {
+      "neutral": {
+        "edge_ratios_p05_p50_p95": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 0.0,
+        "local_overlaps": 0,
+        "local_overlaps_new_vs_neutral": 0,
+        "forearm.L_deg": 0.0,
+        "forearm.R_deg": 0.0,
+        "upper_arm.R_deg": 0.0
+      },
+      "elbow_left": {
+        "edge_ratios_p05_p50_p95": [
+          0.983,
+          1.0,
+          1.126
+        ],
+        "nearly_collapsed_edges": 2,
+        "max_delta_mm": 256.974,
+        "local_overlaps": 9,
+        "local_overlaps_new_vs_neutral": 9,
+        "forearm.L_deg": 90.0,
+        "forearm.R_deg": 0.0,
+        "upper_arm.R_deg": 0.0
+      },
+      "elbow_right": {
+        "edge_ratios_p05_p50_p95": [
+          0.983,
+          1.0,
+          1.125
+        ],
+        "nearly_collapsed_edges": 2,
+        "max_delta_mm": 254.868,
+        "local_overlaps": 17,
+        "local_overlaps_new_vs_neutral": 17,
+        "forearm.L_deg": 0.0,
+        "forearm.R_deg": 90.0,
+        "upper_arm.R_deg": 0.0
+      },
+      "raised_right": {
+        "edge_ratios_p05_p50_p95": [
+          1.0,
+          1.0,
+          1.032
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 278.974,
+        "local_overlaps": 44,
+        "local_overlaps_new_vs_neutral": 44,
+        "forearm.L_deg": 0.0,
+        "forearm.R_deg": 0.0,
+        "upper_arm.R_deg": 45.0
+      },
+      "both_forward": {
+        "edge_ratios_p05_p50_p95": [
+          0.913,
+          1.0,
+          1.129
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 130.248,
+        "local_overlaps": 0,
+        "local_overlaps_new_vs_neutral": 0,
+        "forearm.L_deg": 7.0,
+        "forearm.R_deg": 7.0,
+        "upper_arm.R_deg": 17.0
+      }
+    },
+    "B6 Hand Tests": {
+      "neutral": {
+        "edge_ratios_p05_p50_p95": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 0.0,
+        "local_overlaps": 1,
+        "local_overlaps_new_vs_neutral": 0
+      },
+      "open": {
+        "edge_ratios_p05_p50_p95": [
+          0.981,
+          1.0,
+          1.041
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 18.102,
+        "local_overlaps": 1,
+        "local_overlaps_new_vs_neutral": 0
+      },
+      "curl": {
+        "edge_ratios_p05_p50_p95": [
+          0.965,
+          1.0,
+          1.037
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 32.11,
+        "local_overlaps": 1,
+        "local_overlaps_new_vs_neutral": 0
+      },
+      "hold": {
+        "edge_ratios_p05_p50_p95": [
+          0.982,
+          1.0,
+          1.05
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 101.178,
+        "local_overlaps": 117,
+        "local_overlaps_new_vs_neutral": 116
+      }
+    },
+    "B6 Face Tests": {
+      "open": {
+        "edge_ratios_p05_p50_p95": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 0.0,
+        "blink": 0.0,
+        "gaze": 0.0
+      },
+      "blink": {
+        "edge_ratios_p05_p50_p95": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 8.37,
+        "blink": 1.0,
+        "gaze": 0.0
+      },
+      "gaze_left": {
+        "edge_ratios_p05_p50_p95": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "nearly_collapsed_edges": 0,
+        "max_delta_mm": 2.5,
+        "blink": 0.0,
+        "gaze": 1.0
+      }
+    },
+    "rest_local_overlaps": {
+      "neck": 14,
+      "sleeves": 0,
+      "hands": 1
+    }
+  },
+  "hand_sections_mm": {
+    "L": {
+      "18": [
+        62,
+        31
+      ],
+      "30": [
+        76,
+        27
+      ],
+      "42": [
+        104,
+        9
+      ],
+      "54": [
+        111
+      ],
+      "66": [
+        121
+      ]
+    },
+    "R": {
+      "18": [
+        65,
+        34
+      ],
+      "30": [
+        75,
+        30
+      ],
+      "42": [
+        109,
+        15
+      ],
+      "54": [
+        115
+      ],
+      "66": [
+        119
+      ]
+    }
+  },
+  "glb": {
+    "vertices": 104761,
+    "triangles": 209998,
+    "materials": 3,
+    "shape_keys": [
+      "Basis",
+      "Blink",
+      "Gaze left",
+      "Elbow volume.L",
+      "Elbow volume.R"
+    ],
+    "bones": 16,
+    "actions": [
+      "B6 Arm Tests",
+      "B6 Face Tests",
+      "B6 Hand Tests",
+      "B6 Head Tests",
+      "B6 Idle"
+    ],
+    "topology": {
+      "boundary": 0,
+      "nonmanifold": 0,
+      "inconsistent_winding": 0
+    },
+    "bytes": 24787096
+  }
+}
