@@ -176,17 +176,42 @@ func _environment_views(circuit: Array) -> void:
     line.mesh = diagram
     line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     game.add_child(line)
+    var navigation := Color("#e0ad6b")
+    var collision := Color("#ffa393")
+    var route_color := Color("#80ded5")
     for obstacle in compact.obstacles:
         _line_path(diagram, [
             obstacle.position, Vector2(obstacle.end.x, obstacle.position.y), obstacle.end,
             Vector2(obstacle.position.x, obstacle.end.y), obstacle.position,
-        ], Color("#e0ad6b"))
+        ], navigation)
+    var desk := compact.desk_visual.get_parent()
+    for node in desk.find_children("*", "CollisionShape3D", true, false):
+        var collider := node as CollisionShape3D
+        var box := collider.shape as BoxShape3D
+        var half := box.size * .5
+        var outline: Array[Vector2] = []
+        for corner: Vector3 in [Vector3(-half.x, 0, -half.z), Vector3(half.x, 0, -half.z),
+                Vector3(half.x, 0, half.z), Vector3(-half.x, 0, half.z), Vector3(-half.x, 0, -half.z)]:
+            var world := collider.to_global(corner)
+            outline.append(Vector2(world.x, world.z))
+        _line_path(diagram, outline, collision)
     var path: Array[Vector2] = []
     for point in circuit:
         path.append(Vector2(point[0], point[1]))
-    _line_path(diagram, path, Color("#80ded5"))
+    _line_path(diagram, path, route_color)
+    var legend := CanvasLayer.new()
+    game.add_child(legend)
+    var labels := VBoxContainer.new()
+    labels.position = Vector2(32, 28)
+    labels.add_theme_constant_override("separation", 8)
+    legend.add_child(labels)
+    _legend_label(labels, "КОЛЛИЗИИ И НАВИГАЦИЯ", Color("#f4eadb"))
+    _legend_label(labels, "Препятствия A*", navigation)
+    _legend_label(labels, "Боксы стола и ящика", collision)
+    _legend_label(labels, "Фактический маршрут A*", route_color)
     await _plan_view("12_navigation_collisions")
     line.queue_free()
+    legend.queue_free()
     game.get_node("HouseAmbience").stop()
     game.queue_free()
     await _frames(5)
@@ -216,11 +241,20 @@ func _plan_view(label: String) -> void:
 func _line_path(mesh: ImmediateMesh, points: Array, color: Color) -> void:
     var mat := StandardMaterial3D.new()
     mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    mat.no_depth_test = true
     mat.albedo_color = color
     mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, mat)
     for point: Vector2 in points:
         mesh.surface_add_vertex(Vector3(point.x, .037, point.y))
     mesh.surface_end()
+
+
+func _legend_label(parent: VBoxContainer, value: String, color: Color) -> void:
+    var label := Label.new()
+    label.text = value
+    label.add_theme_color_override("font_color", color)
+    label.add_theme_font_size_override("font_size", 18)
+    parent.add_child(label)
 
 
 func _isolated(source_path: String) -> void:
