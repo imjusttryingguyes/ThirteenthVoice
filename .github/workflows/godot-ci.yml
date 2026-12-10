@@ -85,6 +85,15 @@ jobs:
           set -o pipefail
           godot --headless --path . --script res://tests/headless.gd 2>&1 | tee godot-tests.log
 
+      - name: Play the new 2D Varen morning scene
+        if: steps.check.outputs.present == 'true'
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --script res://tests/varen_2d_headless.gd 2>&1 | tee godot-varen2d-tests.log
+          grep 'VAREN 2D TESTS PASSED:' godot-varen2d-tests.log
+          if grep -E 'SCRIPT ERROR|Parse Error|VAREN 2D TESTS FAILED' godot-varen2d-tests.log; then exit 1; fi
+
       - name: Verify physical 3D study scene
         shell: bash
         run: |
@@ -128,6 +137,7 @@ jobs:
           path: |
             godot-import.log
             godot-tests.log
+            godot-varen2d-tests.log
             godot-study3d-tests.log
             godot-marta-b7-tests.log
             godot-study-b8-tests.log
