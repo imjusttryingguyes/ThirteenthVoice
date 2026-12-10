@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Тринадцатый голос — Кабинет Эдрика · B13 · пропорции и контекстный интерфейс</title>
+<style>
+:root{--ink:#232b2e;--olive:#434b40;--ochre:#b49a73;--linen:#d8c9b0;--slate:#778587;--gold:#a68a5c;--wine:#764841;--border:#706054}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:#15191b;color:var(--linen);font-family:Georgia,'Times New Roman',serif}
+body{overflow:hidden}
+button{font:inherit;cursor:pointer}
+.app{height:100dvh;position:relative;display:block;overflow:hidden}
+.scene{position:relative;width:100%;height:100%;overflow:hidden;background:#22282a;isolation:isolate;transition:width .3s ease}
+.app.interacting .scene{width:calc(100% - min(34vw,480px))}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+.scene::after{content:'';pointer-events:none;position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,24,24,.14),transparent 17%,transparent 78%,rgba(17,19,21,.26)),linear-gradient(0deg,rgba(22,22,24,.40),transparent 15%);mix-blend-mode:multiply}
+.title-chip{position:absolute;top:22px;left:24px;padding:11px 17px;background:rgba(28,34,36,.83);border-left:3px solid #ad9574;box-shadow:0 7px 35px #1118;pointer-events:none}
+.title-chip small{font-family:system-ui,sans-serif;color:#b9b1a4;font-size:10px;letter-spacing:.22em;text-transform:uppercase}
+.title-chip strong{display:block;font-weight:400;font-size:20px;letter-spacing:.02em;margin-top:4px}
+.hud{position:absolute;bottom:20px;left:20px;right:20px;display:flex;align-items:end;justify-content:space-between;gap:14px;pointer-events:none}
+.keyhint{background:rgba(24,29,31,.87);padding:12px 14px;font:12px/1.7 system-ui,-apple-system,sans-serif;box-shadow:0 6px 22px #0006;max-width:390px}
+.keyhint b{font-weight:600;color:#dfceae}
+.hud button{pointer-events:auto;color:var(--linen);background:rgba(33,39,40,.94);border:1px solid #85755d;padding:10px 13px;font:12px system-ui,sans-serif;transition:background .14s}
+.hud button:hover{background:#4a4b42}
+.pane{position:absolute;right:0;top:0;bottom:0;width:min(34vw,480px);max-height:none;display:flex;flex-direction:column;min-height:0;overflow:hidden;z-index:7;background:#272a29;box-shadow:-12px 0 45px #1118;border-left:1px solid #88745d;backdrop-filter:blur(9px)}
+.pane[hidden]{display:none}
+.pane-dismiss{position:absolute;z-index:3;top:14px;right:16px;background:transparent;border:1px solid #92816e;color:#e7d7c2;font:22px/1 system-ui,sans-serif;padding:5px 10px}
+.pane-dismiss:hover,.pane-dismiss:focus-visible{background:#4b4d44;outline:1px solid #dbb990}
+.pane::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.13;background:repeating-linear-gradient(7deg,transparent 0px,transparent 3px,#9c8565 3.25px,transparent 4px);mix-blend-mode:soft-light}
+.pane>*{z-index:1}
+.book-head{flex:none;padding:14px 58px 11px 22px;border-bottom:1px solid #6b675d}
+.eyebrow{font:11px/1.5 system-ui,sans-serif;color:#bba783;letter-spacing:.21em;text-transform:uppercase}
+.book-head h1{font-size:23px;font-weight:400;letter-spacing:.02em;line-height:1.14;margin:4px 0 3px;color:#e0d0b3}
+.book-head p{font-size:12px;color:#9eaa9f;margin:0;font-style:italic}
+.story{overflow:auto;scrollbar-width:thin;scrollbar-color:#706455 transparent;flex:1;padding:15px 23px 16px}
+.history{display:flex;flex-direction:column;gap:8px}
+.entry{padding-bottom:10px;animation:appear .22s ease-out}
+.entry:last-child{border-bottom:0}
+@keyframes appear{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+.entry .who{font:11px/1.4 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#c2ab81;margin-bottom:10px}
+.entry p{font-size:17px;line-height:1.68;color:#e0d5c4;margin:0;white-space:pre-wrap}
+.entry.narration p{font-style:italic;color:#c1c1af}
+.choices{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.choice{width:100%;text-align:left;padding:9px 13px;background:#313533;border:1px solid #77766a;color:#e3d6c3;border-radius:2px;font-size:14px;line-height:1.44;transition:background .14s,border-color .14s}
+.choice:hover,.choice:focus-visible{background:#465047;border-color:#bea17b;outline:none}
+.choice span{margin-right:9px;color:#bfa47a;font:12px system-ui,sans-serif}
+.choice.muted{background:transparent;border-color:#4e544d;color:#abb5a8}
+.foot{flex:none;padding:9px 22px 11px;border-top:1px solid #676456;display:flex;justify-content:space-between;gap:10px;font:11px/1.4 system-ui,sans-serif;color:#a7a99f}
+.tiny{opacity:.8}.status{color:#dac298;text-align:right}
+.intro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(22,28,31,.81);z-index:10;backdrop-filter:blur(3px)}
+.intro[hidden]{display:none}
+.intro-box{width:min(510px,88%);background:#2b302e;border:1px solid #8a806c;padding:42px 40px;box-shadow:0 25px 80px #0009;text-align:center}
+.intro-box .eyebrow{color:#ceb28c}
+.intro-box h2{font-weight:400;font-size:42px;margin:12px 0 8px;line-height:1.07;letter-spacing:.02em}
+.intro-box .rule{width:64px;height:1px;background:#baa177;margin:22px auto}
+.intro-box p{font-size:17px;line-height:1.62;color:#dbd2c4;margin:0 0 24px}
+.intro-box button{background:#78694e;color:#f2e3cb;border:1px solid #c2a780;padding:13px 28px;letter-spacing:.06em}
+.intro-box button:hover{background:#8b7656}
+@media (min-width:601px) and (max-width:1030px){.app.interacting .scene{width:calc(100% - 355px)}.pane{width:355px}}
+@media (max-width:870px){.title-chip{top:12px;left:12px;padding:8px 12px}.title-chip strong{font-size:17px}.hud{bottom:8px;left:8px;right:8px}.keyhint{padding:7px 10px;font-size:10px}.book-head h1{font-size:22px}.story{padding:14px 18px}.entry p{font-size:15px}.intro-box{padding:30px 22px}.intro-box h2{font-size:35px}}
+@media(max-width:600px){.app.interacting .scene{width:100%}.pane{left:5vw;right:5vw;top:50%;bottom:auto;transform:translateY(-50%);width:90vw;max-height:72dvh;border:1px solid #88745d;border-top:3px solid #bda17a;box-shadow:0 12px 80px #111e}.title-chip{max-width:74%}.keyhint{max-width:66%;line-height:1.4}.hud button{padding:8px}.foot{padding:8px 16px}.foot .tiny{display:none}.entry p{font-size:15px;line-height:1.5}}
+@media(max-height:550px){.pane{max-height:100dvh}.book-head{padding-top:9px;padding-bottom:8px}.story{padding-top:8px}.keyhint{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="scene" id="stage" aria-label="Игровая комната: кабинет Эдрика">
+    <canvas id="game" width="1448" height="1086" aria-label="Кабинет, герой, Марта и интерактивный стол"></canvas>
+    <div class="title-chip"><small>ДОМ ВАРЕНОВ · ДЕНЬ II, УТРО</small><strong>Кабинет Эдрика</strong></div>
+    <div class="hud"><div class="keyhint"><b>Клик</b> — идти / взаимодействовать<br><b>WASD / стрелки</b> — двигаться · <b>Esc</b> — закрыть разговор</div><button id="reset" title="Начать заново">↺ Заново</button></div>
+  </section>
+  <aside class="pane" id="context-ui" aria-label="Диалог или осмотр" role="dialog" aria-modal="false" hidden><button class="pane-dismiss" id="close-context" aria-label="Закрыть диалог">×</button>
+    <div class="book-head"><div class="eyebrow">Тринадцатый голос · разговор / осмотр</div><h1 id="pane-title">Следы обыска</h1><p id="pane-subtitle">Утренний свет в кабинете канцлера</p></div>
+    <div class="story" id="story"><div class="history" id="history"></div><div class="choices" id="choices"></div></div>
+    <div class="foot"><span>2D · раздельные живописные слои</span><span class="status" id="status">Действия не расходуют время</span></div>
+  </aside>
+</div>
+<div class="intro" id="intro"><div class="intro-box"><div class="eyebrow">ХУДОЖЕСТВЕННАЯ ИГРОВАЯ ПРОБА</div><h2>Тринадцатый голос</h2><div class="rule"></div><p>Дом Варенов после ночного обыска. В кабинете всё ещё пахнет пылью и холодной золой. Марта ждёт у отцовского стола.</p><button id="begin">Войти в кабинет</button></div></div>
+<script>
+'use strict';
+const ROOT='../b11/assets/';
+const files={room:'study.webp',closed:'desk_closed.webp',opened:'desk_open.webp',marta:'marta.webp',heir:'heir.webp'};
+const imgs={};
+const imagesReady=Promise.all(Object.entries(files).map(([k,p])=>new Promise((resolve,reject)=>{
+ const i=new Image();i.onload=()=>{imgs[k]=i;resolve()};i.onerror=()=>reject(new Error('Не удалось загрузить '+p));i.src=ROOT+p;
+})));
+const W=1448,H=1086;
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
+const history=document.getElementById('history'),choices=document.getElementById('choices'),story=document.getElementById('story');
+const paneTitle=document.getElementById('pane-title'),paneSubtitle=document.getElementById('pane-subtitle'),statusNode=document.getElementById('status'),pane=document.getElementById('context-ui'),app=document.querySelector('.app');
+const player={x:575,y:920,facing:1};
+const marta={x:1022,y:755};
+const desk={x:822,y:876,w:460};
+let started=false,drawerOpen=false,deskExamined=false,ledgerCompared=false,hiddenFound=false,dialogueOpen=false;
+let route=[],pending=null,hover=null,walkPhase=0,last=performance.now();
+let zoom={scale:1,ox:0,oy:0};
+const G=34;
+const walkPoly=[[170,630],[330,548],[600,505],[935,450],[1265,465],[1430,580],[1440,970],[1350,1072],[55,1074],[5,886]];
+const deskCollision=[[640,710],[968,687],[1059,786],[1041,888],[618,910],[603,780]];
+function inPoly(x,y,vs){let inside=false;for(let i=0,j=vs.length-1;i<vs.length;j=i++){
+ const a=vs[i],b=vs[j];if(((a[1]>y)!=(b[1]>y)) && (x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside;
+}return inside;}
+function walkable(x,y){return inPoly(x,y,walkPoly)&&!inPoly(x,y,deskCollision)&&!(x>765&&y<480);}
+function center(c){return {x:c[0]*G+G/2,y:c[1]*G+G/2}}
+function cell(p){return [Math.max(0,Math.min(42,Math.floor(p.x/G))),Math.max(0,Math.min(31,Math.floor(p.y/G)))]}
+const key=c=>c[0]+','+c[1];
+function closestWalkable(c){const q=center(c);if(walkable(q.x,q.y))return c;let best=null,bestD=Infinity;for(let y=0;y<32;y++)for(let x=0;x<43;x++){
+ const p=center([x,y]);if(!walkable(p.x,p.y))continue;const dx=x-c[0],dy=y-c[1],d=dx*dx+dy*dy;if(d<bestD){bestD=d;best=[x,y]}
+}return best;}
+function pathfind(a,b){a=closestWalkable(cell(a));b=closestWalkable(cell(b));if(!a||!b)return[];
+ let frontier=[a],prev=new Map([[key(a),null]]),cursor=0;
+ const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+ while(cursor<frontier.length){const c=frontier[cursor++];if(key(c)===key(b))break;
+  for(const d of dirs){const n=[c[0]+d[0],c[1]+d[1]],p=center(n),nk=key(n);
+   if(n[0]<0||n[0]>42||n[1]<0||n[1]>31||prev.has(nk)||!walkable(p.x,p.y))continue;
+   if(d[0]&&d[1]){const a=center([n[0],c[1]]),b=center([c[0],n[1]]);if(!walkable(a.x,a.y)||!walkable(b.x,b.y))continue}
+   prev.set(nk,c);frontier.push(n);
+  }
+ }
+ if(!prev.has(key(b)))return[];
+ let chain=[],n=b;while(key(n)!==key(a)){chain.push(center(n));n=prev.get(key(n));}chain.reverse();return chain;
+}
+function goTo(world,callback){route=pathfind(player,world);pending=callback||null;if(route.length===0&&pending){let cb=pending;pending=null;cb()}}
+function nearestClick(pos){const dx=pos.x-desk.x,dy=pos.y-685,dm=Math.sqrt(dx*dx/200**2+dy*dy/170**2);
+ const mm=Math.sqrt(((pos.x-marta.x)/86)**2+((pos.y-(marta.y-165))/183)**2);
+ if(mm<1)return'marta';if(dm<1.05)return'desk';return null;
+}
+const near={desk:{x:840,y:952},marta:{x:1162,y:825}};
+function actOn(who){idle();goTo(near[who],()=>openContext(who));}
+function append(text,speaker='Рассказчик',narration=true){const e=document.createElement('div');e.className='entry'+(narration?' narration':'');
+ const w=document.createElement('div');w.className='who';w.textContent=speaker;
+ const p=document.createElement('p');p.textContent=text;e.append(w,p);history.replaceChildren(e);story.scrollTop=0;
+}
+function setChoices(items){choices.replaceChildren();items.forEach((c,i)=>{const b=document.createElement('button');b.className='choice'+(c.muted?' muted':'');b.innerHTML='<span>'+(i+1).toString().padStart(2,'0')+'</span>';
+ b.append(document.createTextNode(c.text));b.onclick=c.fn;choices.append(b);});story.scrollTop=story.scrollHeight;}
+function idle(){dialogueOpen=false;pane.hidden=true;app.classList.remove('interacting');choices.replaceChildren();history.replaceChildren();}
+function openContext(who){dialogueOpen=true;pane.hidden=false;app.classList.add('interacting');history.replaceChildren();route=[];pending=null;
+ if(who==='marta'){paneTitle.textContent='Марта';paneSubtitle.textContent='Экономка дома Варенов';append('Марта служит в доме почти столько же, сколько ты помнишь себя. Руки потрескались от горячей воды, но держится она с достоинством.');
+ setChoices([
+ {text:'Что случилось во время обыска?',fn:()=>{append('«Пришли ночью. Потребовали ключи, перевернули кабинет. Никто не сказал, что искали. Перед королевской печатью мои ключи ничего не стоят».','Марта',false);openMartaOptions()}},
+ {text:'Где Адела Весс?',fn:()=>{append('«Ушла ещё до рассвета. С дорожной сумкой, будто знала, что назад не вернётся. Сказала только: уладить дела вашего отца».','Марта',false);openMartaOptions()}},
+ {text:'Каким отец был дома?',fn:()=>{append('«Он мог не замечать людей неделями. Но когда кухарка заболела, вызвал к ней лучшего лекаря и заплатил сам. А наутро забыл спросить, как она».','Марта',false);openMartaOptions()}},
+ {text:'Закончить разговор',fn:idle,muted:true}
+ ]);
+ }else{
+ paneTitle.textContent='Стол Эдрика';paneSubtitle.textContent='Записи, печати, документы';append('Кабинет разгромлен. Случайные листы на полу, раздвинутые шкафы, выбитая печать на одном ящике. Но тяжёлый письменный стол отца всё ещё стоит там, где всегда.');deskOptions();
+ }}
+function openMartaOptions(){setChoices([
+ {text:'Спросить об обыске',fn:()=>{append('«Пришли ночью. Потребовали ключи, перевернули кабинет. Никто не сказал, что искали».','Марта',false);openMartaOptions()}},
+ {text:'Спросить об отце',fn:()=>{append('«Он мог не замечать людей неделями. Но когда кухарка заболела, вызвал лекаря и заплатил сам».','Марта',false);openMartaOptions()}},
+ {text:'Закончить разговор',fn:idle,muted:true}
+ ]);}
+function deskOptions(){setChoices([
+ {text:'Осмотреть письменный стол',fn:()=>{deskExamined=true;append('На отполированной поверхности видны вмятины от тяжёлых предметов. Кто-то двигал ящики, но не нашёл или не забрал всё.');deskOptions()}},
+ {text:drawerOpen?'Закрыть обычный ящик':'Открыть обычный ящик',fn:()=>{drawerOpen=!drawerOpen;append(drawerOpen?'Обычный ящик поддаётся без труда. Внутри — бумаги, оставленные людьми короля. Это не отцовский тайник.':'Ты осторожно задвигаешь обычный ящик.');deskOptions()}},
+ {text:'Сверить опись со следами обыска',fn:()=>{ledgerCompared=true;append('В описи значатся три вскрытых хранилища, но видимые повреждения говорят о большем. Нужна детальная проверка.');deskOptions()}},
+ ...(deskExamined&&ledgerCompared?[{text:'Попробовать найти скрытое отделение',fn:()=>{hiddenFound=true;append('Под кромкой боковой стенки находится знакомая пружина. Скрытая створка открывается отдельно от обычных ящиков. Там — светлый прямоугольник дерева, где прежде лежал конверт.');statusNode.textContent='Обнаружено скрытое отделение';deskOptions()}}]:[]),
+ {text:'Отойти от стола',fn:idle,muted:true}
+ ]);}
+function reset(){player.x=575;player.y=920;route=[];pending=null;drawerOpen=false;deskExamined=false;ledgerCompared=false;hiddenFound=false;history.replaceChildren();idle();statusNode.textContent='Действия не расходуют время';}
+function transform(){const r=stage.getBoundingClientRect(),scale=Math.max(r.width/W,r.height/H);
+ const minOx=Math.min(0,r.width-W*scale),minOy=Math.min(0,r.height-H*scale);
+ // The narrower dialogue viewport lets actors remain fully visible next to the contextual panel.
+ const fx=dialogueOpen ? (player.x+marta.x)/2 : player.x;
+ const ox=Math.max(minOx,Math.min(0,r.width*.50-fx*scale));
+ const oy=Math.max(minOy,Math.min(0,r.height*.76-player.y*scale));
+ return{scale,ox,oy};}
+function fromClient(cx,cy){const r=stage.getBoundingClientRect(),t=transform();return{x:(cx-r.left-t.ox)/t.scale,y:(cy-r.top-t.oy)/t.scale}}
+function canvasPointer(e){const p=fromClient(e.clientX,e.clientY);return p;}
+let lastPointer=null;
+canvas.addEventListener('pointermove',e=>{lastPointer=canvasPointer(e);hover=nearestClick(lastPointer);canvas.style.cursor=hover?'pointer':'crosshair';});
+canvas.addEventListener('pointerleave',()=>{hover=null;lastPointer=null});
+canvas.addEventListener('pointerdown',e=>{if(!started)return;const p=canvasPointer(e);const hit=nearestClick(p);
+ if(hit){actOn(hit)}else{idle();goTo(p);}});
+const keys=new Set();window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys.add(e.key.toLowerCase());if(e.key==='Escape')idle();if(e.key==='r'&&e.ctrlKey){e.preventDefault();reset()}});
+window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>keys.clear());
+function update(dt){if(!started)return;
+ const dx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),dy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);
+ let vx=0,vy=0;
+ if(dx||dy){if(dialogueOpen)idle();route=[];pending=null;const l=Math.hypot(dx,dy);vx=dx/l;vy=dy/l;}
+ else if(route.length){let q=route[0],dist=Math.hypot(q.x-player.x,q.y-player.y);if(dist<9){route.shift();if(!route.length&&pending){let cb=pending;pending=null;cb()}return}
+ vx=(q.x-player.x)/dist;vy=(q.y-player.y)/dist;}
+ if(vx||vy){let speed=215;let x=player.x+vx*speed*dt,y=player.y+vy*speed*dt;
+ if(walkable(x,y)){player.x=x;player.y=y}else if(walkable(x,player.y)){player.x=x;route=[]}else if(walkable(player.x,y)){player.y=y;route=[]}else{route=[]}
+ if(vx>.03)player.facing=1;else if(vx<-.03)player.facing=-1;walkPhase+=dt*12;
+ }
+}
+// Authoring convention: actor sprites are sized by *height*, never by width.
+ // B12 inadvertently made Marta 338 world units tall but the heir 452.
+function actorHeight(footY,physical=1){
+ const depth=Math.max(0,Math.min(1,(footY-520)/500));
+ return 420*(.94+.12*depth)*physical;
+}
+function spriteHeight(img,x,foot,height,mirror=false,bob=0){
+ if(!img)return;
+ const width=height*img.width/img.height;
+ ctx.save();
+ if(mirror){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(img,-width/2,foot-height+bob,width,height)}
+ else ctx.drawImage(img,x-width/2,foot-height+bob,width,height);
+ ctx.restore();
+}
+function groundShadow(x,y,w){ctx.save();ctx.fillStyle='rgba(23,22,18,.28)';ctx.beginPath();ctx.ellipse(x,y+2,w*.56,w*.17,-.08,0,Math.PI*2);ctx.fill();ctx.restore()}
+function ring(x,y,r=34){ctx.save();ctx.strokeStyle='rgba(232,205,152,.88)';ctx.lineWidth=3;ctx.setLineDash([6,8]);ctx.beginPath();ctx.ellipse(x,y,r,r*.4,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
+function render(){const r=stage.getBoundingClientRect();if(!r.width||!r.height||!imgs.room)return;
+ const dpr=Math.min(devicePixelRatio||1,1.65);const ww=Math.round(r.width*dpr),hh=Math.round(r.height*dpr);
+ if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh}
+ const t=transform();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);
+ ctx.translate(t.ox,t.oy);ctx.scale(t.scale,t.scale);ctx.drawImage(imgs.room,0,0,W,H);
+ // Far objects and NPCs are painted first; table and player respect their foot Y-order.
+ let actors=[{depth:marta.y,run:()=>{const h=actorHeight(marta.y,.94);groundShadow(marta.x,marta.y,h*.32);spriteHeight(imgs.marta,marta.x,marta.y,h)}},
+ {depth:desk.y,run:()=>spriteHeight(drawerOpen?imgs.opened:imgs.closed,desk.x,desk.y,desk.w*(imgs.closed.height/imgs.closed.width))},
+ {depth:player.y,run:()=>{const h=actorHeight(player.y,1);groundShadow(player.x,player.y,h*.32);spriteHeight(imgs.heir,player.x,player.y,h,player.facing<0,route.length?Math.sin(walkPhase)*2:0)}}];
+ actors.sort((a,b)=>a.depth-b.depth).forEach(a=>a.run());
+ if(hover==='marta')ring(marta.x,marta.y+4,33);if(hover==='desk')ring(near.desk.x,near.desk.y-9,36);
+ if(route.length){let p=route.at(-1);ctx.save();ctx.strokeStyle='rgba(225,205,164,.55)';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(p.x,p.y,12,0,Math.PI*2);ctx.stroke();ctx.restore()}
+ ctx.setTransform(1,0,0,1,0,0);
+}
+function frame(now){const dt=Math.min(.045,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(frame)}
+document.getElementById('reset').onclick=reset;
+document.getElementById('close-context').onclick=idle;
+document.getElementById('begin').onclick=()=>{document.getElementById('intro').hidden=true;started=true;reset();};
+imagesReady.then(()=>{requestAnimationFrame(frame)}).catch(e=>{document.getElementById('intro').innerHTML='<div class="intro-box"><h2>Не удалось открыть графику</h2><p>'+e.message+'<br>Откройте HTML рядом с папкой assets.</p></div>'});
+</script>
+</body>
+</html>
