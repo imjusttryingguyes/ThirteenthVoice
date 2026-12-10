@@ -26,6 +26,8 @@ Thumbs.db
 *.pem
 *.p12
 *.keystore
+# Private art references and conditioning images
+/reference/private/
 # Python caches for offline story checks
 __pycache__/
 .pytest_cache/
