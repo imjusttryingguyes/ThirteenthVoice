@@ -5,6 +5,12 @@ const CELL := 0.5
 const SPEED := 3.2
 const TEXT_COLOR := Color("#e6d7ba")
 const GOLD := Color("#bd9b67")
+const MARTA_UI := preload("res://scenes/ui/MartaEncounterDialogue.tscn")
+const TALK_DISTANCE := 2.35
+const NOTICE_DISTANCE := 3.65
+const FRONT_ANGLE := 76.0
+const EXPLORATION_OFFSET := Vector3(14, 17, 17)
+@export var marta_encounter_model: PackedScene
 var state: HouseState
 var room: Study3DWorld
 var player: CharacterBody3D
@@ -30,12 +36,23 @@ var confirm: ConfirmationDialog
 var ui_root: Control
 var canvas: CanvasLayer
 var camera_zoom: float = 16.0
+var marta_dialogue: MartaEncounterDialogue
+var marta_prompt: Button
+var _exploration_hud: Array[Control] = []
+var _dialogue_focus := Vector3.ZERO
+var _dialogue_offset := Vector3.ZERO
+var _dialogue_zoom := 2.95
+var _dialogue_camera_weight := 0.0
 
 func _ready() -> void:
     state = HouseState.new()
     room = Study3DWorld.new()
     room.name = "PhysicalStudy"
+    room.marta_encounter_model = marta_encounter_model
     add_child(room)
+    if marta_encounter_model != null:
+        camera_zoom = 15.4
+        get_viewport().msaa_3d = Viewport.MSAA_2X
     _spawn_player()
     _make_camera()
     _make_navigation()
@@ -43,11 +60,20 @@ func _ready() -> void:
     _sync_status()
     help_text.text = "WASD / стрелки — движение     •     клик по полу — идти     •     клик по предмету — подойти и осмотреть     •     E — ближайший предмет"
     status_text.text = "Кабинет отца. Обыск закончился, но вещи ещё не вернули на место."
+    if marta_encounter_model != null:
+        help_text.text = "WASD / стрелки  ·  идти      ЛКМ  ·  выбрать цель      Колесо  ·  масштаб"
+        status_text.text = "Марта собирает бумаги у стола."
+        var ambience := get_node_or_null("HouseAmbience") as AudioStreamPlayer
+        if ambience != null and DisplayServer.get_name() != "headless":
+            ambience.play()
+
+func _entrance() -> Vector3:
+    return Vector3(5.25, 0, 2.75) if marta_encounter_model != null else Vector3(.7, 0, 4.0)
 
 func _spawn_player() -> void:
     player = CharacterBody3D.new()
     player.name = "Player3D"
-    player.position = Vector3(.7,0,4.0)
+    player.position = _entrance()
     player.collision_layer=2
     player.collision_mask=1
     add_child(player)
@@ -61,16 +87,22 @@ func _spawn_player() -> void:
     player.add_child(coll)
     player_visual = Node3D.new()
     player_visual.name="PlayerModel"
+    if marta_encounter_model != null:
+        player_visual.rotation.y = -2.22
     player.add_child(player_visual)
     _shape_box(player_visual,"BootLeft",Vector3(-.16,.15,.05),Vector3(.20,.30,.32),Color("#302c2b"))
     _shape_box(player_visual,"BootRight",Vector3(.16,.15,.05),Vector3(.20,.30,.32),Color("#302c2b"))
     _shape_box(player_visual,"WornCoat",Vector3(0,.94,0),Vector3(.68,1.08,.39),Color("#333f43"))
     _shape_box(player_visual,"CoatTrim",Vector3(0,1.03,.225),Vector3(.17,.82,.025),Color("#9c8066"))
     _shape_box(player_visual,"Collar",Vector3(0,1.48,.09),Vector3(.66,.20,.45),Color("#564845"))
-    _shape_sphere(player_visual,"Face",Vector3(0,1.72,0),Vector3(.42,.47,.39),Color("#bd947b"))
+    var skin := Color("#937463") if marta_encounter_model != null else Color("#bd947b")
+    _shape_sphere(player_visual,"Face",Vector3(0,1.72,0),Vector3(.42,.47,.39),skin)
     _shape_sphere(player_visual,"Hair",Vector3(0,1.93,-.08),Vector3(.43,.19,.40),Color("#514039"))
     for x in [-.43,.43]:
         _shape_box(player_visual,"Sleeve",Vector3(x,1.07,0),Vector3(.22,.72,.30),Color("#354148"))
+    if marta_encounter_model != null:
+        # Keep the existing playable proxy at a human scale in the closer camera.
+        player_visual.scale = Vector3(.87, .87, .87)
     destination_marker = MeshInstance3D.new()
     destination_marker.name = "Destination"
     var mark_mesh := CylinderMesh.new()
@@ -124,7 +156,7 @@ func _make_camera() -> void:
     camera.near=.1
     camera.far=140
     camera.current=true
-    camera.position=Vector3(14,17,17)
+    camera.position=EXPLORATION_OFFSET
     add_child(camera)
     camera.look_at(Vector3(0,.55,0),Vector3.UP)
 
@@ -178,7 +210,8 @@ func _walk_to(goal: Vector3, context: String = "") -> void:
 
 func _physics_process(delta: float) -> void:
     var move := Vector3.ZERO
-    if current_context == "" and not confirm.visible:
+    var can_walk := current_context == "" and not confirm.visible
+    if can_walk:
         if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
             move.z-=1
         if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
@@ -192,7 +225,7 @@ func _physics_process(delta: float) -> void:
         pending_context=""
         destination_marker.visible=false
         move=move.normalized()
-    elif not route.is_empty() and current_context == "":
+    elif can_walk and not route.is_empty():
         var point := route[0]
         var delta_to := point-player.global_position
         delta_to.y=0
@@ -210,33 +243,48 @@ func _physics_process(delta: float) -> void:
     player.move_and_slide()
     if move.length()>.01:
         player_visual.rotation.y=lerp_angle(player_visual.rotation.y,atan2(move.x,move.z),minf(1,delta*9))
-    var target_pivot:=Vector3(player.global_position.x*.34,.5,player.global_position.z*.34)
-    var desired:=target_pivot+Vector3(14,17,17)
-    camera.global_position=camera.global_position.lerp(desired,minf(1,delta*2.2))
-    camera.look_at(target_pivot,Vector3.UP)
+    if marta_dialogue != null:
+        _update_marta()
+        if marta_dialogue.visible:
+            var facing := room.marta_node.global_position - player.global_position
+            player_visual.rotation.y = lerp_angle(player_visual.rotation.y, atan2(facing.x, facing.z),
+                    1.0 - exp(-7.0 * delta))
 
 func _process(dt: float) -> void:
     var wanted := 1.0 if drawer_opened else 0.0
     drawer_progress=move_toward(drawer_progress,wanted,dt*1.5)
     room.drawer_open_amount(drawer_progress)
+    _update_camera(dt)
+
+func _update_camera(delta: float) -> void:
+    var exploration_pivot := Vector3(player.global_position.x * .34, .5, player.global_position.z * .34)
+    if marta_dialogue != null:
+        exploration_pivot += Vector3(-.45, .22, -.48)
+    var talking := marta_dialogue != null and marta_dialogue.visible
+    var changing := talking or _dialogue_camera_weight > 0.0
+    _dialogue_camera_weight = move_toward(_dialogue_camera_weight, 1.0 if talking else 0.0, delta / .72)
+    var weight := smoothstep(0.0, 1.0, _dialogue_camera_weight)
+    var pivot := exploration_pivot.lerp(_dialogue_focus, weight)
+    var offset := EXPLORATION_OFFSET.lerp(_dialogue_offset, weight)
+    camera.position = camera.position.lerp(pivot + offset, 1.0 - exp(-(9.0 if changing else 2.2) * delta))
+    camera.look_at(pivot)
+    camera.size = lerpf(camera_zoom, _dialogue_zoom, weight)
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
         if event.keycode==KEY_ESCAPE:
             _close_context()
             get_viewport().set_input_as_handled()
-        elif event.keycode==KEY_E and current_context=="":
+        elif event.keycode==KEY_E and current_context=="" and not confirm.visible:
             _nearest_interaction()
             get_viewport().set_input_as_handled()
-    if event is InputEventMouseButton and event.pressed and current_context=="":
+    if event is InputEventMouseButton and event.pressed and current_context=="" and not confirm.visible:
         if event.button_index==MOUSE_BUTTON_WHEEL_UP:
-            camera_zoom=maxf(12.0,camera_zoom-1.0)
-            camera.size=camera_zoom
+            camera_zoom=maxf(8.0 if marta_dialogue != null else 12.0,camera_zoom-1.0)
         elif event.button_index==MOUSE_BUTTON_WHEEL_DOWN:
             camera_zoom=minf(24,camera_zoom+1.0)
-            camera.size=camera_zoom
         elif event.button_index==MOUSE_BUTTON_LEFT:
-            var mouse:=get_viewport().get_mouse_position()
+            var mouse: Vector2 = event.position
             var ray_from:=camera.project_ray_origin(mouse)
             var ray_to:=ray_from+camera.project_ray_normal(mouse)*110
             var params:=PhysicsRayQueryParameters3D.create(ray_from,ray_to,1)
@@ -247,18 +295,24 @@ func _unhandled_input(event: InputEvent) -> void:
             if collider.has_meta("context"):
                 var context:=str(collider.get_meta("context"))
                 if room.targets.has(context):
-                    var goal: Vector3=room.targets[context]
-                    _walk_to(goal,context)
+                    if context == "marta" and marta_prompt != null and marta_prompt.visible:
+                        _open_context(context)
+                    else:
+                        var goal: Vector3=room.targets[context]
+                        _walk_to(goal,context)
             elif collider is StaticBody3D:
                 var point: Vector3=hit["position"]
                 _walk_to(Vector3(point.x,0,point.z))
             get_viewport().set_input_as_handled()
 
 func _nearest_interaction() -> void:
+    if marta_prompt != null and marta_prompt.visible:
+        _open_context("marta")
+        return
     var nearest := ""
     var best := 1.85
     for key: String in room.targets:
-        if key=="door":
+        if key=="door" or (key=="marta" and marta_dialogue != null):
             continue
         var pos: Vector3=room.targets[key]
         var dist:=player.global_position.distance_to(pos)
@@ -269,6 +323,58 @@ func _nearest_interaction() -> void:
         _open_context(nearest)
     else:
         status_text.text="Подойди к предмету или человеку, чтобы взаимодействовать."
+
+func _marta_distance() -> float:
+    return Vector2(player.global_position.x, player.global_position.z).distance_to(
+            Vector2(room.marta_node.global_position.x, room.marta_node.global_position.z))
+
+func _marta_attention_angle() -> float:
+    if _marta_distance() > NOTICE_DISTANCE:
+        return INF
+    var relative := room.marta_visual.to_local(player.global_position)
+    var angle := rad_to_deg(atan2(relative.x, relative.z))
+    if absf(angle) > FRONT_ANGLE:
+        return INF
+    # Chest-height line of sight rejects interaction through the desk and walls.
+    var start := player.global_position + Vector3.UP * .98
+    var end := room.marta_node.global_position + Vector3.UP * .98
+    var ray := PhysicsRayQueryParameters3D.create(start, end, 1, [room.marta_node.get_rid()])
+    return angle if get_world_3d().direct_space_state.intersect_ray(ray).is_empty() else INF
+
+func _can_talk_to_marta(angle: float) -> bool:
+    return current_context.is_empty() and not confirm.visible and marta_dialogue.is_available() \
+            and is_finite(angle) and _marta_distance() <= TALK_DISTANCE
+
+func _update_marta() -> void:
+    var angle := _marta_attention_angle()
+    if room.marta_motion != null:
+        var previous := room.marta_motion.state
+        room.marta_motion.attend(angle, is_finite(angle), marta_dialogue.visible)
+        if previous == MartaEncounterMotion.State.IDLE and room.marta_motion.state == MartaEncounterMotion.State.NOTICED:
+            status_text.text = "Марта поднимает взгляд."
+    marta_prompt.visible = _can_talk_to_marta(angle)
+
+func _begin_marta_dialogue() -> void:
+    if not _can_talk_to_marta(_marta_attention_angle()) or not marta_dialogue.open():
+        return
+    current_context = "marta"
+    pending_context = ""
+    route.clear()
+    destination_marker.hide()
+    marta_prompt.hide()
+    for panel in _exploration_hud:
+        panel.hide()
+    var marta := room.marta_node.global_position
+    var separation := player.global_position - marta
+    # Frame from across the approach line so the player doesn't cover her face.
+    var side := -1.0 if separation.x > .05 else 1.0
+    _dialogue_focus = marta.lerp(player.global_position, .27) + Vector3.UP * 1.01
+    _dialogue_offset = Vector3(side * 3.55, 1.47, 6.85)
+    _dialogue_zoom = 2.24 + .19 * separation.length()
+
+func _marta_answer(index: int) -> void:
+    if room.marta_motion != null:
+        room.marta_motion.respond(index)
 
 func _panel(bg: Color, edge: Color) -> StyleBoxFlat:
     var s:=StyleBoxFlat.new()
@@ -304,13 +410,14 @@ func _make_ui() -> void:
     header.add_theme_stylebox_override("panel",_panel(Color("#20292bd9"),Color("#6b6352")))
     header.anchor_left=.025
     header.anchor_top=.018
-    header.anchor_right=.39
+    header.anchor_right=.23 if marta_encounter_model != null else .39
     header.anchor_bottom=.12
     ui_root.add_child(header)
+    _exploration_hud.append(header)
     var header_v:=VBoxContainer.new()
     header.add_child(header_v)
     var title:=Label.new()
-    title.text="ТРИЗНАДЦАТЫЙ ГОЛОС  /  КАБИНЕТ ЭДРИКА"
+    title.text="Кабинет Эдрика" if marta_encounter_model != null else "ТРИНАДЦАТЫЙ ГОЛОС  /  КАБИНЕТ ЭДРИКА"
     title.add_theme_color_override("font_color",GOLD)
     title.add_theme_font_size_override("font_size",16)
     header_v.add_child(title)
@@ -318,12 +425,13 @@ func _make_ui() -> void:
     hud_time.add_theme_color_override("font_color",TEXT_COLOR)
     header_v.add_child(hud_time)
     var actions:=HBoxContainer.new()
-    actions.anchor_left=.60
+    actions.anchor_left=.72 if marta_encounter_model != null else .60
     actions.anchor_right=.978
     actions.anchor_top=.025
     actions.anchor_bottom=.094
     actions.add_theme_constant_override("separation",7)
     ui_root.add_child(actions)
+    _exploration_hud.append(actions)
     var journal_btn:=_button("Дневник")
     journal_btn.pressed.connect(_show_journal)
     actions.add_child(journal_btn)
@@ -335,11 +443,12 @@ func _make_ui() -> void:
     actions.add_child(reset_btn)
     var foot:=PanelContainer.new()
     foot.anchor_left=.03
-    foot.anchor_right=.97
+    foot.anchor_right=.56 if marta_encounter_model != null else .97
     foot.anchor_top=.907
     foot.anchor_bottom=.982
     foot.add_theme_stylebox_override("panel",_panel(Color("#1f292bd9"),Color("#665948")))
     ui_root.add_child(foot)
+    _exploration_hud.append(foot)
     var bottom_v:=VBoxContainer.new()
     foot.add_child(bottom_v)
     help_text=Label.new()
@@ -389,11 +498,34 @@ func _make_ui() -> void:
     confirm.get_cancel_button().text="Отмена"
     confirm.confirmed.connect(_confirm_action)
     add_child(confirm)
+    if marta_encounter_model != null:
+        marta_prompt = _button("E   ·   Поговорить с Мартой")
+        marta_prompt.name = "MartaPrompt"
+        marta_prompt.focus_mode = Control.FOCUS_NONE
+        marta_prompt.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+        marta_prompt.anchor_left = .5
+        marta_prompt.anchor_right = .5
+        marta_prompt.anchor_top = .90
+        marta_prompt.anchor_bottom = .90
+        marta_prompt.offset_left = -130
+        marta_prompt.offset_right = 130
+        marta_prompt.offset_top = -52
+        marta_prompt.offset_bottom = -12
+        marta_prompt.pressed.connect(_begin_marta_dialogue)
+        marta_prompt.hide()
+        ui_root.add_child(marta_prompt)
+        marta_dialogue = MARTA_UI.instantiate() as MartaEncounterDialogue
+        ui_root.add_child(marta_dialogue)
+        marta_dialogue.answered.connect(_marta_answer)
+        marta_dialogue.closed.connect(_close_context)
 
 func _sync_status() -> void:
     hud_time.text=state.period_label()
 
 func _open_context(context: String) -> void:
+    if context == "marta" and marta_dialogue != null:
+        _begin_marta_dialogue()
+        return
     if context=="door":
         status_text.text="Из кабинета виден коридор. Пока мы проверяем одну комнату."
         return
@@ -492,6 +624,11 @@ func _execute_action(id: String) -> void:
 func _close_context() -> void:
     current_context=""
     dialogue.visible=false
+    if marta_dialogue != null and marta_dialogue.visible:
+        marta_dialogue.dismiss()
+        for panel in _exploration_hud:
+            panel.show()
+        status_text.text = "Кабинет отца."
 
 func _confirm_wait() -> void:
     if current_context!="":
@@ -513,12 +650,14 @@ func _show_journal() -> void:
 
 func _restart() -> void:
     state.reset()
-    player.global_position=Vector3(.7,0,4.0)
+    player.global_position=_entrance()
     route.clear()
     pending_context=""
     drawer_opened=false
     drawer_progress=0
     _close_context()
+    if marta_dialogue != null:
+        marta_dialogue.reset_history()
     _sync_status()
     status_text.text="Сцена перезапущена. Утро второго дня."
 

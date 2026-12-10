@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch the LFS model used by the playable scene
+        run: git lfs pull --include="assets/models/Marta_B6_First_Motion_v01.glb" --exclude=""
       - name: Verify project documentation
         shell: bash
         run: |
@@ -91,6 +93,15 @@ jobs:
           grep 'STUDY 3D TESTS PASSED:' godot-study3d-tests.log
           if grep -E 'SCRIPT ERROR|STUDY 3D TESTS FAILED' godot-study3d-tests.log; then exit 1; fi
 
+      - name: Play the Marta B7 encounter
+        if: steps.check.outputs.present == 'true'
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --fixed-fps 24 --script res://tests/marta_b7_encounter.gd 2>&1 | tee godot-marta-b7-tests.log
+          grep 'MARTA B7 TESTS PASSED:' godot-marta-b7-tests.log
+          if grep -E 'SCRIPT ERROR|ERROR:' godot-marta-b7-tests.log; then exit 1; fi
+
       - name: Upload Godot logs
         if: always() && steps.check.outputs.present == 'true'
         uses: actions/upload-artifact@v4
@@ -100,5 +111,6 @@ jobs:
             godot-import.log
             godot-tests.log
             godot-study3d-tests.log
+            godot-marta-b7-tests.log
           if-no-files-found: ignore
           retention-days: 14

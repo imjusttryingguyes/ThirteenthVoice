@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Study3D.tscn" id="1_study"]
+[ext_resource type="PackedScene" path="res://assets/models/Marta_B6_First_Motion_v01.glb" id="2_marta"]
+[ext_resource type="AudioStream" path="res://assets/audio/house_ambient.wav" id="3_ambience"]
+
+[node name="StudyMartaEncounter" instance=ExtResource("1_study")]
+marta_encounter_model = ExtResource("2_marta")
+
+[node name="HouseAmbience" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_ambience")
+volume_db = -23.0
+
+[connection signal="finished" from="HouseAmbience" to="HouseAmbience" method="play"]

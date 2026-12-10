@@ -6,7 +6,7 @@
 
 ## Мастер и контрольные изображения
 
-- [Редактируемая сцена Blender](Marta_B6_First_Motion_v01.blend) · [Ригованный GLB](Marta_B6_First_Motion_v01.glb) · [Видео из Godot, 7 секунд](review/godot_first_motion.mp4). Мастер и GLB хранятся через Git LFS.
+- Мастер и GLB хранятся через Git LFS. В B7 исходный GLB перенесён в каталог игровых моделей с тем же SHA-256. [Редактируемая сцена Blender](Marta_B6_First_Motion_v01.blend) · [Ригованный GLB](../../../../../assets/models/Marta_B6_First_Motion_v01.glb) · [Видео из Godot, 7 секунд](review/godot_first_motion.mp4)
 - [B5/B6 в фас](review/neutral_front.png) · [B5/B6 в 3/4](review/neutral_three_quarter.png) · [Повороты, наклоны и крены](review/head_tests.png) · [Шея и воротник крупно](review/neck_close.png).
 - [Локти и плечи](review/arm_tests.png) · [Исправление привязки манжеты](review/cuff_binding_comparison.png) · [Раскрытие, сгиб и неудавшийся захват](review/hand_tests.png) · [Глаза, моргание и проба взгляда](review/eye_tests.png).
 - [Нейтраль Godot](review/godot_neutral.png) · [Поворот головы в Godot](review/godot_head.png) · [Сгиб локтя в Godot](review/godot_arm.png) · [Моргание в Godot](review/godot_blink.png) · [Анимированная поза в изолированном Study3D](review/godot_study3d.png).
@@ -83,7 +83,7 @@ PASS означает проверенную позу или клип в рам�
 ```powershell
 $folder = 'art/characters/marta/sculpt/b6_first_motion'
 $master = "$folder/Marta_B6_First_Motion_v01.blend"
-$glb = "$folder/Marta_B6_First_Motion_v01.glb"
+$glb = 'assets/models/Marta_B6_First_Motion_v01.glb'
 $deps = "import sys; sys.path.append(r'$packages')"
 & $blender --background $b5 --python-exit-code 1 --python tools/blender/marta_b6_prepare.py -- "$scratch/surface.blend"
 & $blender --background "$scratch/surface.blend" --python-exit-code 1 --python-expr $deps --python tools/blender/marta_b6_rig.py -- $master

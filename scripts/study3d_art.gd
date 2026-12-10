@@ -158,8 +158,9 @@ func _dress_bookcase() -> void:
     # Disordered archive bundles now show their thickness and straps.
     for index in range(3):
         var px: float = 3.45 + float(index) * .32
-        _box(bookcase, "StolenFileOutline", Vector3(px, 1.09 + float(index) * .055, -3.55), Vector3(.25, .06, .48), PAPER.darkened(.10 + float(index) * .04))
-        _box(bookcase, "FileBinding", Vector3(px, 1.125 + float(index) * .055, -3.55), Vector3(.05, .012, .5), BURGUNDY)
+        var height := 1.025 if get_parent().marta_encounter_model != null else 1.09 + float(index) * .055
+        _box(bookcase, "StolenFileOutline", Vector3(px, height, -3.55), Vector3(.25, .06, .48), PAPER.darkened(.10 + float(index) * .04))
+        _box(bookcase, "FileBinding", Vector3(px, height + .035, -3.55), Vector3(.05, .012, .5), BURGUNDY)
 
 func _dress_desk() -> void:
     var desk := _group("EdricDeskJoinery")
@@ -229,6 +230,8 @@ func _dress_study_traces() -> void:
         mark.rotation.y = .018 * float(index % 3)
 
 func _dress_marta() -> void:
+    if get_parent().marta_encounter_model != null:
+        return
     var marta: Node3D = get_parent().get_node_or_null("Marta/Marta3D") as Node3D
     if marta == null:
         return
