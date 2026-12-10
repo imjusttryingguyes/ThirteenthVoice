@@ -342,10 +342,14 @@ func _marta_attention_angle() -> float:
     if absf(angle) > FRONT_ANGLE:
         return INF
     # Chest-height line of sight rejects interaction through the desk and walls.
-    var start := player.global_position + Vector3.UP * .98
-    var end := room.marta_node.global_position + Vector3.UP * .98
+    var height := _marta_visibility_height()
+    var start := player.global_position + Vector3.UP * height
+    var end := room.marta_node.global_position + Vector3.UP * height
     var ray := PhysicsRayQueryParameters3D.create(start, end, 1, [room.marta_node.get_rid()])
     return angle if get_world_3d().direct_space_state.intersect_ray(ray).is_empty() else INF
+
+func _marta_visibility_height() -> float:
+    return .98
 
 func _can_talk_to_marta(angle: float) -> bool:
     return current_context.is_empty() and not confirm.visible and marta_dialogue.is_available() \

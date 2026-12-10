@@ -43,8 +43,8 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Fetch the LFS model used by the playable scene
-        run: git lfs pull --include="assets/models/Marta_B6_First_Motion_v01.glb" --exclude=""
+      - name: Fetch the runtime LFS models
+        run: git lfs pull --include="assets/models/Marta_B6_First_Motion_v01.glb,assets/models/edric_desk_b8b1.glb" --exclude=""
 
       - name: Install Godot (pinned)
         shell: bash

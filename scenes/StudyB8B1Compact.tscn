@@ -1,0 +1,9 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/StudyB8Blockout.tscn" id="1_blockout"]
+[ext_resource type="Script" path="res://scripts/study_b8b1_compact.gd" id="2_compact"]
+[ext_resource type="PackedScene" path="res://assets/models/edric_desk_b8b1.glb" id="3_desk"]
+
+[node name="StudyB8B1Compact" instance=ExtResource("1_blockout")]
+script = ExtResource("2_compact")
+desk_model = ExtResource("3_desk")
