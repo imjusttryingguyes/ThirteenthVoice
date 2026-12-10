@@ -11,6 +11,7 @@ on:
       - 'scripts/**'
       - 'story/**'
       - 'tests/**'
+      - 'playtest/**'
       - '.github/workflows/build-demos.yml'
   pull_request:
     paths:
@@ -20,6 +21,7 @@ on:
       - 'scripts/**'
       - 'story/**'
       - 'tests/**'
+      - 'playtest/**'
       - '.github/workflows/build-demos.yml'
   workflow_dispatch:
 
@@ -119,6 +121,19 @@ jobs:
           printf 'commit=%s\nbuilt=%s\ngodot=%s\n' \
             "${GITHUB_SHA}" "$(date -u +%FT%TZ)" "${GODOT_VERSION}" > build/web/build-info.txt
 
+      - name: Stage B11 art playtest for the same Pages website
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/web/playtest/b11
+          cp playtest/b11/index.html build/web/playtest/b11/index.html
+          cp -r playtest/b11/assets build/web/playtest/b11/assets
+          test -s build/web/playtest/b11/assets/study.webp
+          test -s build/web/playtest/b11/assets/desk_closed.webp
+          test -s build/web/playtest/b11/assets/desk_open.webp
+          test -s build/web/playtest/b11/assets/marta.webp
+          test -s build/web/playtest/b11/assets/heir.webp
+
       - name: Build Windows x64 export
         shell: bash
         run: |
@@ -153,6 +168,16 @@ jobs:
           SERVER_PID=$!
           trap 'kill $SERVER_PID || true' EXIT
           node tests/web_smoke.mjs
+
+      - name: Strict smoke test B11 layered-art playtest
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8766 --directory build/web > /tmp/b11-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          sleep 1
+          node tests/b11_art_smoke.mjs
 
       - name: Upload visual smoke screenshots
         if: always()
