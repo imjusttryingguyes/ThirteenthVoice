@@ -1,0 +1,6 @@
+# Марта · происхождение геометрии B1 Rebuild
+
+- Исходная поверхность головы, ушей и шеи — `Body Female - Realistic` из Blender Studio Human Base Meshes v1.4.1, Blender Studio и участники сообщества. [Официальная страница и отметка CC0](https://www.blender.org/download/demo-files/) · [Архив v1.4.1](https://mirror.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- Фактический вход — проектная копия [Marta_CC0_Anatomical_Basemesh_v01.blend](../../wip/Marta_CC0_Anatomical_Basemesh_v01.blend), см. [исходную запись происхождения](../../wip/asset_provenance.json). SHA-256 локального входа `07f177020b80b288880b382170e105ca6330ca4a24f10bd574005708a94db0fc`.
+- Изменены пропорции поверхности, голова отделена вместе с шеей, оформлен срез бюста, перестроены внутренние стенки глазниц. Два глазных меша с отдельными центрами вращения построены для этого эксперимента. Свет и нейтральные материалы подготовлены для Blender-ревью.
+- Предыдущий мастер B1 из коммита `5bd9c0d` использован в сравнительных кадрах. В Rebuild нет геометрии сторонней возрастной головы и нет внешних текстур. Авторский концепт использован как приватный визуальный ориентир.
