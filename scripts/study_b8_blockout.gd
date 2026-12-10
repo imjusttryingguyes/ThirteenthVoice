@@ -65,7 +65,7 @@ func _make_ui() -> void:
     caption.add_theme_color_override("font_color", Color("#c1aa86"))
     safe_panel.add_child(caption)
     var review_label := Label.new()
-    review_label.text = "B8-A   ·   БЛОК-АУТ   ·   L — СРАВНИТЬ СВЕТ"
+    review_label.text = _review_caption()
     review_label.anchor_top = 1.0
     review_label.anchor_bottom = 1.0
     review_label.offset_top = -39.0
@@ -77,6 +77,9 @@ func _make_ui() -> void:
     help_text.get_parent().get_parent().anchor_right = .60
     review_label.anchor_left = .65
     review_label.anchor_right = .98
+
+func _review_caption() -> String:
+    return "B8-A   ·   БЛОК-АУТ   ·   L — СРАВНИТЬ СВЕТ"
 
 
 func _unhandled_input(event: InputEvent) -> void:

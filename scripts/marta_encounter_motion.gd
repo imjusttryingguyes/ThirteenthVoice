@@ -13,6 +13,8 @@ var head_offset := Vector2.ZERO
 var head_angle := 0.0
 var work_amount := 1.0
 var work_stroke := 0.0
+var work_arm_pose := Vector3(20.0, 8.0, 53.0)
+var work_arm_stroke := Vector3(3.0, 0.0, -5.0)
 var animation: AnimationPlayer
 var surface: MeshInstance3D
 
@@ -104,8 +106,8 @@ func _process_modification_with_delta(delta: float) -> void:
         head_angle = rad_to_deg(animated_head.angle_to(applied))
 
     var gesture := reply if state == State.CONVERSATION and _reply_index == 0 else 0.0
-    _pose_arm("R", Vector3.LEFT, lerpf(-12.0, 20.0 + 3.0 * work_stroke, reach),
-            lerpf(2.0, 8.0, reach), lerpf(13.0, 53.0 - 5.0 * work_stroke, reach))
+    var working_arm := Vector3(-12.0, 2.0, 13.0).lerp(work_arm_pose + work_arm_stroke * work_stroke, reach)
+    _pose_arm("R", Vector3.LEFT, working_arm.x, working_arm.y, working_arm.z)
     _pose_arm("L", Vector3.RIGHT, -12.0, 1.5 + 3.5 * gesture, 10.0 + 10.0 * gesture)
 
 

@@ -241,7 +241,8 @@ func _build() -> void:
 func _build_marta() -> void:
     _place_marta(Vector3(.51, 0, -.76), Vector3(.89, 0, .85))
 
-func _place_marta(at: Vector3, approach: Vector3, soles_height: float = .058) -> void:
+func _place_marta(at: Vector3, approach: Vector3, soles_height: float = .058,
+        document_offset: Vector3 = Vector3.ZERO) -> void:
     var encounter := marta_encounter_model != null
     marta_node = StaticBody3D.new()
     marta_node.name = "Marta"
@@ -275,7 +276,7 @@ func _place_marta(at: Vector3, approach: Vector3, soles_height: float = .058) ->
     var skeleton := model.find_children("*", "Skeleton3D", true, false)
     var players := model.find_children("*", "AnimationPlayer", true, false)
     var meshes := model.find_children("*", "MeshInstance3D", true, false)
-    var station_offset := at - Vector3(.51, .058 - soles_height, -.76)
+    var station_offset := at - Vector3(.51, .058 - soles_height, -.76) + document_offset
     var bundle := _box(self, "MartaDocumentBundle", Vector3(-.046, 1.145, -.50) + station_offset,
             Vector3(.229, .030, .31), Color("#a79170"))
     bundle.rotation.y = -.05
