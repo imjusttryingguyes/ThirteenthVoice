@@ -153,6 +153,16 @@ jobs:
           test -s build/web/playtest/b11/assets/marta.webp
           test -s build/web/playtest/b11/assets/heir.webp
 
+      - name: Stage B16 actor-first playtest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/web/playtest/b16/assets
+          cp playtest/b16/index.html build/web/playtest/b16/index.html
+          cp playtest/b16/assets/*.webp build/web/playtest/b16/assets/
+          test -s build/web/playtest/b16/assets/heir.webp
+          test -s build/web/playtest/b16/assets/marta.webp
+
       - name: Build Windows x64 export
         shell: bash
         run: |
@@ -217,6 +227,16 @@ jobs:
           trap 'kill $SERVER_PID || true' EXIT
           sleep 1
           node tests/b13_art_smoke.mjs
+
+      - name: Strict B16 actor-first browser smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8768 --directory build/web > /tmp/b16-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          sleep 1
+          node tests/b16_art_smoke.mjs
 
       - name: Upload visual smoke screenshots
         if: always()
