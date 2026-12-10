@@ -8,6 +8,8 @@
 
 ## ▶ Играть и тестировать
 
+В ветке B7 запускается игровая встреча в кабинете с Мартой B6. Подойди по WASD или кликом, нажми E, выбери реплику мышью или клавишей 1/2 и вернись к исследованию по Esc. Порядок загрузки LFS и запись прохождения доступны в [отчёте B7](art/characters/marta/sculpt/b7_first_encounter/B7_FIRST_ENCOUNTER_REPORT.md).
+
 - **[Открыть браузерное демо](https://imjusttryingguyes.github.io/ThirteenthVoice/)** — опубликованная постоянная ссылка, обновляется после успешной сборки. Godot устанавливать не нужно.
 - **[Готовая Windows-сборка](https://github.com/imjusttryingguyes/ThirteenthVoice/actions/workflows/build-demos.yml)** — в последнем зелёном запуске открой **Artifacts → ThirteenthVoice-Windows-x64**. Для игры без скачивания используй браузерную ссылку выше.
 - **[Сообщить об ошибке](https://github.com/imjusttryingguyes/ThirteenthVoice/issues/new?template=bug_report.yml)** — запиши последовательность действий и ожидаемый результат.

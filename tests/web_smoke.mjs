@@ -47,7 +47,7 @@ try {
     assert(state.rectWidth > 0 && state.rectHeight > 0, `${name}: canvas hidden`);
     const introImage = await page.screenshot({ path: path.join(out, `${name}-intro.png`) });
     if (name === "desktop") {
-      const study3d = fs.readFileSync("project.godot", "utf8").includes("Study3D.tscn");
+      const study3d = /scenes\/Study(?:3D|MartaEncounter)\.tscn/.test(fs.readFileSync("project.godot", "utf8"));
       if (study3d) {
         // 3D study launches straight into the room; try floor navigation
         // and capture its real output, no fake intro click.

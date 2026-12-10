@@ -7,6 +7,10 @@ var targets: Dictionary = {}
 var drawer: Node3D
 var marta_visual: Node3D
 var marta_node: StaticBody3D
+var marta_encounter_model: PackedScene
+var marta_motion: MartaEncounterMotion
+var _work_sheet: MeshInstance3D
+var _sheet_origin: Vector3
 var elapsed: float = 0.0
 const INK := Color("#282b2c")
 const STONE := Color("#60645d")
@@ -23,8 +27,12 @@ func _ready() -> void:
     _build()
 
 func _process(dt: float) -> void:
-    elapsed += dt
-    if is_instance_valid(marta_visual):
+    if marta_motion != null:
+        # The top page slips against the stack during the fingertip motion.
+        _work_sheet.position = _sheet_origin + Vector3(-.027, 0, .012) \
+                * marta_motion.work_stroke * marta_motion.work_amount
+    elif marta_encounter_model == null and is_instance_valid(marta_visual):
+        elapsed += dt
         marta_visual.rotation.y = sin(elapsed * 0.8) * 0.016
 
 func _mat(color: Color, rough: float = 1.0) -> StandardMaterial3D:
@@ -92,7 +100,7 @@ func _prop(id: String, name: String, at: Vector3, dimensions: Vector3, color: Co
     targets[id] = approach
     return body
 
-func _light(at: Vector3, color: Color, energy: float, range_value: float) -> void:
+func _light(at: Vector3, color: Color, energy: float, range_value: float) -> OmniLight3D:
     var lamp := OmniLight3D.new()
     lamp.position = at
     lamp.light_color = color
@@ -100,12 +108,15 @@ func _light(at: Vector3, color: Color, energy: float, range_value: float) -> voi
     lamp.omni_range = range_value
     lamp.shadow_enabled = false
     add_child(lamp)
+    return lamp
 
 func _build() -> void:
+    var encounter := marta_encounter_model != null
     # The floor is one physical mesh; the fine strips are decoration, not grid UI.
-    _solid("StoneFloor", Vector3(0,-0.16,0), Vector3(16,0.3,12), Color("#615c52"), false)
-    for i in range(0, 16):
-        _box(self,"FloorPlank%02d" % i, Vector3(-7.5 + i,0.003,0),Vector3(0.025,0.012,11.7),Color("#514a42"))
+    _solid("StoneFloor", Vector3(0,-0.16,0), Vector3(16,0.3,12), Color("#625b50") if encounter else Color("#615c52"), false)
+    if not encounter:
+        for i in range(16):
+            _box(self,"FloorPlank%02d" % i, Vector3(-7.5 + i,0.003,0),Vector3(0.025,0.012,11.7),Color("#514a42"))
     _box(self,"OldCarpet",Vector3(0.1,0.025,0.6),Vector3(7.3,0.04,6.7),RUG)
     _box(self,"CarpetCentre",Vector3(0.1,0.051,0.6),Vector3(6.55,0.01,5.9),Color("#714841"))
     for x in [-3.35,3.55]:
@@ -125,7 +136,12 @@ func _build() -> void:
     _solid("LeftWall",Vector3(-7.85,2,0),Vector3(.36,4,12),Color("#5b5048"))
     # Far right wall has a doorway: geometry makes the doorway real.
     _solid("RightWallFar",Vector3(7.86,2,-3.85),Vector3(.34,4,4.2),Color("#5b5048"))
-    _solid("RightWallNear",Vector3(7.86,2,3.6),Vector3(.34,4,4.8),Color("#5b5048"))
+    var foreground := _solid("RightWallNear", Vector3(7.86,2,3.6), Vector3(.34,4,4.8), Color("#5b5048"))
+    if encounter:
+        foreground.get_node("Shape").hide()
+        # The exploration camera looks over this cutaway. The 4 m wall collider stays.
+        _box(self, "ForegroundWallCutaway", Vector3(7.86, .48, 3.6), Vector3(.34, .96, 4.8), Color("#5b5048"))
+        _box(self, "ForegroundWallCap", Vector3(7.86, .99, 3.6), Vector3(.39, .07, 4.8), WOOD)
     _box(self,"DoorLintel",Vector3(7.7,3.55,-.2),Vector3(.45,.34,3.4),WOOD)
     _box(self,"DoorframeEdge",Vector3(7.7,1.75,-1.9),Vector3(.45,3.5,.18),BRASS.darkened(.45))
     _box(self,"DoorframeEdge",Vector3(7.7,1.75,1.5),Vector3(.45,3.5,.18),BRASS.darkened(.45))
@@ -166,18 +182,19 @@ func _build() -> void:
     drawer_hit.add_child(drawer_shape)
     targets["drawer"] = Vector3(-2.1,0,1.0)
     # Ink, archive seals, papers, an austere habit of organization, interrupted.
-    for i in range(8):
+    for i in range(6 if encounter else 8):
         var sx := -3.1 + float((i*17)%13)*.20
-        var sz := -.96 + float((i*11)%7)*.20
-        var paper := _box(self,"DisplacedPaper",Vector3(sx,1.153,sz),Vector3(.38,.009,.52),CREAM)
+        var sz := -1.24 + float((i*11)%7)*.12 if encounter else -.96 + float((i*11)%7)*.20
+        var pigment := Color("#bca689") if encounter else CREAM
+        var paper := _box(self,"DisplacedPaper",Vector3(sx,1.153,sz),Vector3(.38,.009,.52),pigment)
         paper.rotation.y = float(i%5)*.16
-    _box(self,"OpenArchiveBook",Vector3(-1.0,1.185,-1.18),Vector3(.48,.055,.62),LINEN)
-    _box(self,"InkBottle",Vector3(-2.9,1.28,-1.58),Vector3(.24,.22,.22),INK)
-    _cylinder(self,"WaxStamp",Vector3(-.6,1.29,-.55),.26,.13,.13,BRASS)
+    _box(self,"OpenArchiveBook",Vector3(-1.0,1.173 if encounter else 1.185,-1.18),Vector3(.48,.055,.62),LINEN)
+    _box(self,"InkBottle",Vector3(-2.9,1.254 if encounter else 1.28,-1.58),Vector3(.24,.22,.22),INK)
+    _cylinder(self,"WaxStamp",Vector3(-.6,1.275 if encounter else 1.29,-.55),.26,.13,.13,BRASS)
     # Torn paper, shifted chair, stripped shelves: an invasive search, not decor.
     var chair := _solid("MovedChair",Vector3(-1.5,.56,1.9),Vector3(.78,1.12,.7),LEATHER)
     _box(chair,"ChairBack",Vector3(0,.50,-.27),Vector3(.79,.92,.16),WOOD)
-    for i in range(17):
+    for i in range(8 if encounter else 17):
         var fx := -5.9 + float((i*13)%49)*.25
         var fz := -.1 + float((i*7)%29)*.18
         if Vector2(fx,fz).distance_to(Vector2(2.2,-.8)) > .85:
@@ -187,25 +204,88 @@ func _build() -> void:
     # Lighting must come from actual 3D lights, not a bright rectangular floor decal.
     var archive := _prop("ledger","Вскрытая картотека",Vector3(4.0,.52,-3.65),Vector3(1.6,.95,.75),WOOD_LIGHT,Vector3(3.6,0,-2.2))
     _box(archive,"BrokenLock",Vector3(.5,.25,.46),Vector3(.12,.15,.10),BRASS)
-    # Marta is a three-dimensional character, not a sprite in the room.
+    _build_marta()
+    _light(Vector3(-4.4,3.45,-3.9), Color("#b7c8d9") if encounter else Color("#f7d5a2"),
+            .75 if encounter else 1.2, 9.0).name = "WindowBounce"
+    _light(Vector3(-.7,2.85,-1.0),Color("#ffcc8c"),.38,4.3).name = "DeskFill"
+    if encounter:
+        _light(Vector3(.62, 2.05, 1.10), Color("#ffe0bc"), 1.18, 4.4).name = "MartaKey"
+        _light(Vector3(-.78, 2.48, -2.36), Color("#a8c5dd"), .78, 4.4).name = "MartaCoolRim"
+    var sun := DirectionalLight3D.new()
+    sun.name = "WindowDirection"
+    sun.rotation_degrees=Vector3(-62,-32,0)
+    sun.light_color=Color("#b8c5cf") if encounter else Color("#dfc6a6")
+    sun.light_energy=.46 if encounter else .8
+    sun.shadow_enabled=true
+    add_child(sun)
+    var world_env := WorldEnvironment.new()
+    var env := Environment.new()
+    env.background_mode=Environment.BG_COLOR
+    env.background_color=Color("#171b1d")
+    env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+    env.ambient_light_color=Color("#81908f")
+    env.ambient_light_energy=.41 if encounter else .31
+    world_env.environment=env
+    add_child(world_env)
+    # One practical click target for the physical entrance.
+    var door := _prop("door","Дверной проём",Vector3(7.6,1.35,-.2),Vector3(.12,2.7,2.6),Color("#594236"),Vector3(6.45,0,-.2))
+    door.visible=false
+    # Decorative arch is visible; invisible collider is intentional.
+    _box(self,"DoorArch",Vector3(7.55,3.15,-.2),Vector3(.44,.22,2.9),WOOD_LIGHT)
+    var art := Study3DArt.new()
+    art.name = "ArtDressing"
+    add_child(art)
+    art.build()
+    _install_authored_models(desk, art)
+
+func _build_marta() -> void:
+    var encounter := marta_encounter_model != null
     marta_node = StaticBody3D.new()
     marta_node.name = "Marta"
-    marta_node.position = Vector3(1.65,0,-.65)
-    marta_node.set_meta("context","marta")
-    marta_node.set_meta("label","Марта")
+    marta_node.position = Vector3(.51, 0, -.76) if encounter else Vector3(1.65, 0, -.65)
+    marta_node.set_meta("context", "marta")
+    marta_node.set_meta("label", "Марта")
     add_child(marta_node)
     var cs := CollisionShape3D.new()
     var capsule := CapsuleShape3D.new()
-    capsule.radius=.40
-    capsule.height=1.83
-    cs.shape=capsule
-    cs.position.y=.92
+    capsule.radius = .36 if encounter else .4
+    capsule.height = 1.74 if encounter else 1.83
+    cs.shape = capsule
+    cs.position.y = capsule.height * .5
     marta_node.add_child(cs)
-    obstacles.append(Rect2(Vector2(1.20,-1.15),Vector2(.9,1.0)))
-    targets["marta"] = Vector3(1.6,0,.65)
-    marta_visual=Node3D.new()
-    marta_visual.name="Marta3D"
+    var center := Vector2(marta_node.position.x, marta_node.position.z)
+    obstacles.append(Rect2(center - Vector2(.45, .5), Vector2(.9, 1.0)))
+    targets["marta"] = Vector3(.89, 0, .85) if encounter else Vector3(1.6, 0, .65)
+    marta_visual = Node3D.new()
+    marta_visual.name = "Marta3D"
     marta_node.add_child(marta_visual)
+    if not encounter:
+        _make_legacy_marta()
+        return
+
+    # The imported metre scale is preserved. Put the soles on the dressed rug.
+    marta_visual.position.y = .058
+    marta_visual.rotation_degrees.y = -15.0
+    var model := marta_encounter_model.instantiate() as Node3D
+    model.name = "MartaB6"
+    marta_visual.add_child(model)
+    var skeleton := model.find_children("*", "Skeleton3D", true, false)
+    var players := model.find_children("*", "AnimationPlayer", true, false)
+    var meshes := model.find_children("*", "MeshInstance3D", true, false)
+    var bundle := _box(self, "MartaDocumentBundle", Vector3(-.046, 1.145, -.50),
+            Vector3(.229, .030, .31), Color("#a79170"))
+    bundle.rotation.y = -.05
+    _sheet_origin = Vector3(-.033, 1.162, -.479)
+    _work_sheet = _box(self, "MartaWorkingSheet", _sheet_origin, Vector3(.21, .005, .275), Color("#c6b08d"))
+    _work_sheet.rotation.y = -.06
+    if not skeleton.is_empty() and not meshes.is_empty():
+        marta_motion = MartaEncounterMotion.new()
+        marta_motion.name = "MartaMotion"
+        skeleton[0].add_child(marta_motion)
+        var animation: AnimationPlayer = players[0] as AnimationPlayer if not players.is_empty() else null
+        marta_motion.bind_model(animation, meshes[0] as MeshInstance3D)
+
+func _make_legacy_marta() -> void:
     _cylinder(marta_visual,"PatchworkSkirt",Vector3(0,.68,0),1.23,.62,.32,Color("#373036"),12)
     _box(marta_visual,"Apron",Vector3(0,.78,.31),Vector3(.54,1.08,.09),LINEN)
     _box(marta_visual,"Collar",Vector3(0,1.48,.22),Vector3(.57,.18,.14),CREAM)
@@ -220,34 +300,6 @@ func _build() -> void:
     _cylinder(marta_visual,"KeyRing",Vector3(.42,.63,.32),.05,.16,.16,BRASS)
     for k in range(3):
         _box(marta_visual,"Key",Vector3(.32+k*.11,.47,.37),Vector3(.055,.30,.055),BRASS)
-    # Decorative, but physical, lit objects.
-    _light(Vector3(-4.4,3.45,-3.9),Color("#f7d5a2"),1.2,9.0)
-    _light(Vector3(-.7,2.85,-1.0),Color("#ffcc8c"),.38,4.3)
-    var sun := DirectionalLight3D.new()
-    sun.rotation_degrees=Vector3(-62,-32,0)
-    sun.light_color=Color("#dfc6a6")
-    sun.light_energy=.8
-    sun.shadow_enabled=true
-    add_child(sun)
-    var world_env := WorldEnvironment.new()
-    var env := Environment.new()
-    env.background_mode=Environment.BG_COLOR
-    env.background_color=Color("#171b1d")
-    env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color=Color("#81908f")
-    env.ambient_light_energy=.31
-    world_env.environment=env
-    add_child(world_env)
-    # One practical click target for the physical entrance.
-    var door := _prop("door","Дверной проём",Vector3(7.6,1.35,-.2),Vector3(.12,2.7,2.6),Color("#594236"),Vector3(6.45,0,-.2))
-    door.visible=false
-    # Decorative arch is visible; invisible collider is intentional.
-    _box(self,"DoorArch",Vector3(7.55,3.15,-.2),Vector3(.44,.22,2.9),WOOD_LIGHT)
-    var art := Study3DArt.new()
-    art.name = "ArtDressing"
-    add_child(art)
-    art.build()
-    _install_authored_models(desk, art)
 
 func drawer_open_amount(value: float) -> void:
     if is_instance_valid(drawer):
@@ -272,6 +324,8 @@ func _install_authored_models(desk: StaticBody3D, art: Study3DArt) -> void:
             desk_sculpt.position = Vector3(-1.75, 0, -.95)
             add_child(desk_sculpt)
             _calibrate_model_pigments(desk_sculpt, .33)
+            if marta_encounter_model != null:
+                _dress_encounter_desk(desk_sculpt)
             for piece in desk.get_children():
                 if piece is VisualInstance3D:
                     piece.visible = false
@@ -290,6 +344,8 @@ func _install_authored_models(desk: StaticBody3D, art: Study3DArt) -> void:
             drawer.add_child(carved_drawer)
             _calibrate_model_pigments(carved_drawer, .28)
 
+    if marta_encounter_model != null:
+        return
     var marta_resource: PackedScene = load("res://assets/models/marta_v01.gltf") as PackedScene
     if marta_resource != null and is_instance_valid(marta_visual):
         var marta_sculpt: Node3D = marta_resource.instantiate() as Node3D
@@ -300,6 +356,16 @@ func _install_authored_models(desk: StaticBody3D, art: Study3DArt) -> void:
             marta_sculpt.name = "MartaSculpt"
             marta_visual.add_child(marta_sculpt)
             _calibrate_model_pigments(marta_sculpt, .29)
+
+func _dress_encounter_desk(desk: Node3D) -> void:
+    var oak := Study3DPaint.make_material(Color("#69513f"))
+    var calfskin := Study3DPaint.make_material(Color("#4f3a36"))
+    for piece: MeshInstance3D in desk.find_children("*", "MeshInstance3D", true, false):
+        var label := str(piece.name)
+        if label.contains("desktop") or label.contains("carved leg"):
+            piece.material_override = oak
+        elif label.contains("calfskin blotter"):
+            piece.material_override = calfskin
 
 func _calibrate_model_pigments(sculpt: Node3D, base_darken: float) -> void:
     # Imported glTF swatches look brighter than the same pigments in the
