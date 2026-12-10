@@ -75,6 +75,7 @@ func _run() -> void:
     check(not unattended.has_knowledge("nor_identity"), "identity remains hidden in absence")
 
     game.queue_free()
+    await process_frame
     if failed.is_empty():
         print("VAREN 2D TESTS PASSED: ", passed)
         quit(0)
