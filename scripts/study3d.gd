@@ -46,7 +46,7 @@ var _dialogue_camera_weight := 0.0
 
 func _ready() -> void:
     state = HouseState.new()
-    room = Study3DWorld.new()
+    room = _make_room()
     room.name = "PhysicalStudy"
     room.marta_encounter_model = marta_encounter_model
     add_child(room)
@@ -66,6 +66,9 @@ func _ready() -> void:
         var ambience := get_node_or_null("HouseAmbience") as AudioStreamPlayer
         if ambience != null and DisplayServer.get_name() != "headless":
             ambience.play()
+
+func _make_room() -> Study3DWorld:
+    return Study3DWorld.new()
 
 func _entrance() -> Vector3:
     return Vector3(5.25, 0, 2.75) if marta_encounter_model != null else Vector3(.7, 0, 4.0)
@@ -256,15 +259,18 @@ func _process(dt: float) -> void:
     room.drawer_open_amount(drawer_progress)
     _update_camera(dt)
 
-func _update_camera(delta: float) -> void:
-    var exploration_pivot := Vector3(player.global_position.x * .34, .5, player.global_position.z * .34)
+func _exploration_pivot() -> Vector3:
+    var pivot := Vector3(player.global_position.x * .34, .5, player.global_position.z * .34)
     if marta_dialogue != null:
-        exploration_pivot += Vector3(-.45, .22, -.48)
+        pivot += Vector3(-.45, .22, -.48)
+    return pivot
+
+func _update_camera(delta: float) -> void:
     var talking := marta_dialogue != null and marta_dialogue.visible
     var changing := talking or _dialogue_camera_weight > 0.0
     _dialogue_camera_weight = move_toward(_dialogue_camera_weight, 1.0 if talking else 0.0, delta / .72)
     var weight := smoothstep(0.0, 1.0, _dialogue_camera_weight)
-    var pivot := exploration_pivot.lerp(_dialogue_focus, weight)
+    var pivot := _exploration_pivot().lerp(_dialogue_focus, weight)
     var offset := EXPLORATION_OFFSET.lerp(_dialogue_offset, weight)
     camera.position = camera.position.lerp(pivot + offset, 1.0 - exp(-(9.0 if changing else 2.2) * delta))
     camera.look_at(pivot)
@@ -365,10 +371,12 @@ func _begin_marta_dialogue() -> void:
     for panel in _exploration_hud:
         panel.hide()
     var marta := room.marta_node.global_position
-    var separation := player.global_position - marta
+    _frame_marta_dialogue(marta, player.global_position - marta)
+
+func _frame_marta_dialogue(marta: Vector3, separation: Vector3) -> void:
     # Frame from across the approach line so the player doesn't cover her face.
     var side := -1.0 if separation.x > .05 else 1.0
-    _dialogue_focus = marta.lerp(player.global_position, .27) + Vector3.UP * 1.01
+    _dialogue_focus = marta + separation * .27 + Vector3.UP * 1.01
     _dialogue_offset = Vector3(side * 3.55, 1.47, 6.85)
     _dialogue_zoom = 2.24 + .19 * separation.length()
 
