@@ -239,10 +239,13 @@ func _build() -> void:
     _install_authored_models(desk, art)
 
 func _build_marta() -> void:
+    _place_marta(Vector3(.51, 0, -.76), Vector3(.89, 0, .85))
+
+func _place_marta(at: Vector3, approach: Vector3, soles_height: float = .058) -> void:
     var encounter := marta_encounter_model != null
     marta_node = StaticBody3D.new()
     marta_node.name = "Marta"
-    marta_node.position = Vector3(.51, 0, -.76) if encounter else Vector3(1.65, 0, -.65)
+    marta_node.position = at if encounter else Vector3(1.65, 0, -.65)
     marta_node.set_meta("context", "marta")
     marta_node.set_meta("label", "Марта")
     add_child(marta_node)
@@ -255,7 +258,7 @@ func _build_marta() -> void:
     marta_node.add_child(cs)
     var center := Vector2(marta_node.position.x, marta_node.position.z)
     obstacles.append(Rect2(center - Vector2(.45, .5), Vector2(.9, 1.0)))
-    targets["marta"] = Vector3(.89, 0, .85) if encounter else Vector3(1.6, 0, .65)
+    targets["marta"] = approach if encounter else Vector3(1.6, 0, .65)
     marta_visual = Node3D.new()
     marta_visual.name = "Marta3D"
     marta_node.add_child(marta_visual)
@@ -264,7 +267,7 @@ func _build_marta() -> void:
         return
 
     # The imported metre scale is preserved. Put the soles on the dressed rug.
-    marta_visual.position.y = .058
+    marta_visual.position.y = soles_height
     marta_visual.rotation_degrees.y = -15.0
     var model := marta_encounter_model.instantiate() as Node3D
     model.name = "MartaB6"
@@ -272,10 +275,11 @@ func _build_marta() -> void:
     var skeleton := model.find_children("*", "Skeleton3D", true, false)
     var players := model.find_children("*", "AnimationPlayer", true, false)
     var meshes := model.find_children("*", "MeshInstance3D", true, false)
-    var bundle := _box(self, "MartaDocumentBundle", Vector3(-.046, 1.145, -.50),
+    var station_offset := at - Vector3(.51, .058 - soles_height, -.76)
+    var bundle := _box(self, "MartaDocumentBundle", Vector3(-.046, 1.145, -.50) + station_offset,
             Vector3(.229, .030, .31), Color("#a79170"))
     bundle.rotation.y = -.05
-    _sheet_origin = Vector3(-.033, 1.162, -.479)
+    _sheet_origin = Vector3(-.033, 1.162, -.479) + station_offset
     _work_sheet = _box(self, "MartaWorkingSheet", _sheet_origin, Vector3(.21, .005, .275), Color("#c6b08d"))
     _work_sheet.rotation.y = -.06
     if not skeleton.is_empty() and not meshes.is_empty():

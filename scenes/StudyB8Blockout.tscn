@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/StudyMartaEncounter.tscn" id="1_encounter"]
+[ext_resource type="Script" path="res://scripts/study_b8_blockout.gd" id="2_blockout"]
+
+[node name="StudyB8Blockout" instance=ExtResource("1_encounter")]
+script = ExtResource("2_blockout")
