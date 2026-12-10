@@ -356,7 +356,7 @@ func _draw_hotspots() -> void:
             draw_arc(cell_center(target), 25.0, 0, TAU, 32, FOCUS, 2.7, true)
     for id in HOTSPOTS:
         var h: Dictionary = HOTSPOTS[id]
-        if Vector2(h["pos"]).distance_to(player_visual) < 2.3:
+        if active_hover == id:
             var p := cell_center(h["pos"])
             var title := str(h["name"])
             var at := p + Vector2(-37, 37)
