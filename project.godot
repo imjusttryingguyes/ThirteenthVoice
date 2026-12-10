@@ -2,8 +2,8 @@
 config_version=5
 
 [application]
-config/name="Тринадцатый голос — Кабинет Эдрика · 3D"
-run/main_scene="res://scenes/StudyB8B1Compact.tscn"
+config/name="Тринадцатый голос — Утро в доме Варенов · 2D"
+run/main_scene="res://scenes/2d/VarenMorning.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
