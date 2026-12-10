@@ -71,6 +71,8 @@ jobs:
           python3 tests/check_story.py
           godot --headless --path . --script res://tests/headless.gd 2>&1 | tee godot-tests.log
           grep -E 'HOUSE TESTS PASSED' godot-tests.log
+          godot --headless --path . --script res://tests/varen_2d_headless.gd 2>&1 | tee godot-varen2d-tests.log
+          grep -E 'VAREN 2D TESTS PASSED:' godot-varen2d-tests.log
           if grep -E 'SCRIPT ERROR|HOUSE TESTS FAILED' godot-tests.log; then exit 1; fi
 
       - name: Smoke test main scene
@@ -191,6 +193,7 @@ jobs:
           path: |
             godot-import.log
             godot-tests.log
+            godot-varen2d-tests.log
             godot-scene.log
             godot-export-web.log
             godot-export-windows.log
