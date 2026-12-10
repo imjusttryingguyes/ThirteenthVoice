@@ -86,3 +86,32 @@ func _create_ui() -> void:
         )
     if tip_label != null:
         tip_label.add_theme_color_override("font_color", Color("#aca496"))
+
+func _show_intro() -> void:
+    # The old 3D concept cover belongs to the archived art approach.
+    # Use the *real playable map* behind the opening copy instead,
+    # so the player's first frame promises exactly the same art language.
+    super._show_intro()
+    if intro_layer == null:
+        return
+    intro_layer.color = Color("#141116", 0.30)
+    for child in intro_layer.get_children():
+        if child is TextureRect:
+            child.visible = false
+
+func _close_context() -> void:
+    super._close_context()
+    if options == null:
+        return
+    var small_title: Label = _label("ДОМ ПОСЛЕ ОБЫСКА", 13, GOLD)
+    options.add_child(small_title)
+    var ambience_note: Label = _label(
+        "Из кабинета ещё пахнет холодной золой. В передней ждут люди, которым от тебя что-то нужно.",
+        16, MUTED
+    )
+    options.add_child(ambience_note)
+    var hint: Label = _label(
+        "Пройди через дверь, расспроси Марту или осмотри бумаги. За разговоры и обычный осмотр время не тратится.",
+        15, MUTED
+    )
+    options.add_child(hint)
