@@ -1,2 +1,4 @@
 art/characters/marta/sculpt/b5_assembly/Marta_B5_Assembly_WIP_v01.blend filter=lfs diff=lfs merge=lfs -text
 art/characters/marta/sculpt/b5_assembly/Marta_B5_Assembly_WIP_v01_preview.glb filter=lfs diff=lfs merge=lfs -text
+art/characters/marta/sculpt/b6_first_motion/Marta_B6_First_Motion_v01.blend filter=lfs diff=lfs merge=lfs -text
+art/characters/marta/sculpt/b6_first_motion/Marta_B6_First_Motion_v01.glb filter=lfs diff=lfs merge=lfs -text
