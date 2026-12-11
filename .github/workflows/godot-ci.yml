@@ -112,6 +112,15 @@ jobs:
           grep 'HOUSE ADAPTER PARITY TESTS PASSED:' godot-house-adapter.log
           if grep -E 'SCRIPT ERROR|HOUSE ADAPTER FAIL|HOUSE ADAPTER PARITY TESTS FAILED' godot-house-adapter.log; then exit 1; fi
 
+      - name: Verify independent canonical NPC intention parity
+        if: steps.check.outputs.present == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --script res://tests/house_intents_parity_headless.gd 2>&1 | tee godot-house-intents-parity.log
+          grep 'HOUSE INTENTS PARITY TESTS PASSED:' godot-house-intents-parity.log
+          if grep -E 'SCRIPT ERROR|HOUSE INTENTS PARITY FAIL|HOUSE INTENTS PARITY TESTS FAILED' godot-house-intents-parity.log; then exit 1; fi
+
       - name: Play the new 2D Varen morning scene
         if: steps.check.outputs.present == 'true'
         shell: bash
@@ -167,6 +176,7 @@ jobs:
             godot-narrative-engine.log
             godot-npc-turns.log
             godot-house-adapter.log
+            godot-house-intents-parity.log
             godot-varen2d-tests.log
             godot-study3d-tests.log
             godot-marta-b7-tests.log
