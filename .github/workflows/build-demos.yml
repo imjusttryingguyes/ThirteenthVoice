@@ -78,6 +78,9 @@ jobs:
           godot --headless --path . --script res://tests/narrative_engine_headless.gd 2>&1 | tee godot-narrative-engine.log
           grep -E 'NARRATIVE ENGINE TESTS PASSED:' godot-narrative-engine.log
           if grep -E 'SCRIPT ERROR|NARRATIVE ENGINE FAIL|NARRATIVE ENGINE TESTS FAILED' godot-narrative-engine.log; then exit 1; fi
+          godot --headless --path . --script res://tests/house_narrative_adapter_headless.gd 2>&1 | tee godot-house-adapter.log
+          grep -E 'HOUSE ADAPTER PARITY TESTS PASSED:' godot-house-adapter.log
+          if grep -E 'SCRIPT ERROR|HOUSE ADAPTER FAIL|HOUSE ADAPTER PARITY TESTS FAILED' godot-house-adapter.log; then exit 1; fi
           if grep -E 'SCRIPT ERROR|HOUSE TESTS FAILED' godot-tests.log; then exit 1; fi
 
       - name: Smoke test main scene
