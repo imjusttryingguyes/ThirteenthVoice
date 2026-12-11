@@ -1,7 +1,6 @@
 extends SceneTree
-## Gate 1: independent HouseState & NarrativeEngine action eligibility / cost-0
-## effects. The adapter intentionally delegates time, NPC intentions and witness
-## testimony to HouseState until separate parity tests prove them equivalent.
+## Gate 1 + Gate 2b: independent HouseState and NarrativeEngine action parity.
+## The playable scene still delegates real gameplay to legacy HouseState.
 var checks := 0
 var problems: Array[String] = []
 var probes := 0
@@ -39,7 +38,7 @@ func audit(b: HouseNarrativeAdapter, label: String) -> void:
                 probes += 1
             "unsupported":
                 var reason := str(result.get("reason", ""))
-                check(reason in ["temporal_NPC_intents_not_migrated", "dynamic_witness_testimony_not_migrated"],
+                check(reason in ["dynamic_witness_testimony_not_migrated"],
                     "only documented nonmigrated mechanics deferred: " + id)
                 deferred[id] = reason
             _:
@@ -81,8 +80,8 @@ func _initialize() -> void:
     check(base.use_action("marta_guard").get("action") == "marta_guard", "Marta instructed to guard")
     check(base.engine.operations.get("marta_guard") == true, "one-time operation mirrored")
     check(not base.engine.can_use("marta_guard").get("ok"), "one-time action does not reappear")
-    check(base.compare_action_dry_run("desk_search").get("status") == "unsupported",
-        "time-cost action explicitly unsupported in independent parity, not false green")
+    check(base.compare_action_dry_run("desk_search").get("status") == "match",
+        "time-cost desk search executes independently with matching NPC consequences")
     check(base.use_action("desk_search").get("action") == "desk_search",
         "legacy clock and NPC resolver still execute during bridge")
     check(base.legacy.world["nor_status"] == "blocked", "Marta stopped Nor while hero searched")
@@ -163,8 +162,9 @@ func _initialize() -> void:
     check(replay.engine.fact("belief", "ruta_missed") == true, "loaded knowledge remains visible")
 
     check(probes >= 15, "at least 15 free-action independent probes ran")
-    check(deferred.has("desk_search") and deferred.has("marta_after_met") and deferred.has("nor_supervise"),
-        "important unresolved time and witness behavior explicitly tracked")
+    check(not deferred.has("desk_search") and not deferred.has("nor_supervise")
+        and deferred.has("marta_after_met"),
+        "time/NPC resolution migrated; only dynamic witness variants deferred")
     print("HOUSE ADAPTER PARITY REPORT: independent_free_probes=", probes,
         " deferred_features=", JSON.stringify(deferred),
         " legacy_actions=", base.legacy.story.get("actions", []).size())

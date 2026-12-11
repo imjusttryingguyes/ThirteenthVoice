@@ -3,12 +3,14 @@ extends RefCounted
 ## Data-driven narrative core. No UI, Godot scenes, or per-room conditionals.
 ## HouseState remains the production adapter until migration is validated.
 const SCHEMA_VERSION := 1
-const SCOPES := ["world", "clock", "belief", "history", "operations", "relation", "resource", "commitment", "evidence"]
+const SCOPES := ["world", "clock", "turn", "belief", "history", "operations", "relation", "resource", "commitment", "evidence"]
 const OPS := ["eq", "neq", "in", "not_in", "not_true", "gt", "gte", "lt", "lte"]
 
 var scenario: Dictionary = {}
 var actions: Dictionary = {}
 var intentions: Array[Dictionary] = []
+var period_rules: Array[Dictionary] = [] # Cross-cutting scheduled effects at named phases.
+var turn_context: Dictionary = {} # Transient; set for each period, never part of a save.
 var npc_roster: Array[String] = [] # Stable cast: everyone gets exactly one attempt/idle each period.
 var world: Dictionary = {}
 var clock: Dictionary = {"day": 2, "period": 0}
@@ -29,6 +31,7 @@ func configure(source: Dictionary) -> Dictionary:
     scenario = source.duplicate(true)
     actions.clear()
     intentions.clear()
+    period_rules.clear()
     npc_roster.clear()
     for raw in scenario.get("actors", []):
         var actor_id := str(raw.get("id", ""))
@@ -43,6 +46,13 @@ func configure(source: Dictionary) -> Dictionary:
         var actor_id := str(intent.get("actor", ""))
         if not npc_roster.has(actor_id):
             npc_roster.append(actor_id)
+    for raw in scenario.get("period_rules", []):
+        period_rules.append(raw)
+    period_rules.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+        if int(a.get("priority", 0)) == int(b.get("priority", 0)):
+            return str(a["id"]) < str(b["id"])
+        return int(a.get("priority", 0)) > int(b.get("priority", 0))
+    )
     npc_roster.sort() # Deterministic resolution of conflicts; NOT a hidden random initiative.
     intentions.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
         if int(a.get("priority", 0)) == int(b.get("priority", 0)):
@@ -66,6 +76,7 @@ func reset() -> void:
     history = {}
     operations = {}
     intent_fired = {}
+    turn_context.clear()
     event_log.clear()
 
 func validate_schema(source: Dictionary) -> Array[String]:
@@ -76,6 +87,8 @@ func validate_schema(source: Dictionary) -> Array[String]:
         errors.append("actions must be an array")
     if not (source.get("intents", []) is Array):
         errors.append("intents must be an array")
+    if not (source.get("period_rules", []) is Array):
+        errors.append("period_rules must be an array")
     if not (source.get("actors", []) is Array):
         errors.append("actors must be an array")
     if not (source.get("initial", {}) is Dictionary):
@@ -94,7 +107,7 @@ func validate_schema(source: Dictionary) -> Array[String]:
             errors.append("actors: duplicate NPC id " + actor_id)
         seen_actors[actor_id] = true
     var seen: Dictionary = {}
-    for kind in ["actions", "intents"]:
+    for kind in ["actions", "intents", "period_rules"]:
         for raw in source.get(kind, []):
             if not (raw is Dictionary):
                 errors.append(kind + ": entry is not an object")
@@ -108,6 +121,8 @@ func validate_schema(source: Dictionary) -> Array[String]:
             seen[id] = true
             if kind == "intents" and str(node.get("actor", "")).is_empty():
                 errors.append(id + ": NPC intent requires actor")
+            if kind == "period_rules" and not str(node.get("phase", "")) in ["before_intents", "after_intents", "after_clock"]:
+                errors.append(id + ": invalid period rule phase")
             if int(node.get("cost", 0)) < 0 or int(node.get("cost", 0)) > 4:
                 errors.append(id + ": invalid time cost (0..4)")
             if not (node.get("requires", []) is Array):
@@ -164,7 +179,7 @@ func _validate_effect(raw: Variant, context: String, errors: Array[String]) -> v
     var e: Dictionary = raw
     var scope := str(e.get("scope", "world"))
     var op := str(e.get("op", "set"))
-    if not (scope in SCOPES) or scope == "clock" or scope == "operations":
+    if not (scope in SCOPES) or scope in ["clock", "turn", "operations"]:
         errors.append(context + ": unsupported effect scope " + scope)
     if not (op in ["set", "delta", "patch"]):
         errors.append(context + ": unsupported effect operation " + op)
@@ -183,6 +198,7 @@ func fact(scope: String, key: String, actor: String = "player", target: String =
     match scope:
         "world": return world.get(key)
         "clock": return clock.get(key)
+        "turn": return turn_context.get(key)
         "belief":
             var belief: Dictionary = beliefs.get(actor, {}).get(key, {})
             return belief.get("value")
@@ -336,12 +352,37 @@ func _intent_eligible(intent: Dictionary) -> bool:
     return true
 
 
+func _event_payload(node: Dictionary, cause: String, outcome: String = "completed") -> Dictionary:
+    var payload: Dictionary = {"cause": cause, "outcome": outcome}
+    # Static authored presentation/diagnostic metadata; never inferred from
+    # objective truth. Event visibility determines whether a player may read it.
+    for field in ["scene_lines", "scene_order", "trace", "trace_order", "observation_line"]:
+        if node.has(field):
+            payload[field] = node[field].duplicate(true) if node[field] is Dictionary or node[field] is Array else node[field]
+    return payload
+
+
+func _run_period_rules(phase: String, cause: String, generated: Array[Dictionary]) -> void:
+    for rule in period_rules:
+        if str(rule.get("phase", "")) != phase or not _intent_eligible(rule):
+            continue
+        _apply_effects(rule.get("effects", []), "system")
+        var id := str(rule.get("id", ""))
+        if bool(rule.get("once", false)):
+            intent_fired[id] = true
+        var visible: Array = rule.get("visible_to", [])
+        generated.append(_record("period_rule", id, "system", visible,
+            _event_payload(rule, cause)))
+
+
 func advance_period(cause: String = "wait") -> Array[Dictionary]:
+    turn_context = {"cause": cause}
     # PLAN: choose one intended action per NPC from a shared, unmodified world.
     # RESOLVE: attempted actions can fail if another NPC changed the prerequisites.
     # This prevents earlier actors from silently influencing later actors' CHOICES.
     var generated: Array[Dictionary] = []
     var plans: Dictionary = {}
+    _run_period_rules("before_intents", cause, generated)
     for actor in npc_roster:
         var chosen: Dictionary = {}
         for intent in intentions:
@@ -366,14 +407,17 @@ func advance_period(cause: String = "wait") -> Array[Dictionary]:
         intent_fired[id] = true
         var visible: Array = chosen.get("visible_to", [])
         generated.append(_record("intent", id, actor, visible,
-            {"cause": cause, "outcome": "completed"}))
+            _event_payload(chosen, cause)))
 
+    _run_period_rules("after_intents", cause, generated)
     clock["period"] = int(clock.get("period", 0)) + 1
     if int(clock["period"]) >= 4:
         clock["period"] = 0
         clock["day"] = int(clock.get("day", 2)) + 1
     _settle_commitments(generated)
+    _run_period_rules("after_clock", cause, generated)
     generated.append(_record("time", "period_advanced", "system", ["player"], {"cause": cause}))
+    turn_context.clear()
     return generated
 
 
