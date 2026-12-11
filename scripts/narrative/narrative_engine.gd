@@ -45,6 +45,8 @@ func reset() -> void:
     var initial: Dictionary = scenario.get("initial", {})
     world = initial.get("world", {}).duplicate(true)
     clock = initial.get("clock", {"day": 2, "period": 0}).duplicate(true)
+    clock["day"] = int(clock.get("day", 2))
+    clock["period"] = int(clock.get("period", 0))
     beliefs = initial.get("beliefs", {}).duplicate(true)
     relations = initial.get("relations", {}).duplicate(true)
     resources = initial.get("resources", {}).duplicate(true)
