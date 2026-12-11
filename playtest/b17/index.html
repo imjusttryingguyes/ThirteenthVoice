@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Тринадцатый голос — B17 · обзор кабинета и границы пола</title>
+<style>
+:root{--ink:#222926;--paper:#dfcdb1;--ochre:#b99b73;--line:#796c56}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#161b1d;color:var(--paper);font-family:Georgia,'Times New Roman',serif}body{overflow:hidden}button{font:inherit;cursor:pointer}
+.app{position:relative;width:100%;height:100dvh;overflow:hidden}.scene{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;transition:width .25s ease;background:#242827}.app.interacting .scene{width:calc(100% - min(35vw,480px))}
+.scene canvas{width:100%;height:100%;position:absolute;inset:0;display:block;touch-action:none;cursor:crosshair}
+.scene::after{content:'';pointer-events:none;position:absolute;inset:0;background:linear-gradient(0deg,#10120f66,transparent 12%),linear-gradient(90deg,#10100d33,transparent 15%,transparent 88%,#15100e55)}
+.head{position:absolute;left:24px;top:18px;padding:10px 16px;background:#252a28e6;border-left:3px solid var(--ochre);pointer-events:none}.head small{font:10px system-ui;letter-spacing:.22em;color:#c6bca7}.head strong{display:block;font-weight:400;font-size:20px;margin-top:3px}
+.hud{position:absolute;left:18px;bottom:15px;right:18px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}.hud span{font:11px/1.55 system-ui;background:#232826de;padding:10px 13px}.hud .controls{display:flex;gap:7px;pointer-events:auto}.hud button{pointer-events:auto;background:#232826e6;color:#e3d6c6;border:1px solid #ab906d;padding:10px 12px;font:12px system-ui}
+.pane{position:absolute;top:0;bottom:0;right:0;width:min(35vw,480px);display:flex;flex-direction:column;background:#282b29;border-left:1px solid #8b775f;box-shadow:-12px 0 42px #0f0e0ec0;z-index:4}.pane[hidden]{display:none}
+.pane-head{padding:28px 56px 18px 26px;border-bottom:1px solid #625d52;position:relative}.pane-head small{font:11px system-ui;letter-spacing:.17em;color:#b49c76}.pane-head h2{font-weight:400;margin:9px 0 4px;font-size:28px}.pane-head p{font-size:13px;font-style:italic;color:#b1b7ae;margin:0}.close{position:absolute;right:14px;top:17px;padding:5px 10px;background:transparent;border:1px solid #7b725f;color:var(--paper);font:24px system-ui}
+.story{flex:1;overflow:auto;padding:24px 26px}.story .speaker{font:11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:#c2a77e;margin-bottom:9px}.story .passage{font-size:17px;line-height:1.58;color:#e6dac8;white-space:pre-wrap}.choices{margin-top:25px;display:flex;flex-direction:column;gap:9px}.choices button{width:100%;text-align:left;border:1px solid #736d5d;background:#353b37;color:#e3d8c4;padding:11px 13px;line-height:1.4}.choices button:hover{border-color:#c1a47f;background:#465047}.choices button.leave{background:#262a28;color:#b8b6ad}.foot{padding:13px 24px;border-top:1px solid #625d52;font:11px system-ui;color:#b4ac9c}
+.intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#141a1cdd;z-index:8;backdrop-filter:blur(4px)}.intro[hidden]{display:none}.intro-card{background:#282d2b;border:1px solid #9b8669;text-align:center;width:min(510px,92vw);padding:34px;box-shadow:0 14px 70px #000a}.intro h1{font-weight:400;font-size:39px;margin:10px 0}.intro p{font-size:16px;line-height:1.6;color:#d3c6b1}.intro button{background:#7e6b4e;color:#f4e5cf;border:1px solid #bda37e;padding:12px 24px}.intro small{font:11px system-ui;color:#a6a69b}
+@media(max-width:1040px) and (min-width:601px){.app.interacting .scene{width:calc(100% - 355px)}.pane{width:355px}}
+@media(max-width:600px){.app.interacting .scene{width:100%}.pane{width:92vw;height:auto;max-height:76dvh;right:4vw;top:50%;bottom:auto;transform:translateY(-50%);border:1px solid #8b775f}.story{padding:15px 19px}.pane-head{padding:16px 47px 13px 18px}.pane-head h2{font-size:23px}.head{top:9px;left:9px;padding:7px}.head strong{font-size:16px}.hud{bottom:7px;left:7px;right:7px}.hud span{padding:7px;font-size:9px;max-width:67%}.hud button{padding:8px}.intro h1{font-size:29px}}
+@media(max-height:580px){.pane-head{padding-top:9px;padding-bottom:9px}.story{padding-top:9px}.pane-head h2{font-size:22px}.foot{padding:7px 16px}}
+</style></head><body>
+<div class="app" id="app"><section class="scene" id="stage" aria-label="Кабинет канцлера, игровая сцена"><canvas id="game" aria-label="Игра: движение по кабинету и взаимодействия"></canvas><div class="head"><small>ДОМ ВАРЕНОВ · ДЕНЬ II</small><strong>Кабинет Эдрика</strong></div><div class="hud"><span>Клик — идти / взаимодействовать · WASD / стрелки — движение · Esc — закрыть</span><div class="controls"><button id="camera-toggle" type="button" title="Сравнить дальнюю и крупную камеры">Камера: обзор</button><button id="reset">↺ Заново</button></div></div></section>
+<aside id="pane" class="pane" role="dialog" aria-label="Разговор или осмотр" hidden><div class="pane-head"><button id="close" class="close" aria-label="Закрыть">×</button><small>ТРИНАДЦАТЫЙ ГОЛОС · B17</small><h2 id="title"></h2><p id="sub"></p></div><div class="story"><div id="speaker" class="speaker"></div><div id="passage" class="passage"></div><div id="choices" class="choices"></div></div><div class="foot" id="status">B17 · обзорная камера, границы пола, исправленные спрайты</div></aside></div>
+<div id="intro" class="intro"><div class="intro-card"><small>ART PLAYTEST · B17 · ИССЛЕДОВАНИЕ КАБИНЕТА</small><h1>Тринадцатый голос</h1><p>Кабинет после ночного обыска. Марта ждёт у стола. Сын канцлера должен понять, что искали люди короля.</p><button id="begin" disabled>Загрузка кабинета…</button><p><small>Оригинальный фон и стол — из GitHub. Персонажи — локальные WebP из утверждённых Meshy-референсов. Требуется интернет для фона.</small></p></div></div>
+<script>
+'use strict';
+const W=1448,H=1086, BASE='https://raw.githubusercontent.com/imjusttryingguyes/ThirteenthVoice/main/playtest/b11/assets/';
+const files={room:BASE+'study.webp',closed:BASE+'desk_closed.webp',opened:BASE+'desk_open.webp',marta:'assets/marta.webp',heir:'assets/heir.webp'};
+const imgs={};
+const app=document.querySelector('#app'),stage=document.querySelector('#stage'),canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),pane=document.querySelector('#pane'),choiceRoot=document.querySelector('#choices');
+const hero={x:575,y:920,facing:1},marta={x:1022,y:755},desk={x:822,y:876,w:415};
+// Navigation geometry is in ORIGINAL STUDY PIXELS and describes the hero's feet, not the sprite bounds.
+// The raised upper boundary deliberately stays below windowsill, skirting boards and bookcase plinths.
+const floorOutline=[[28,795],[182,744],[310,724],[500,698],[675,680],[845,691],[1055,675],[1250,681],[1413,718],[1433,1034],[1284,1060],[160,1058],[32,1030]];
+// Collision footprint of the desk, expanded after increasing the visible desk from 365 to 415 units.
+const deskPoly=[[623,766],[787,729],[1004,767],[1044,846],[1035,925],[650,933],[610,852]];
+const near={marta:{x:1150,y:840},desk:{x:826,y:970}};
+const FEET_RADIUS=13;
+let started=false,route=[],pending=null,open=false,drawerOpen=false,examined=false,compared=false,secret=false,hover=null,last=performance.now(),walkPhase=0,wideCamera=true;
+function within(x,y,vs){let ok=false;for(let i=0,j=vs.length-1;i<vs.length;j=i++){const a=vs[i],b=vs[j];if((a[1]>y)!=(b[1]>y) && x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])ok=!ok}return ok}
+function isFloorPoint(x,y){
+ if(x<32||x>1416||y<665||y>1048)return false;
+ if(!within(x,y,floorOutline)||within(x,y,deskPoly))return false;
+ // Avoid walking through the stationary NPC herself (nearby dialogue spot remains reachable).
+ return Math.hypot((x-marta.x)*.95,(y-marta.y)*1.0)>58;
+}
+function walkable(x,y){
+ if(!isFloorPoint(x,y))return false;
+ // A contact patch under the boots, rather than a mathematical point, prevents climbing edges.
+ for(const [dx,dy] of [[-FEET_RADIUS,0],[FEET_RADIUS,0],[0,-FEET_RADIUS],[0,FEET_RADIUS]])
+  if(!isFloorPoint(x+dx,y+dy))return false;
+ return true;
+}
+function canTraverse(a,b){
+ const length=Math.hypot(a.x-b.x,a.y-b.y),n=Math.max(1,Math.ceil(length/10));
+ for(let i=1;i<=n;i++)if(!walkable(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;
+ return true;
+}
+const GRID=34;function cell(p){return[Math.max(0,Math.min(42,Math.floor(p.x/GRID))),Math.max(0,Math.min(31,Math.floor(p.y/GRID)))]}function middle(c){return{x:c[0]*GRID+GRID/2,y:c[1]*GRID+GRID/2}}const hash=c=>c.join(',');
+function closest(c){if(walkable(middle(c).x,middle(c).y))return c;let best=null,d=Infinity;for(let y=0;y<32;y++)for(let x=0;x<43;x++){let p=middle([x,y]);if(!walkable(p.x,p.y))continue;let dist=(x-c[0])**2+(y-c[1])**2;if(dist<d){d=dist;best=[x,y]}}return best}
+function pathfind(a,b){let start=closest(cell(a)),end=closest(cell(b));if(!start||!end)return[];let q=[start],prev=new Map([[hash(start),null]]);const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];let z=0;while(z<q.length){let p=q[z++];if(hash(p)===hash(end))break;for(const d of dirs){let n=[p[0]+d[0],p[1]+d[1]],m=middle(n),k=hash(n);if(n[0]<0||n[0]>42||n[1]<0||n[1]>31||prev.has(k)||!walkable(m.x,m.y))continue;if(d[0]&&d[1]){let p1=middle([n[0],p[1]]),p2=middle([p[0],n[1]]);if(!walkable(p1.x,p1.y)||!walkable(p2.x,p2.y))continue}if(!canTraverse(middle(p),m))continue;prev.set(k,p);q.push(n)}}if(!prev.has(hash(end)))return[];let path=[],n=end;while(hash(n)!==hash(start)){path.push(middle(n));n=prev.get(hash(n))}return path.reverse()}
+function goTo(p,cb){
+ route=pathfind(hero,p);pending=cb||null;
+ if(route.length===0&&pending){
+  // Interactions still require a valid nearby reachable position, not a teleport.
+  if(Math.hypot(hero.x-p.x,hero.y-p.y)<GRID*1.5){let c=pending;pending=null;c()}
+  else pending=null;
+ }
+}
+function height(y,physical=1){const z=Math.max(0,Math.min(1,(y-520)/500));return 600*(.94+.12*z)*physical}
+function transform(){
+ const r=stage.getBoundingClientRect();
+ // Full-room camera is the default. Never crop the approved 4:3 painting in this mode.
+ // The extra width of a 16:9 viewport is a subtle blurred extension of the same image.
+ if(wideCamera){
+  const scale=Math.min(r.width/W,r.height/H);
+  return{scale,ox:(r.width-W*scale)/2,oy:(r.height-H*scale)/2};
+ }
+ // Optional close framing for comparison; it follows the character but does not affect movement.
+ const scale=Math.max(r.width/W,r.height/H);
+ const dx=W*scale-r.width,dy=H*scale-r.height;
+ const focusX=open?(hero.x+marta.x)/2:hero.x;
+ return{scale,
+  ox:Math.max(-dx,Math.min(0,r.width*.5-focusX*scale)),
+  oy:Math.max(-dy,Math.min(0,r.height*.69-hero.y*scale))};
+}
+function fromClient(x,y){let r=stage.getBoundingClientRect(),t=transform();return{x:(x-r.left-t.ox)/t.scale,y:(y-r.top-t.oy)/t.scale}}
+function show(title,sub,speaker,text,opts){open=true;app.classList.add('interacting');pane.hidden=false;document.querySelector('#title').textContent=title;document.querySelector('#sub').textContent=sub;document.querySelector('#speaker').textContent=speaker;document.querySelector('#passage').textContent=text;choiceRoot.replaceChildren();for(const [label,fn,muted] of opts){let b=document.createElement('button');b.textContent=label;if(muted)b.className='leave';b.onclick=fn;choiceRoot.append(b)}}
+function close(){open=false;pane.hidden=true;app.classList.remove('interacting');choiceRoot.replaceChildren()}
+function martaMenu(speaker='Рассказчик',text='Марта служит дому Варенов дольше, чем ты себя помнишь. Она редко говорит лишнее — и почти никогда не ошибается в людях.'){
+show('Марта','Экономка дома Варенов',speaker,text,[
+['Что случилось во время обыска?',()=>martaMenu('Марта','«Пришли ночью. Потребовали ключи, перевернули кабинет. Никто не сказал, что искали».')],
+['Где Адела Весс?',()=>martaMenu('Марта','«Ушла ещё до рассвета. С дорожной сумкой. Сказала только: уладить дела вашего отца».')],
+['Каким отец был дома?',()=>martaMenu('Марта','«Он не замечал людей неделями. Но когда кухарка заболела, вызвал лучшего лекаря и оплатил лечение».')],
+['Закончить разговор',close,true]])}
+function deskMenu(speaker='Рассказчик',text='На тяжёлом письменном столе сохранились следы ночного обыска. Кто-то искал документы, но, кажется, не успел проверить всё.'){
+let items=[
+['Осмотреть поверхность',()=>{examined=true;deskMenu('Рассказчик','Здесь двигали тяжёлые предметы. Под столешницей что-то царапает древесину.')}],
+[drawerOpen?'Закрыть обычный ящик':'Открыть обычный ящик',()=>{drawerOpen=!drawerOpen;deskMenu('Рассказчик',drawerOpen?'Внутри обычного ящика — бумаги, оставленные людьми короля. Это не тайник.':'Ты задвигаешь обычный ящик.')}],
+['Сверить опись со следами',()=>{compared=true;deskMenu('Рассказчик','В описи значатся три вскрытых хранилища, но следов куда больше.')}]];
+if(examined&&compared)items.push(['Проверить скрытое отделение',()=>{secret=true;document.querySelector('#status').textContent='Обнаружено скрытое отделение';deskMenu('Рассказчик','Под боковой кромкой находится пружина. За створкой — отпечаток конверта, которого уже нет.')}]);
+items.push(['Отойти от стола',close,true]);show('Стол Эдрика','Записи, печати, документы',speaker,text,items)}
+function actOn(who){close();goTo(near[who],()=>who==='marta'?martaMenu():deskMenu())}
+function hit(p){let d=Math.sqrt(((p.x-desk.x)/211)**2+((p.y-685)/187)**2);let m=Math.sqrt(((p.x-marta.x)/95)**2+((p.y-(marta.y-260))/280)**2);return m<1?'marta':d<1?'desk':null}
+let lastPointer=null;canvas.addEventListener('pointermove',e=>{let p=fromClient(e.clientX,e.clientY);hover=hit(p);canvas.style.cursor=hover?'pointer':'crosshair'});canvas.addEventListener('pointerleave',()=>{hover=null});canvas.addEventListener('pointerdown',e=>{if(!started)return;let p=fromClient(e.clientX,e.clientY),who=hit(p);if(who)actOn(who);else{close();goTo(p)}});
+const keys=new Set();window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key==='Escape')close();if(e.key.toLowerCase()==='r'&&e.ctrlKey){e.preventDefault();reset()}keys.add(e.key.toLowerCase())});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>keys.clear());
+function reset(){hero.x=575;hero.y=920;hero.facing=1;route=[];pending=null;drawerOpen=false;examined=false;compared=false;secret=false;document.querySelector('#status').textContent='B17 · обзорная камера и ограниченная область пола';close()}
+function step(dt){if(!started)return;let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));let vx=0,vy=0;
+if(dx||dy){if(open)close();route=[];pending=null;let m=Math.hypot(dx,dy);vx=dx/m;vy=dy/m}else if(route.length){let p=route[0],dist=Math.hypot(p.x-hero.x,p.y-hero.y);if(dist<9){route.shift();if(!route.length&&pending){let c=pending;pending=null;c()}return}vx=(p.x-hero.x)/dist;vy=(p.y-hero.y)/dist}
+if(vx||vy){let speed=215,x=hero.x+vx*speed*dt,y=hero.y+vy*speed*dt;if(canTraverse(hero,{x,y})){hero.x=x;hero.y=y}
+ else if(canTraverse(hero,{x,y:hero.y})){hero.x=x;route=[]}
+ else if(canTraverse(hero,{x:hero.x,y})){hero.y=y;route=[]}
+ else {route=[];pending=null;}if(vx>.03)hero.facing=1;else if(vx<-.03)hero.facing=-1;walkPhase+=dt*12}}
+function sprite(image,x,foot,h,mirror=false,bob=0){if(!image)return;let w=h*image.width/image.height;ctx.save();if(mirror){ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(image,-w/2,foot-h+bob,w,h)}else ctx.drawImage(image,x-w/2,foot-h+bob,w,h);ctx.restore()}
+function shadow(x,y,h){ctx.save();ctx.fillStyle='#10110f55';ctx.beginPath();ctx.ellipse(x,y+2,h*.16,h*.043,0,0,Math.PI*2);ctx.fill();ctx.restore()}
+function ellipse(x,y){ctx.save();ctx.strokeStyle='#f1d4a0d8';ctx.lineWidth=3;ctx.setLineDash([6,8]);ctx.beginPath();ctx.ellipse(x,y,34,13,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+function render(){let r=stage.getBoundingClientRect();if(!r.width||!r.height||!imgs.room)return;let dpr=Math.min(devicePixelRatio||1,1.65),ww=Math.round(r.width*dpr),hh=Math.round(r.height*dpr);if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh}let t=transform();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);
+ // Natural darkened blurred side extension: approved room pixels remain exact in the centre.
+ // This preserves the ENTIRE illustrated office instead of stretching/cropping the original.
+ if(wideCamera && (t.ox>0.1||t.oy>0.1)){
+  ctx.save();ctx.filter='blur(30px) brightness(.47)';
+  ctx.drawImage(imgs.room,-45,-45,r.width+90,r.height+90);ctx.restore();
+ }
+ ctx.translate(t.ox,t.oy);ctx.scale(t.scale,t.scale);ctx.drawImage(imgs.room,0,0,W,H);
+let actors=[{depth:marta.y,run(){const h=height(marta.y,.94);shadow(marta.x,marta.y,h);sprite(imgs.marta,marta.x,marta.y,h)}},{depth:desk.y,run(){let img=drawerOpen?imgs.opened:imgs.closed;ctx.drawImage(img,desk.x-desk.w/2,desk.y-desk.w*img.height/img.width,desk.w,desk.w*img.height/img.width)}},{depth:hero.y,run(){const h=height(hero.y);shadow(hero.x,hero.y,h);sprite(imgs.heir,hero.x,hero.y,h,hero.facing<0,route.length?Math.sin(walkPhase)*2:0)}}];actors.sort((a,b)=>a.depth-b.depth).forEach(a=>a.run());if(hover==='marta')ellipse(marta.x,marta.y);
+ else if(hover==='desk')ellipse(near.desk.x,near.desk.y);ctx.setTransform(1,0,0,1,0,0)}
+function tick(now){let dt=Math.min(.045,(now-last)/1000);last=now;step(dt);render();requestAnimationFrame(tick)}
+document.querySelector('#close').onclick=close;document.querySelector('#reset').onclick=reset;
+document.querySelector('#camera-toggle').onclick=()=>{wideCamera=!wideCamera;document.querySelector('#camera-toggle').textContent=wideCamera?'Камера: обзор':'Камера: крупная';};
+Promise.all(Object.entries(files).map(([key,src])=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{imgs[key]=image;resolve()};image.onerror=()=>reject(new Error('Не удалось загрузить '+src));image.src=src}))).then(()=>{const btn=document.querySelector('#begin');btn.disabled=false;btn.textContent='Войти в кабинет';btn.onclick=()=>{started=true;document.querySelector('#intro').hidden=true;reset()};requestAnimationFrame(tick)}).catch(e=>{document.querySelector('#intro .intro-card').innerHTML='<h1>Ошибка загрузки</h1><p>'+e.message+'</p><p>Для загрузки оригинального кабинета требуется интернет. Персонажи хранятся локально.</p>'});
+</script></body></html>
