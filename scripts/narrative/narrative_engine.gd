@@ -9,6 +9,7 @@ const OPS := ["eq", "neq", "in", "not_in", "not_true", "gt", "gte", "lt", "lte"]
 var scenario: Dictionary = {}
 var actions: Dictionary = {}
 var intentions: Array[Dictionary] = []
+var npc_roster: Array[String] = [] # Stable cast: everyone gets exactly one attempt/idle each period.
 var world: Dictionary = {}
 var clock: Dictionary = {"day": 2, "period": 0}
 var beliefs: Dictionary = {}   # actor -> proposition -> {value, source, confidence}
@@ -28,11 +29,21 @@ func configure(source: Dictionary) -> Dictionary:
     scenario = source.duplicate(true)
     actions.clear()
     intentions.clear()
+    npc_roster.clear()
+    for raw in scenario.get("actors", []):
+        var actor_id := str(raw.get("id", ""))
+        if not npc_roster.has(actor_id):
+            npc_roster.append(actor_id)
     for raw in scenario.get("actions", []):
         var action: Dictionary = raw
         actions[str(action["id"])] = action
     for raw in scenario.get("intents", []):
-        intentions.append(raw)
+        var intent: Dictionary = raw
+        intentions.append(intent)
+        var actor_id := str(intent.get("actor", ""))
+        if not npc_roster.has(actor_id):
+            npc_roster.append(actor_id)
+    npc_roster.sort() # Deterministic resolution of conflicts; NOT a hidden random initiative.
     intentions.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
         if int(a.get("priority", 0)) == int(b.get("priority", 0)):
             return str(a["id"]) < str(b["id"])
@@ -65,10 +76,23 @@ func validate_schema(source: Dictionary) -> Array[String]:
         errors.append("actions must be an array")
     if not (source.get("intents", []) is Array):
         errors.append("intents must be an array")
+    if not (source.get("actors", []) is Array):
+        errors.append("actors must be an array")
     if not (source.get("initial", {}) is Dictionary):
         errors.append("initial must be an object")
     if not errors.is_empty():
         return errors
+    var seen_actors: Dictionary = {}
+    for raw in source.get("actors", []):
+        if not (raw is Dictionary):
+            errors.append("actors: entry is not an object")
+            continue
+        var actor_id := str(raw.get("id", ""))
+        if actor_id.is_empty() or actor_id in ["player", "system"]:
+            errors.append("actors: invalid NPC id " + actor_id)
+        elif seen_actors.has(actor_id):
+            errors.append("actors: duplicate NPC id " + actor_id)
+        seen_actors[actor_id] = true
     var seen: Dictionary = {}
     for kind in ["actions", "intents"]:
         for raw in source.get(kind, []):
@@ -302,25 +326,48 @@ func perform(id: String) -> Dictionary:
         progressed.append_array(advance_period("action:" + id))
     return {"ok": true, "action": id, "event": entry, "period_events": progressed}
 
+func _intent_eligible(intent: Dictionary) -> bool:
+    if bool(intent.get("once", false)) and bool(intent_fired.get(str(intent.get("id", "")), false)):
+        return false
+    var actor := str(intent.get("actor", ""))
+    for cond in intent.get("requires", []):
+        if not condition_ok(cond, actor):
+            return false
+    return true
+
+
 func advance_period(cause: String = "wait") -> Array[Dictionary]:
+    # PLAN: choose one intended action per NPC from a shared, unmodified world.
+    # RESOLVE: attempted actions can fail if another NPC changed the prerequisites.
+    # This prevents earlier actors from silently influencing later actors' CHOICES.
     var generated: Array[Dictionary] = []
-    var selected_actors: Dictionary = {}
-    for intent in intentions:
-        var actor := str(intent.get("actor", ""))
-        var id := str(intent.get("id", ""))
-        if selected_actors.has(actor) or (bool(intent.get("once", false)) and bool(intent_fired.get(id, false))):
+    var plans: Dictionary = {}
+    for actor in npc_roster:
+        var chosen: Dictionary = {}
+        for intent in intentions:
+            if str(intent.get("actor", "")) == actor and _intent_eligible(intent):
+                chosen = intent
+                break # pre-sorted by priority, then stable ID
+        plans[actor] = chosen
+
+    for actor in npc_roster:
+        var chosen: Dictionary = plans[actor]
+        if chosen.is_empty():
+            generated.append(_record("intent", "system.idle:" + actor, actor, [],
+                {"cause": cause, "outcome": "idle"}))
             continue
-        var eligible := true
-        for cond in intent.get("requires", []):
-            if not condition_ok(cond, actor):
-                eligible = false
-                break
-        if not eligible: continue
-        selected_actors[actor] = true # one intention per actor per period
-        _apply_effects(intent.get("effects", []), actor)
+        var id := str(chosen.get("id", ""))
+        if not _intent_eligible(chosen):
+            # Still ONE attempt this period; no magical replacement action.
+            generated.append(_record("intent", id, actor, [],
+                {"cause": cause, "outcome": "blocked"}))
+            continue
+        _apply_effects(chosen.get("effects", []), actor)
         intent_fired[id] = true
-        var visible: Array = intent.get("visible_to", [])
-        generated.append(_record("intent", id, actor, visible, {"cause": cause}))
+        var visible: Array = chosen.get("visible_to", [])
+        generated.append(_record("intent", id, actor, visible,
+            {"cause": cause, "outcome": "completed"}))
+
     clock["period"] = int(clock.get("period", 0)) + 1
     if int(clock["period"]) >= 4:
         clock["period"] = 0
@@ -328,6 +375,7 @@ func advance_period(cause: String = "wait") -> Array[Dictionary]:
     _settle_commitments(generated)
     generated.append(_record("time", "period_advanced", "system", ["player"], {"cause": cause}))
     return generated
+
 
 func _settle_commitments(generated: Array[Dictionary]) -> void:
     for id in commitments.keys():
