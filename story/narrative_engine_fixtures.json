@@ -1,0 +1,389 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic integration fixtures; NOT canonical story revelations.",
+  "cases": {
+    "study": {
+      "schema_version": 1,
+      "initial": {
+        "world": {
+          "letter_holder": "royal_archive",
+          "secret_open": false
+        },
+        "clock": {
+          "day": 2,
+          "period": 0
+        },
+        "beliefs": {
+          "marta": {
+            "suspect": {
+              "value": "a_royal_guard",
+              "source": "hearsay",
+              "confidence": "uncertain"
+            }
+          }
+        },
+        "relations": {
+          "marta": {
+            "player": {
+              "trust": 0
+            }
+          }
+        }
+      },
+      "actions": [
+        {
+          "id": "study.read_inventory",
+          "context": "desk",
+          "topic": true,
+          "cost": 0,
+          "effects": [
+            {
+              "scope": "evidence",
+              "key": "inventory",
+              "value": {
+                "source": "official_inventory",
+                "observed_by": [
+                  "player"
+                ],
+                "detail": "three_seals"
+              }
+            }
+          ]
+        },
+        {
+          "id": "study.open_secret",
+          "context": "desk",
+          "once": true,
+          "cost": 0,
+          "requires": [
+            {
+              "scope": "evidence",
+              "key": "inventory",
+              "op": "eq",
+              "value": true
+            }
+          ],
+          "effects": [
+            {
+              "scope": "world",
+              "key": "secret_open",
+              "value": true
+            },
+            {
+              "scope": "evidence",
+              "key": "envelope_imprint",
+              "value": {
+                "source": "empty_compartment",
+                "observed_by": [
+                  "player"
+                ],
+                "detail": "missing_envelope"
+              }
+            }
+          ]
+        },
+        {
+          "id": "study.ask_marta",
+          "context": "marta",
+          "topic": true,
+          "topic_id": "marta.raid",
+          "cost": 0,
+          "effects": [
+            {
+              "scope": "belief",
+              "actor": "player",
+              "key": "marta_suspects_guard",
+              "value": true,
+              "source": "marta_testimony",
+              "confidence": "reported"
+            }
+          ]
+        },
+        {
+          "id": "study.confront_marta",
+          "context": "marta",
+          "once": true,
+          "requires": [
+            {
+              "all": [
+                {
+                  "scope": "evidence",
+                  "key": "envelope_imprint",
+                  "op": "eq",
+                  "value": true
+                },
+                {
+                  "scope": "belief",
+                  "key": "marta_suspects_guard",
+                  "op": "eq",
+                  "value": true
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "scope": "relation",
+              "actor": "marta",
+              "target": "player",
+              "key": "trust",
+              "op": "delta",
+              "value": -2
+            }
+          ]
+        },
+        {
+          "id": "study.ask_again",
+          "context": "marta",
+          "topic": true,
+          "topic_id": "marta.raid",
+          "cost": 0,
+          "effects": []
+        }
+      ],
+      "intents": []
+    },
+    "nor_ruta": {
+      "schema_version": 1,
+      "initial": {
+        "clock": {
+          "day": 2,
+          "period": 0
+        },
+        "world": {
+          "nor_copy": "none",
+          "ruta_status": "waiting"
+        },
+        "beliefs": {
+          "marta": {}
+        },
+        "resources": {
+          "player": {
+            "political_capital": 2
+          }
+        }
+      },
+      "actions": [
+        {
+          "id": "nor.supervise",
+          "context": "nor",
+          "once": true,
+          "cost": 1,
+          "requires": [
+            {
+              "scope": "world",
+              "key": "nor_copy",
+              "op": "eq",
+              "value": "none"
+            },
+            {
+              "scope": "resource",
+              "key": "political_capital",
+              "op": "gte",
+              "value": 1
+            }
+          ],
+          "effects": [
+            {
+              "scope": "world",
+              "key": "nor_copy",
+              "value": "supervised"
+            },
+            {
+              "scope": "belief",
+              "actor": "player",
+              "key": "registry_was_copied",
+              "value": true,
+              "source": "direct_observation",
+              "confidence": "certain"
+            },
+            {
+              "scope": "resource",
+              "key": "political_capital",
+              "op": "delta",
+              "value": -1
+            }
+          ]
+        },
+        {
+          "id": "ruta.help",
+          "context": "ruta",
+          "once": true,
+          "cost": 1,
+          "requires": [
+            {
+              "scope": "world",
+              "key": "ruta_status",
+              "op": "eq",
+              "value": "waiting"
+            }
+          ],
+          "effects": [
+            {
+              "scope": "world",
+              "key": "ruta_status",
+              "value": "helped"
+            }
+          ]
+        },
+        {
+          "id": "marta.testimony",
+          "context": "marta",
+          "topic": true,
+          "requires": [
+            {
+              "scope": "belief",
+              "actor": "marta",
+              "key": "registry_was_copied",
+              "op": "eq",
+              "value": true
+            }
+          ],
+          "effects": [
+            {
+              "scope": "belief",
+              "actor": "player",
+              "key": "registry_was_copied",
+              "value": true,
+              "source": "marta_testimony",
+              "confidence": "reported"
+            }
+          ]
+        }
+      ],
+      "intents": [
+        {
+          "id": "nor.copy_when_unsupervised",
+          "actor": "nor",
+          "priority": 10,
+          "once": true,
+          "visible_to": [],
+          "requires": [
+            {
+              "scope": "world",
+              "key": "nor_copy",
+              "op": "eq",
+              "value": "none"
+            }
+          ],
+          "effects": [
+            {
+              "scope": "world",
+              "key": "nor_copy",
+              "value": "unattended"
+            },
+            {
+              "scope": "belief",
+              "actor": "marta",
+              "key": "registry_was_copied",
+              "value": true,
+              "source": "witness_marta",
+              "confidence": "certain"
+            }
+          ]
+        },
+        {
+          "id": "ruta.leave_if_ignored",
+          "actor": "ruta",
+          "priority": 4,
+          "once": true,
+          "visible_to": [],
+          "requires": [
+            {
+              "scope": "world",
+              "key": "ruta_status",
+              "op": "eq",
+              "value": "waiting"
+            }
+          ],
+          "effects": [
+            {
+              "scope": "world",
+              "key": "ruta_status",
+              "value": "left"
+            }
+          ]
+        }
+      ]
+    },
+    "deadline": {
+      "schema_version": 1,
+      "initial": {
+        "world": {
+          "gate_open": true
+        },
+        "clock": {
+          "day": 2,
+          "period": 3
+        },
+        "relations": {
+          "ruta": {
+            "player": {
+              "trust": 0
+            }
+          }
+        },
+        "commitments": {
+          "meet_ruta": {
+            "owner": "player",
+            "status": "pending",
+            "due_day": 3,
+            "due_period": 0,
+            "visible_to": [
+              "player"
+            ],
+            "on_miss": [
+              {
+                "scope": "relation",
+                "actor": "ruta",
+                "target": "player",
+                "key": "trust",
+                "op": "delta",
+                "value": -3
+              }
+            ]
+          }
+        }
+      },
+      "actions": [
+        {
+          "id": "ruta.keep_promise",
+          "context": "prison",
+          "once": true,
+          "cost": 0,
+          "requires": [
+            {
+              "scope": "clock",
+              "key": "day",
+              "op": "eq",
+              "value": 3
+            },
+            {
+              "scope": "clock",
+              "key": "period",
+              "op": "eq",
+              "value": 0
+            },
+            {
+              "scope": "commitment",
+              "key": "meet_ruta",
+              "op": "eq",
+              "value": "pending"
+            }
+          ],
+          "effects": [
+            {
+              "scope": "commitment",
+              "key": "meet_ruta",
+              "op": "patch",
+              "value": {
+                "status": "fulfilled"
+              }
+            }
+          ]
+        }
+      ],
+      "intents": []
+    }
+  }
+}
