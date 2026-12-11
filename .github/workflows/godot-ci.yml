@@ -94,6 +94,15 @@ jobs:
           grep 'NARRATIVE ENGINE TESTS PASSED:' godot-narrative-engine.log
           if grep -E 'SCRIPT ERROR|NARRATIVE ENGINE FAIL|NARRATIVE ENGINE TESTS FAILED' godot-narrative-engine.log; then exit 1; fi
 
+      - name: Validate legacy-to-core parity adapter
+        if: steps.check.outputs.present == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --script res://tests/house_narrative_adapter_headless.gd 2>&1 | tee godot-house-adapter.log
+          grep 'HOUSE ADAPTER PARITY TESTS PASSED:' godot-house-adapter.log
+          if grep -E 'SCRIPT ERROR|HOUSE ADAPTER FAIL|HOUSE ADAPTER PARITY TESTS FAILED' godot-house-adapter.log; then exit 1; fi
+
       - name: Play the new 2D Varen morning scene
         if: steps.check.outputs.present == 'true'
         shell: bash
@@ -147,6 +156,7 @@ jobs:
             godot-import.log
             godot-tests.log
             godot-narrative-engine.log
+            godot-house-adapter.log
             godot-varen2d-tests.log
             godot-study3d-tests.log
             godot-marta-b7-tests.log
