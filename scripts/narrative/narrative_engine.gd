@@ -376,18 +376,50 @@ func restore(raw: Variant) -> bool:
     if not (raw.get("event_log", null) is Array): return false
     if int(raw["clock"].get("day", -1)) < 1 or int(raw["clock"].get("period", -1)) not in [0,1,2,3]:
         return false
-    # Check before replacing anything: failed restore must leave the game untouched.
+    # Godot JSON parses all numbers as floats; recover integer gameplay fields.
+    # Construct the whole candidate snapshot first so invalid saves never partly restore.
+    var next_clock: Dictionary = raw["clock"].duplicate(true)
+    next_clock["day"] = int(next_clock["day"])
+    next_clock["period"] = int(next_clock["period"])
+    var next_relations: Dictionary = raw["relations"].duplicate(true)
+    for owner in next_relations.keys():
+        if not (next_relations[owner] is Dictionary): return false
+        for target in next_relations[owner].keys():
+            var axes: Variant = next_relations[owner][target]
+            if not (axes is Dictionary): return false
+            for axis in axes.keys():
+                if not (axes[axis] is int or axes[axis] is float): return false
+                axes[axis] = int(axes[axis])
+    var next_resources: Dictionary = raw["resources"].duplicate(true)
+    for owner in next_resources.keys():
+        if not (next_resources[owner] is Dictionary): return false
+        for resource in next_resources[owner].keys():
+            if not (next_resources[owner][resource] is int or next_resources[owner][resource] is float): return false
+            next_resources[owner][resource] = int(next_resources[owner][resource])
+    var next_commitments: Dictionary = raw["commitments"].duplicate(true)
+    for id in next_commitments.keys():
+        if not (next_commitments[id] is Dictionary): return false
+        for k in ["due_day", "due_period"]:
+            if next_commitments[id].has(k):
+                next_commitments[id][k] = int(next_commitments[id][k])
+    var next_events: Array[Dictionary] = []
+    for raw_event in raw["event_log"]:
+        if not (raw_event is Dictionary): return false
+        var event: Dictionary = raw_event.duplicate(true)
+        for k in ["seq", "day", "period"]:
+            if not (event.get(k) is int or event.get(k) is float): return false
+            event[k] = int(event[k])
+        next_events.append(event)
+    # Atomic swap only after the full snapshot is validated and normalized.
     world = raw["world"].duplicate(true)
-    clock = raw["clock"].duplicate(true)
+    clock = next_clock
     beliefs = raw["beliefs"].duplicate(true)
-    relations = raw["relations"].duplicate(true)
-    resources = raw["resources"].duplicate(true)
-    commitments = raw["commitments"].duplicate(true)
+    relations = next_relations
+    resources = next_resources
+    commitments = next_commitments
     evidence = raw["evidence"].duplicate(true)
     history = raw["history"].duplicate(true)
     operations = raw["operations"].duplicate(true)
     intent_fired = raw["intent_fired"].duplicate(true)
-    event_log.clear()
-    for raw_event in raw["event_log"]:
-        event_log.append(raw_event.duplicate(true))
+    event_log = next_events
     return true
