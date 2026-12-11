@@ -67,7 +67,7 @@ try{
   await page.evaluate(t=>setTimeOfDay(t),time);
   if(!await page.evaluate(t=>sceneTime===t,time))throw Error('Time phase mismatch '+time);
  }
- await page.getByRole('button',{name:/Записи/}).click();
+ await page.locator('#journal-button').click();
  if(!await page.evaluate(()=>!journal.hidden))throw Error('Journal failed to open');
  await page.getByRole('button',{name:'Закрыть журнал'}).click();
  await page.setViewportSize({width:390,height:844});
