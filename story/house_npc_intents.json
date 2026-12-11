@@ -1,0 +1,757 @@
+{
+  "schema_version": 1,
+  "description": "House cast: independent NPC choices and narration; legacy-equivalent first-period simulation, no special NPC branches in core.",
+  "actors": [
+    {
+      "id": "nor"
+    },
+    {
+      "id": "ruta"
+    }
+  ],
+  "intents": [
+    {
+      "id": "house.ruta.depart_accompanied",
+      "actor": "ruta",
+      "priority": 1100,
+      "once": true,
+      "requires": [
+        {
+          "scope": "world",
+          "key": "transition_done",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "scope": "world",
+          "key": "ruta_present",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "scope": "turn",
+          "key": "cause",
+          "op": "eq",
+          "value": "action:ruta_go"
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "ruta_present",
+          "value": false
+        },
+        {
+          "scope": "world",
+          "key": "ruta_accompanied",
+          "value": true
+        },
+        {
+          "scope": "belief",
+          "actor": "player",
+          "key": "families_met",
+          "value": true,
+          "source": "direct_observation",
+          "confidence": "certain"
+        }
+      ],
+      "scene_order": 10,
+      "trace_order": 10,
+      "trace": {
+        "actor": "ruta",
+        "intent": "seek_help",
+        "outcome": "accompanied"
+      },
+      "scene_lines": [
+        "Ты идёшь с Рутой по дождливым переулкам Нижнего города. Там ждут другие семьи. Проблема оказалась шире одного арестованного переплётчика."
+      ],
+      "visible_to": [
+        "player"
+      ]
+    },
+    {
+      "id": "house.ruta.depart_promise",
+      "actor": "ruta",
+      "priority": 1000,
+      "once": true,
+      "requires": [
+        {
+          "scope": "world",
+          "key": "transition_done",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "scope": "world",
+          "key": "ruta_present",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "scope": "turn",
+          "key": "cause",
+          "op": "neq",
+          "value": "action:ruta_go"
+        },
+        {
+          "scope": "world",
+          "key": "__legacy_commitment_ruta_tomorrow",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "ruta_present",
+          "value": false
+        }
+      ],
+      "scene_order": 10,
+      "trace_order": 10,
+      "trace": {
+        "actor": "ruta",
+        "intent": "seek_help",
+        "outcome": "left"
+      },
+      "scene_lines": [
+        "Из передней доносится женский голос: «Завтра утром у тюрьмы. Пожалуйста, не опаздывайте»."
+      ],
+      "visible_to": [
+        "player"
+      ]
+    },
+    {
+      "id": "house.ruta.depart_delegate",
+      "actor": "ruta",
+      "priority": 900,
+      "once": true,
+      "requires": [
+        {
+          "scope": "world",
+          "key": "transition_done",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "scope": "world",
+          "key": "ruta_present",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "scope": "turn",
+          "key": "cause",
+          "op": "neq",
+          "value": "action:ruta_go"
+        },
+        {
+          "scope": "world",
+          "key": "__legacy_commitment_ruta_tomorrow",
+          "op": "not_true",
+          "value": true
+        },
+        {
+          "scope": "world",
+          "key": "ruta_delegate",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "ruta_present",
+          "value": false
+        }
+      ],
+      "scene_order": 10,
+      "trace_order": 10,
+      "trace": {
+        "actor": "ruta",
+        "intent": "seek_help",
+        "outcome": "left"
+      },
+      "scene_lines": [
+        "Женщина у входа говорит Марте: «Я сама соберу письма остальных семей». Затем закрывается дверь."
+      ],
+      "visible_to": [
+        "player"
+      ]
+    },
+    {
+      "id": "house.ruta.depart_unhelped",
+      "actor": "ruta",
+      "priority": 800,
+      "once": true,
+      "requires": [
+        {
+          "scope": "world",
+          "key": "transition_done",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "scope": "world",
+          "key": "ruta_present",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "scope": "turn",
+          "key": "cause",
+          "op": "neq",
+          "value": "action:ruta_go"
+        },
+        {
+          "scope": "world",
+          "key": "__legacy_commitment_ruta_tomorrow",
+          "op": "not_true",
+          "value": true
+        },
+        {
+          "scope": "world",
+          "key": "ruta_delegate",
+          "op": "not_true",
+          "value": true
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "ruta_present",
+          "value": false
+        }
+      ],
+      "scene_order": 10,
+      "trace_order": 10,
+      "trace": {
+        "actor": "ruta",
+        "intent": "seek_help",
+        "outcome": "left"
+      },
+      "scene_lines": [
+        "Из передней доносится усталый женский голос: «Не стану больше мешать». Щёлкает замок парадной двери."
+      ],
+      "visible_to": [
+        "player"
+      ]
+    },
+    {
+      "id": "house.nor.formal_refusal",
+      "actor": "nor",
+      "priority": 1100,
+      "once": true,
+      "requires": [
+        {
+          "scope": "world",
+          "key": "transition_done",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "in",
+          "value": [
+            "waiting",
+            "contested",
+            "admitted"
+          ]
+        },
+        {
+          "scope": "turn",
+          "key": "cause",
+          "op": "eq",
+          "value": "action:nor_formal"
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "value": "denied"
+        },
+        {
+          "scope": "world",
+          "key": "formal_refused",
+          "value": true
+        },
+        {
+          "scope": "belief",
+          "actor": "player",
+          "key": "nor_formal_refused",
+          "value": true,
+          "source": "direct_observation",
+          "confidence": "certain"
+        }
+      ],
+      "scene_order": 20,
+      "trace_order": 20,
+      "trace": {
+        "actor": "nor",
+        "intent": "copy_registry",
+        "outcome": "formal_refusal",
+        "witness": "player"
+      },
+      "scene_lines": [
+        "Вы составляете официальный отказ. Нор получает экземпляр и убирает его в папку. «Я оспорю это решение», — обещает он. Ты знаешь, что он ушёл без доступа к реестру."
+      ],
+      "visible_to": [
+        "player"
+      ]
+    },
+    {
+      "id": "house.nor.guard_away",
+      "actor": "nor",
+      "priority": 1050,
+      "once": true,
+      "requires": [
+        {
+          "scope": "world",
+          "key": "transition_done",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "in",
+          "value": [
+            "waiting",
+            "contested",
+            "admitted"
+          ]
+        },
+        {
+          "scope": "world",
+          "key": "marta_guard",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "scope": "world",
+          "key": "nor_permission",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "scope": "turn",
+          "key": "cause",
+          "op": "eq",
+          "value": "action:ruta_go"
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "value": "blocked"
+        }
+      ],
+      "scene_order": 20,
+      "trace_order": 20,
+      "trace": {
+        "actor": "nor",
+        "intent": "copy_registry",
+        "outcome": "blocked",
+        "witness": "marta"
+      },
+      "scene_lines": [],
+      "visible_to": []
+    },
+    {
+      "id": "house.nor.guard_heard",
+      "actor": "nor",
+      "priority": 1000,
+      "once": true,
+      "requires": [
+        {
+          "scope": "world",
+          "key": "transition_done",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "in",
+          "value": [
+            "waiting",
+            "contested",
+            "admitted"
+          ]
+        },
+        {
+          "scope": "world",
+          "key": "marta_guard",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "scope": "world",
+          "key": "nor_permission",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "scope": "turn",
+          "key": "cause",
+          "op": "neq",
+          "value": "action:ruta_go"
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "value": "blocked"
+        },
+        {
+          "scope": "belief",
+          "actor": "player",
+          "key": "heard_guard_argument",
+          "value": true,
+          "source": "direct_auditory_observation",
+          "confidence": "certain"
+        }
+      ],
+      "scene_order": 20,
+      "trace_order": 20,
+      "trace": {
+        "actor": "nor",
+        "intent": "copy_registry",
+        "outcome": "blocked",
+        "witness": "marta"
+      },
+      "scene_lines": [
+        "Из передней доносится спор. «Это служебные бумаги, Марта». — «Хозяин велел никого не пускать». Нор раздражённо уходит, громко стукнув каблуками."
+      ],
+      "visible_to": [
+        "player"
+      ]
+    },
+    {
+      "id": "house.nor.copy_supervised",
+      "actor": "nor",
+      "priority": 950,
+      "once": true,
+      "requires": [
+        {
+          "scope": "world",
+          "key": "transition_done",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "in",
+          "value": [
+            "waiting",
+            "contested",
+            "admitted"
+          ]
+        },
+        {
+          "scope": "turn",
+          "key": "cause",
+          "op": "eq",
+          "value": "action:nor_supervise"
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "value": "copied"
+        },
+        {
+          "scope": "world",
+          "key": "nor_copy_mode",
+          "value": "supervised"
+        },
+        {
+          "scope": "belief",
+          "actor": "player",
+          "key": "saw_copy",
+          "value": true,
+          "source": "direct_observation",
+          "confidence": "certain"
+        }
+      ],
+      "scene_order": 20,
+      "trace_order": 20,
+      "trace": {
+        "actor": "nor",
+        "intent": "copy_registry",
+        "outcome": "supervised",
+        "witness": "player"
+      },
+      "scene_lines": [
+        "Нор раскладывает листы прямо перед тобой. Ты сверяешь каждую строку и видишь, что он переписывает имена и даты, а не забирает оригиналы.",
+        "Марта ненадолго заглядывает в дверь с подносом. Увидев, что ты наблюдаешь за копированием, она молча удаляется. Нор складывает свои листы: «Теперь вы знаете, что я унёс»."
+      ],
+      "visible_to": [
+        "player"
+      ]
+    },
+    {
+      "id": "house.nor.copy_unattended_search",
+      "actor": "nor",
+      "priority": 900,
+      "once": true,
+      "requires": [
+        {
+          "scope": "world",
+          "key": "transition_done",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "in",
+          "value": [
+            "waiting",
+            "contested",
+            "admitted"
+          ]
+        },
+        {
+          "scope": "turn",
+          "key": "cause",
+          "op": "eq",
+          "value": "action:desk_search"
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "value": "copied"
+        },
+        {
+          "scope": "world",
+          "key": "nor_copy_mode",
+          "value": "unattended"
+        },
+        {
+          "scope": "belief",
+          "actor": "player",
+          "key": "heard_papers",
+          "value": true,
+          "source": "direct_auditory_observation",
+          "confidence": "certain"
+        }
+      ],
+      "scene_order": 20,
+      "trace_order": 20,
+      "trace": {
+        "actor": "nor",
+        "intent": "copy_registry",
+        "outcome": "unattended",
+        "witness": "marta"
+      },
+      "scene_lines": [
+        "Из-за двери кабинета слышится Марта: «Вам ещё понадобятся бумаги?» Мужчина отвечает: «Нет, благодарю, всё необходимое получил». Шелест листов, затем шаги."
+      ],
+      "visible_to": [
+        "player"
+      ]
+    },
+    {
+      "id": "house.nor.copy_unattended_away",
+      "actor": "nor",
+      "priority": 850,
+      "once": true,
+      "requires": [
+        {
+          "scope": "world",
+          "key": "transition_done",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "in",
+          "value": [
+            "waiting",
+            "contested",
+            "admitted"
+          ]
+        },
+        {
+          "scope": "turn",
+          "key": "cause",
+          "op": "eq",
+          "value": "action:ruta_go"
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "value": "copied"
+        },
+        {
+          "scope": "world",
+          "key": "nor_copy_mode",
+          "value": "unattended"
+        }
+      ],
+      "scene_order": 20,
+      "trace_order": 20,
+      "trace": {
+        "actor": "nor",
+        "intent": "copy_registry",
+        "outcome": "unattended",
+        "witness": "marta"
+      },
+      "scene_lines": [],
+      "visible_to": []
+    },
+    {
+      "id": "house.nor.copy_unattended_other",
+      "actor": "nor",
+      "priority": 700,
+      "once": true,
+      "requires": [
+        {
+          "scope": "world",
+          "key": "transition_done",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "op": "in",
+          "value": [
+            "waiting",
+            "contested",
+            "admitted"
+          ]
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "nor_status",
+          "value": "copied"
+        },
+        {
+          "scope": "world",
+          "key": "nor_copy_mode",
+          "value": "unattended"
+        }
+      ],
+      "scene_order": 20,
+      "trace_order": 20,
+      "trace": {
+        "actor": "nor",
+        "intent": "copy_registry",
+        "outcome": "unattended",
+        "witness": "marta"
+      },
+      "scene_lines": [
+        "Слышится короткое прощание Марты с гостем. Чем он занимался, ты не видел."
+      ],
+      "visible_to": [
+        "player"
+      ]
+    }
+  ],
+  "period_rules": [
+    {
+      "id": "house.period.quiet_after_first",
+      "phase": "before_intents",
+      "priority": 100,
+      "requires": [
+        {
+          "scope": "world",
+          "key": "transition_done",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "effects": [],
+      "scene_order": 5,
+      "scene_lines": [
+        "Дом постепенно затихает. Сегодняшние посетители не вернулись, и у каждого из них теперь свои планы."
+      ],
+      "visible_to": [
+        "player"
+      ]
+    },
+    {
+      "id": "house.period.first_resolved",
+      "phase": "after_intents",
+      "priority": 100,
+      "once": true,
+      "requires": [
+        {
+          "scope": "world",
+          "key": "transition_done",
+          "op": "eq",
+          "value": false
+        }
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "transition_done",
+          "value": true
+        }
+      ],
+      "visible_to": []
+    },
+    {
+      "id": "house.period.ruta_missed",
+      "phase": "after_clock",
+      "priority": 100,
+      "once": true,
+      "requires": [
+        {
+          "scope": "clock",
+          "key": "day",
+          "op": "eq",
+          "value": 3
+        },
+        {
+          "scope": "clock",
+          "key": "period",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "scope": "world",
+          "key": "__legacy_commitment_ruta_tomorrow",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "scope": "world",
+          "key": "__legacy_commitment_ruta_met",
+          "op": "eq",
+          "value": false
+        }
+      ],
+      "effects": [
+        {
+          "scope": "belief",
+          "actor": "player",
+          "key": "ruta_missed",
+          "value": true,
+          "source": "missed_deadline",
+          "confidence": "certain"
+        }
+      ],
+      "observation_line": "Ты не пришёл на обещанную встречу у тюрьмы. Рута не стала ждать весь день.",
+      "visible_to": [
+        "player"
+      ]
+    }
+  ]
+}
