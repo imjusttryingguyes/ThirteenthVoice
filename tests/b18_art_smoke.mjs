@@ -7,7 +7,7 @@ const errors=[];
 page.on('pageerror',e=>errors.push(String(e)));
 page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
 try{
- await page.goto('http://127.0.0.1:8771/playtest/b18/index.html',{waitUntil:'load'});
+ await page.goto('http://127.0.0.1:8772/playtest/b18/index.html',{waitUntil:'load'});
  await page.waitForFunction(()=>Object.keys(imgs).length===5,{timeout:20000});
  // Pixel regression: parchment was embedded as opaque alpha between Marta's arm and waist.
  const matte=await page.evaluate(()=>{
