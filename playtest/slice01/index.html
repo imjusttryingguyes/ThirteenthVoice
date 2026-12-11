@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Тринадцатый голос — Вертикальный срез 01 · Кабинет Эдрика</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <section class="scene" id="stage" aria-label="Кабинет Эдрика, игровая сцена">
+    <canvas id="game" aria-label="Кликните по объекту или по полу для движения"></canvas>
+    <div class="chapter" aria-live="polite"><small>ДОМ ВАРЕНОВ <span class="chapter-rule">✦</span> УТРО</small><strong>Кабинет Эдрика</strong><span id="objective">Найти следы ночного обыска</span></div>
+    <div class="hud">
+      <div class="hints">Удерживай <kbd>Tab</kbd> — важное · <kbd>Shift</kbd> — бежать · <kbd>J</kbd> — записи</div>
+      <div class="controls">
+        <button id="journal-button" aria-label="Открыть журнал улик">Записи <span id="clue-counter">0/3</span></button>
+        <button id="light-button" title="Технический предпросмотр света; сюжет остаётся утром">Свет: утро</button>
+        <button id="reset-button" title="Переиграть сцену">↺</button>
+      </div>
+    </div>
+    <div class="tab-hint" id="tab-hint" hidden>ОТМЕЧЕННЫЕ ОБЪЕКТЫ И ПЕРСОНАЖИ</div>
+  </section>
+  <aside class="folio" id="folio" role="dialog" aria-modal="false" aria-label="Диалог и взаимодействия" hidden>
+    <div class="folio-corner" aria-hidden="true">✣</div>
+    <header class="folio-header"><small>ДОМ ВАРЕНОВ · ДЕЛО 01</small><button class="folio-close" id="close-folio" aria-label="Закрыть разговор">×</button><h2 id="dialog-title">Марта</h2><p id="dialog-subtitle">Экономка дома Варенов</p></header>
+    <div class="folio-body">
+      <div class="portrait-column"><div class="portrait-frame"><img id="portrait" alt="Портрет говорящего персонажа" src=""/><div class="portrait-ornament" id="portrait-ornament" aria-hidden="true">❦</div></div><div class="speaker-label" id="speaker-label">Марта</div><div class="mood-label" id="mood-label">Сдержанная</div></div>
+      <div class="text-column"><div class="ink-rule" aria-hidden="true">❧ ─── ❧</div><p id="dialog-text" class="dialog-text" aria-live="polite"></p><div class="choice-list" id="choices"></div></div>
+    </div>
+    <footer class="folio-footer"><span>ТРИНАДЦАТЫЙ ГОЛОС</span><span id="dialog-footnote">Доверие · Память · Выбор</span></footer>
+  </aside>
+  <aside class="journal" id="journal" hidden aria-label="Журнал расследования"><div class="journal-head"><small>ЧАСТНЫЕ ЗАПИСИ · ДЕНЬ II</small><button id="close-journal" aria-label="Закрыть журнал">×</button><h2>Что я знаю?</h2></div><div id="journal-body" class="journal-body"></div></aside>
+</div>
+<div class="opening" id="opening"><section class="opening-book"><div class="ornament">✣</div><small>ВЕРТИКАЛЬНЫЙ СРЕЗ · ЭПИЗОД I</small><h1>Тринадцатый<br>голос</h1><p class="opening-lead">Кабинет Эдрика</p><div class="opening-rule"></div><p>Король мёртв. Отца обвиняют в его убийстве. Ночью королевские люди перевернули кабинет, но не нашли всего — или забрали именно то, за чем пришли.</p><p>Марта ждёт у стола. Ты пришёл не за воспоминаниями, а за доказательством.</p><button id="begin" disabled>Загрузка рисунков…</button><div class="opening-tip">До коронации — 21 день · Движение: WASD / мышь · Tab подсветит важное</div></section></div>
+<div class="ending" id="ending" hidden><section class="ending-sheet"><small>ЭПИЗОД I · ИТОГ</small><h2>Пустое место</h2><p id="ending-narrative"></p><div class="ending-details" id="ending-details"></div><h3>Захотелось продолжения?</h3><div class="rating" id="rating"><button data-rating="1">1</button><button data-rating="2">2</button><button data-rating="3">3</button><button data-rating="4">4</button><button data-rating="5">5</button></div><div class="ending-actions"><button id="copy-report">Скопировать результат</button><button id="restart-ending">Пройти иначе</button></div><small id="copy-message">Оценка остаётся в браузере до копирования; ничего не отправляется на сервер.</small></section></div>
+<script src="game.js" defer></script>
+</body></html>

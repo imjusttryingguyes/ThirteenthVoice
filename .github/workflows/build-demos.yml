@@ -196,6 +196,18 @@ jobs:
           test -s build/web/playtest/b18/assets/heir.webp
           test -s build/web/playtest/b18/assets/marta.webp
 
+      - name: Stage complete Edric vertical slice 01
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/web/playtest/slice01/assets
+          cp playtest/slice01/index.html build/web/playtest/slice01/
+          cp playtest/slice01/styles.css playtest/slice01/game.js build/web/playtest/slice01/
+          cp playtest/slice01/assets/*.webp build/web/playtest/slice01/assets/
+          test -s build/web/playtest/slice01/assets/marta_stern.webp
+          test -s build/web/playtest/slice01/assets/heir.webp
+          test -s build/web/playtest/b11/assets/study.webp
+
       - name: Cache Chromium for visual smoke tests
         uses: actions/cache@v4
         with:
@@ -277,6 +289,16 @@ jobs:
           trap 'kill $SERVER_PID || true' EXIT
           sleep 1
           node tests/b18_art_smoke.mjs
+
+      - name: Strict smoke test of Edric vertical slice 01
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8773 --directory build/web > /tmp/slice01-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          sleep 1
+          node tests/vertical_slice_01_smoke.mjs
 
       - name: Upload visual smoke screenshots
         if: always()
