@@ -1,0 +1,478 @@
+{
+  "version": "0.2",
+  "status": "proposal_cast_user_authorized_council_roles",
+  "as_of": "2026-12-11",
+  "source": "docs/gameplay/MACRO_POLITICAL_CAST_V02_PROPOSAL.md",
+  "actor_fields": [
+    "id",
+    "working_name",
+    "primary_group",
+    "tier",
+    "canon_status"
+  ],
+  "relationship_fields": [
+    "from",
+    "to",
+    "meaning"
+  ],
+  "political_actors": [
+    [
+      "edric",
+      "Эдрик Варен",
+      "family",
+      "strategic",
+      "gdd"
+    ],
+    [
+      "adrian",
+      "Адриан",
+      "reform",
+      "strategic",
+      "gdd"
+    ],
+    [
+      "laurent",
+      "Лоран",
+      "radical",
+      "strategic",
+      "gdd_core_user_chancellery_seat"
+    ],
+    [
+      "queen",
+      "Королева-регент",
+      "regency",
+      "strategic",
+      "gdd_core_user_dynastic_details"
+    ],
+    [
+      "cassian",
+      "Кассиан — сын королевы",
+      "sacral",
+      "strategic",
+      "user_author_role_council_church"
+    ],
+    [
+      "duke",
+      "Герцог Реван Дорн",
+      "aristocracy",
+      "strategic",
+      "user_aristocratic_traditionalist_role_working_name"
+    ],
+    [
+      "moderate_friend",
+      "Друг детства Адриана — лидер умеренных республиканцев",
+      "moderate",
+      "strategic",
+      "user_author_role_name_open"
+    ],
+    [
+      "guard_head",
+      "Гален Ро — командующий стражей",
+      "guard",
+      "strategic",
+      "gdd_role_working_name"
+    ],
+    [
+      "primate",
+      "Примас Севериан",
+      "church",
+      "strategic",
+      "gdd_role_working_name"
+    ],
+    [
+      "friend",
+      "Граф Дариан Фельт — друг Эдрика",
+      "aristocracy",
+      "strategic",
+      "gdd_role_user_aristocratic_seat_working_name"
+    ],
+    [
+      "yvette",
+      "Иветта Рен",
+      "regency",
+      "strategic",
+      "gdd_working_character"
+    ],
+    [
+      "investigator",
+      "Квинт Роэн — следователь",
+      "investigation",
+      "strategic",
+      "new_proposal"
+    ],
+    [
+      "bishop",
+      "Епископ Валлен",
+      "sacral",
+      "operational",
+      "new_proposal"
+    ],
+    [
+      "estor",
+      "Капитан Эстор",
+      "sacral",
+      "operational",
+      "new_proposal"
+    ],
+    [
+      "roksana",
+      "Леди Роксана Вэр",
+      "aristocracy",
+      "operational",
+      "user_aristocratic_traditionalist_role_working_name"
+    ],
+    [
+      "leon",
+      "Леон Арвель",
+      "reform",
+      "operational",
+      "new_proposal"
+    ],
+    [
+      "judith",
+      "Юдит Ассель",
+      "moderate",
+      "operational",
+      "new_proposal"
+    ],
+    [
+      "guild",
+      "Тарен Соль",
+      "city",
+      "operational",
+      "new_proposal"
+    ],
+    [
+      "leya",
+      "Лея Мартен",
+      "moderate",
+      "operational",
+      "new_proposal"
+    ],
+    [
+      "eva",
+      "Эва Тасс",
+      "radical",
+      "operational",
+      "gdd_working_character"
+    ],
+    [
+      "radan",
+      "Радан Хольт",
+      "radical",
+      "operational",
+      "new_proposal"
+    ],
+    [
+      "thorn",
+      "Маркелл Торн",
+      "guard",
+      "operational",
+      "gdd_working_character"
+    ],
+    [
+      "damir",
+      "Дамир Келль",
+      "guard",
+      "operational",
+      "gdd_working_character"
+    ],
+    [
+      "mirana",
+      "Сестра Мирана",
+      "church",
+      "operational",
+      "gdd_working_character"
+    ]
+  ],
+  "secondary_actor_ids": [
+    "marta",
+    "adela",
+    "ruta",
+    "nor",
+    "ruta_brother",
+    "scribe",
+    "convoy_relative",
+    "palace_witness",
+    "messenger",
+    "house_servant",
+    "church_archivist",
+    "printer",
+    "apprentice",
+    "guard",
+    "medical_assistant",
+    "coachman"
+  ],
+  "relationships": [
+    [
+      "edric",
+      "adrian",
+      "secret_pact"
+    ],
+    [
+      "edric",
+      "laurent",
+      "betrayal"
+    ],
+    [
+      "edric",
+      "queen",
+      "secret_reform_coalition"
+    ],
+    [
+      "edric",
+      "friend",
+      "trust_sensitive"
+    ],
+    [
+      "edric",
+      "investigator",
+      "confession"
+    ],
+    [
+      "queen",
+      "adrian",
+      "conditional_support"
+    ],
+    [
+      "queen",
+      "cassian",
+      "maternal_tie_proposal"
+    ],
+    [
+      "queen",
+      "yvette",
+      "procedural_dependence"
+    ],
+    [
+      "queen",
+      "guard_head",
+      "interim_orders"
+    ],
+    [
+      "queen",
+      "primate",
+      "conditional_moral_alliance"
+    ],
+    [
+      "adrian",
+      "duke",
+      "conditional_compromise"
+    ],
+    [
+      "adrian",
+      "moderate_friend",
+      "childhood_friendship_and_divergent_political_projects"
+    ],
+    [
+      "adrian",
+      "leon",
+      "reform_team"
+    ],
+    [
+      "adrian",
+      "cassian",
+      "succession_conflict"
+    ],
+    [
+      "laurent",
+      "moderate_friend",
+      "shared_republic_disputed_means"
+    ],
+    [
+      "laurent",
+      "eva",
+      "network"
+    ],
+    [
+      "laurent",
+      "radan",
+      "violence_dispute"
+    ],
+    [
+      "laurent",
+      "friend",
+      "coercion_via_network"
+    ],
+    [
+      "duke",
+      "friend",
+      "noble_debts"
+    ],
+    [
+      "duke",
+      "roksana",
+      "aristocratic_rivalry"
+    ],
+    [
+      "duke",
+      "cassian",
+      "conditional_privilege_bargain"
+    ],
+    [
+      "duke",
+      "guild",
+      "financial_leverage"
+    ],
+    [
+      "moderate_friend",
+      "judith",
+      "constitutional_legal_team"
+    ],
+    [
+      "moderate_friend",
+      "leya",
+      "suffrage_conflict"
+    ],
+    [
+      "moderate_friend",
+      "guild",
+      "conditional_city_funding"
+    ],
+    [
+      "cassian",
+      "bishop",
+      "religious_claim"
+    ],
+    [
+      "cassian",
+      "estor",
+      "paramilitary_risk"
+    ],
+    [
+      "bishop",
+      "primate",
+      "theological_split"
+    ],
+    [
+      "estor",
+      "guard_head",
+      "conflicting_oaths"
+    ],
+    [
+      "guard_head",
+      "thorn",
+      "chain_of_command"
+    ],
+    [
+      "thorn",
+      "damir",
+      "procedural_doubt"
+    ],
+    [
+      "thorn",
+      "mirana",
+      "medical_exemptions"
+    ],
+    [
+      "primate",
+      "mirana",
+      "humanitarian_church"
+    ],
+    [
+      "investigator",
+      "guard_head",
+      "chain_of_evidence"
+    ],
+    [
+      "investigator",
+      "yvette",
+      "official_procedure"
+    ],
+    [
+      "eva",
+      "leya",
+      "information_network"
+    ],
+    [
+      "guild",
+      "leya",
+      "trade_and_social_conflict"
+    ],
+    [
+      "roksana",
+      "adrian",
+      "conditional_independent_nobles"
+    ],
+    [
+      "judith",
+      "yvette",
+      "procedural_cooperation"
+    ],
+    [
+      "damir",
+      "investigator",
+      "records_and_evidence"
+    ]
+  ],
+  "council_membership": {
+    "status": "user_authorized_roles",
+    "ten_seats": [
+      {
+        "seat": "appointed_heir",
+        "holder": "adrian",
+        "category": "dynastic"
+      },
+      {
+        "seat": "queen_consort",
+        "holder": "queen",
+        "category": "regency"
+      },
+      {
+        "seat": "varens_great_house",
+        "holder": "player",
+        "category": "aristocracy",
+        "note": "seat transfers to eldest eligible child on father's detention; gender rule unresolved"
+      },
+      {
+        "seat": "friends_great_house",
+        "holder": "friend",
+        "category": "aristocracy"
+      },
+      {
+        "seat": "traditional_house_one",
+        "holder": "duke",
+        "category": "aristocracy",
+        "note": "working identity"
+      },
+      {
+        "seat": "traditional_house_two",
+        "holder": "roksana",
+        "category": "aristocracy",
+        "note": "working identity"
+      },
+      {
+        "seat": "church_pontiff",
+        "holder": "primate",
+        "category": "church"
+      },
+      {
+        "seat": "church_second",
+        "holder": "cassian",
+        "category": "church"
+      },
+      {
+        "seat": "royal_chancellery",
+        "holder": "laurent",
+        "category": "chancellery"
+      },
+      {
+        "seat": "lower_estates",
+        "holder": "moderate_friend",
+        "category": "lower_estates",
+        "note": "first and only presiding officer lower consultative chamber"
+      }
+    ],
+    "participation": "in_person_only",
+    "heir_absent_until_funeral": true,
+    "majority_threshold": "not_yet_decided",
+    "protagonist_sex_and_lineage": "unresolved_earlier_GDD_options",
+    "seat_transfer_vs_proxy": "requires_explicit_custom",
+    "all_nomination_rights_when_heir_rejected": true
+  },
+  "notes": [
+    "Count of 24 politically significant NPCs excludes player; player is tenth council member and separate controllable protagonist.",
+    "Old Serafina placeholder retired as moderate leader; new childhood-friend role has no final name.",
+    "Councillor identity and political allegiances are not public omniscience of playable character."
+  ]
+}
