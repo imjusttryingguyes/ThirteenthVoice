@@ -186,6 +186,16 @@ jobs:
           test -s build/web/playtest/b17/assets/heir.webp
           test -s build/web/playtest/b17/assets/marta.webp
 
+      - name: Stage B18 editable-mask preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/web/playtest/b18/assets
+          cp playtest/b18/index.html build/web/playtest/b18/index.html
+          cp playtest/b18/assets/*.webp build/web/playtest/b18/assets/
+          test -s build/web/playtest/b18/assets/heir.webp
+          test -s build/web/playtest/b18/assets/marta.webp
+
       - name: Cache Chromium for visual smoke tests
         uses: actions/cache@v4
         with:
@@ -257,6 +267,16 @@ jobs:
           trap 'kill $SERVER_PID || true' EXIT
           sleep 1
           node tests/b17_art_smoke.mjs
+
+      - name: B18 editable-mask gameplay smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8772 --directory build/web > /tmp/b18-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          sleep 1
+          node tests/b18_art_smoke.mjs
 
       - name: Upload visual smoke screenshots
         if: always()
