@@ -9,6 +9,15 @@ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
 try{
  await page.goto('http://127.0.0.1:8771/playtest/b17/index.html',{waitUntil:'load'});
  await page.waitForFunction(()=>Object.keys(imgs).length===5,{timeout:20000});
+ // Pixel regression: parchment was embedded as opaque alpha between Marta's arm and waist.
+ const matte=await page.evaluate(()=>{
+  function alphaAt(img,x,y){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+   const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);return g.getImageData(x,y,1,1).data[3];}
+  return {martaWaist:alphaAt(imgs.marta,90,320),martaWaistLower:alphaAt(imgs.marta,90,340),
+   heirHairEdge:alphaAt(imgs.heir,145,1),martaFace:alphaAt(imgs.marta,160,120)};
+ });
+ if(matte.martaWaist>25||matte.martaWaistLower>25||matte.heirHairEdge>25||matte.martaFace<220)
+  throw Error('Character alpha cleanup regressed: '+JSON.stringify(matte));
  await page.getByRole('button',{name:'Войти в кабинет'}).click();
  const before=await page.evaluate(()=>{
   const t=transform(),r=stage.getBoundingClientRect();
