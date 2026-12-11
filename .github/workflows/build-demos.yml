@@ -84,6 +84,9 @@ jobs:
           godot --headless --path . --script res://tests/house_narrative_adapter_headless.gd 2>&1 | tee godot-house-adapter.log
           grep -E 'HOUSE ADAPTER PARITY TESTS PASSED:' godot-house-adapter.log
           if grep -E 'SCRIPT ERROR|HOUSE ADAPTER FAIL|HOUSE ADAPTER PARITY TESTS FAILED' godot-house-adapter.log; then exit 1; fi
+          godot --headless --path . --script res://tests/house_intents_parity_headless.gd 2>&1 | tee godot-house-intents-parity.log
+          grep -E 'HOUSE INTENTS PARITY TESTS PASSED:' godot-house-intents-parity.log
+          if grep -E 'SCRIPT ERROR|HOUSE INTENTS PARITY FAIL|HOUSE INTENTS PARITY TESTS FAILED' godot-house-intents-parity.log; then exit 1; fi
           if grep -E 'SCRIPT ERROR|HOUSE TESTS FAILED' godot-tests.log; then exit 1; fi
 
       - name: Smoke test main scene
