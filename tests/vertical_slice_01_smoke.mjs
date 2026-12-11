@@ -52,6 +52,8 @@ try{
  const raidButton=page.getByRole('button',{name:'Что случилось во время обыска?'});
  if(await raidButton.getAttribute('data-seen'))throw Error('New Marta topic falsely seen');
  await raidButton.click();
+ const sternPortrait=await page.locator('#portrait').getAttribute('src');
+ if(!sternPortrait.includes('marta_stern.webp'))throw Error('Marta should react sternly immediately to the raid topic');
  if(await raidButton.getAttribute('data-seen')!=='true')throw Error('Marta conversation did not acquire seen marker');
  if(await page.getByRole('button',{name:'Где Адела Весс?'}).getAttribute('data-seen'))
   throw Error('Different Marta topic must remain unread');
@@ -63,7 +65,7 @@ try{
   throw Error('Return to exploration must never be marked seen');
  if(!await page.evaluate(()=>complete()))throw Error('Main clue chain did not complete');
  const portraitSrc=await page.locator('#portrait').getAttribute('src');
- if(!portraitSrc.includes('marta_stern.webp'))throw Error('Emotional portrait state did not change');
+ if(!portraitSrc.includes('marta_guarded.webp'))throw Error('Reopened Marta menu should restore guarded portrait');
  await page.screenshot({path:'build/screenshots/slice01-marta-stern.png'});
  await page.getByRole('button',{name:'Решить, что делать с находкой'}).click();
  await page.getByRole('button',{name:'Рассказать Марте всё и попросить помощи'}).click();
