@@ -84,7 +84,7 @@ func _initialize() -> void:
             "all NPCs still tick in period " + str(i + 2))
     check(sim.clock == {"day": 3, "period": 0}, "four periods roll to the next day")
 
-    var saved := JSON.parse_string(JSON.stringify(sim.snapshot()))
+    var saved: Variant = JSON.parse_string(JSON.stringify(sim.snapshot()))
     var clone := NarrativeEngine.new()
     check(clone.configure(fixture()).get("ok", false) and clone.restore(saved),
         "per-period decisions survive save and restore")
