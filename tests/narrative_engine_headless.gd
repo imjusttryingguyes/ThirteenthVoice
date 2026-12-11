@@ -54,7 +54,15 @@ func _initialize() -> void:
     var saved: Variant = JSON.parse_string(JSON.stringify(study.snapshot()))
     var restored := make_engine(fixtures["study"])
     check(restored.restore(saved), "snapshot restores after JSON serialization")
-    check(restored.snapshot() == study.snapshot(), "snapshot round-trip exactly reproduces entire state")
+    var after_restore: Dictionary = restored.snapshot()
+    var before_save: Dictionary = study.snapshot()
+    if after_restore != before_save:
+        for field in before_save.keys():
+            if after_restore.get(field) != before_save.get(field):
+                print("ROUNDTRIP FIELD DIFFERENCE: ", field,
+                    " expected=", JSON.stringify(before_save[field]),
+                    " actual=", JSON.stringify(after_restore.get(field)))
+    check(after_restore == before_save, "snapshot round-trip exactly reproduces entire state")
     var before: Dictionary = restored.snapshot()
     check(not restored.restore({"schema_version": 99}), "incompatible saves rejected")
     check(restored.snapshot() == before, "failed restore is non-destructive")
