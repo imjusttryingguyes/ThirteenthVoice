@@ -31,7 +31,17 @@ try{
  await page.evaluate(()=>actOn('desk',true));
  await page.getByRole('button',{name:'Осмотреть поверхность'}).waitFor({timeout:20000});
  await page.screenshot({path:'build/screenshots/slice01-dialogue-desk.png'});
- await page.getByRole('button',{name:'Осмотреть поверхность'}).click();
+ const inspectButton=page.getByRole('button',{name:'Осмотреть поверхность'});
+ if(await inspectButton.getAttribute('data-seen'))throw Error('Fresh inspection falsely marked as used');
+ await inspectButton.click();
+ if(await inspectButton.getAttribute('data-seen')!=='true')throw Error('Used desk inspection did not acquire seen marker');
+ if(!await inspectButton.isEnabled())throw Error('Previously seen observation must remain repeatable');
+ await page.getByRole('button',{name:'Открыть обычный ящик'}).click();
+ const closeDrawer=page.getByRole('button',{name:'Закрыть обычный ящик'});
+ if(await closeDrawer.getAttribute('data-seen'))throw Error('Closing a drawer is not a previously inspected topic');
+ await closeDrawer.click();
+ if(await page.getByRole('button',{name:'Открыть обычный ящик'}).getAttribute('data-seen')!=='true')
+  throw Error('Reopening inspected drawer should carry seen marker');
  await page.getByRole('button',{name:'Открыть обычный ящик'}).click();
  await page.getByRole('button',{name:'Сверить опись со следами обыска'}).click();
  await page.getByRole('button',{name:'Проверить потайное отделение'}).click();
@@ -39,7 +49,18 @@ try{
  await page.getByRole('button',{name:'Вернуться к исследованию'}).click();
  await page.evaluate(()=>actOn('marta',true));
  await page.getByRole('button',{name:'Что случилось во время обыска?'}).waitFor({timeout:20000});
- await page.getByRole('button',{name:'Что случилось во время обыска?'}).click();
+ const raidButton=page.getByRole('button',{name:'Что случилось во время обыска?'});
+ if(await raidButton.getAttribute('data-seen'))throw Error('New Marta topic falsely seen');
+ await raidButton.click();
+ if(await raidButton.getAttribute('data-seen')!=='true')throw Error('Marta conversation did not acquire seen marker');
+ if(await page.getByRole('button',{name:'Где Адела Весс?'}).getAttribute('data-seen'))
+  throw Error('Different Marta topic must remain unread');
+ await page.getByRole('button',{name:'Вернуться к исследованию'}).click();
+ await page.evaluate(()=>talkToMarta());
+ if(await page.getByRole('button',{name:'Что случилось во время обыска?'}).getAttribute('data-seen')!=='true')
+  throw Error('Previously discussed topic not retained after re-opening Marta');
+ if(await page.getByRole('button',{name:'Вернуться к исследованию'}).getAttribute('data-seen'))
+  throw Error('Return to exploration must never be marked seen');
  if(!await page.evaluate(()=>complete()))throw Error('Main clue chain did not complete');
  const portraitSrc=await page.locator('#portrait').getAttribute('src');
  if(!portraitSrc.includes('marta_stern.webp'))throw Error('Emotional portrait state did not change');
@@ -63,6 +84,11 @@ try{
  if(variants.some(x=>x.choice!==x.stored||!x.visible))throw Error('Ending branch regression '+JSON.stringify(variants));
  // Time-of-day architecture must change visible tint, without changing the original painting.
  await page.evaluate(()=>reset());
+ if(!await page.evaluate(()=>seenChoices.size===0))throw Error('New playthrough did not clear used choices');
+ await page.evaluate(()=>talkToMarta());
+ if(await page.getByRole('button',{name:'Что случилось во время обыска?'}).getAttribute('data-seen'))
+  throw Error('Seen marker leaked into new playthrough');
+ await page.keyboard.press('Escape');
  for(const time of ['day','evening','night','morning']){
   await page.evaluate(t=>setTimeOfDay(t),time);
   if(!await page.evaluate(t=>sceneTime===t,time))throw Error('Time phase mismatch '+time);
