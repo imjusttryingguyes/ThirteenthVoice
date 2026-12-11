@@ -122,9 +122,9 @@ func _validate_condition(raw: Variant, context: String, errors: Array[String]) -
     if c.has("not"):
         _validate_condition(c["not"], context, errors)
         return
-    if not str(c.get("scope", "world")) in SCOPES:
+    if not (str(c.get("scope", "world")) in SCOPES):
         errors.append(context + ": unknown condition scope")
-    if not str(c.get("op", "eq")) in OPS:
+    if not (str(c.get("op", "eq")) in OPS):
         errors.append(context + ": unknown condition operator")
     if str(c.get("key", "")).is_empty():
         errors.append(context + ": missing condition key")
@@ -138,11 +138,11 @@ func _validate_effect(raw: Variant, context: String, errors: Array[String]) -> v
     var e: Dictionary = raw
     var scope := str(e.get("scope", "world"))
     var op := str(e.get("op", "set"))
-    if not scope in SCOPES or scope == "clock" or scope == "operations":
+    if not (scope in SCOPES) or scope == "clock" or scope == "operations":
         errors.append(context + ": unsupported effect scope " + scope)
-    if not op in ["set", "delta", "patch"]:
+    if not (op in ["set", "delta", "patch"]):
         errors.append(context + ": unsupported effect operation " + op)
-    if op == "delta" and not scope in ["relation", "resource"]:
+    if op == "delta" and not (scope in ["relation", "resource"]):
         errors.append(context + ": delta only for relation/resource")
     if op == "patch" and scope != "commitment":
         errors.append(context + ": patch only for commitment")
@@ -150,6 +150,8 @@ func _validate_effect(raw: Variant, context: String, errors: Array[String]) -> v
         errors.append(context + ": missing effect key")
     if op == "patch" and not (e.get("value", null) is Dictionary):
         errors.append(context + ": patch requires object value")
+    if scope == "evidence" and not (e.get("value", null) is Dictionary):
+        errors.append(context + ": evidence requires provenance object")
 
 func fact(scope: String, key: String, actor: String = "player", target: String = "") -> Variant:
     match scope:
@@ -187,11 +189,11 @@ func condition_ok(c: Dictionary, acting: String = "player") -> bool:
         "neq": return actual != expected
         "not_true": return actual != true
         "in": return actual in expected
-        "not_in": return not actual in expected
-        "gt": return actual is int or actual is float and actual > expected
-        "gte": return actual is int or actual is float and actual >= expected
-        "lt": return actual is int or actual is float and actual < expected
-        "lte": return actual is int or actual is float and actual <= expected
+        "not_in": return not (actual in expected)
+        "gt": return (actual is int or actual is float) and actual > expected
+        "gte": return (actual is int or actual is float) and actual >= expected
+        "lt": return (actual is int or actual is float) and actual < expected
+        "lte": return (actual is int or actual is float) and actual <= expected
     return false
 
 func can_use(id: String) -> Dictionary:
