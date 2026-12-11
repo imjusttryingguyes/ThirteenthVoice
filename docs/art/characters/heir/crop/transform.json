@@ -1,0 +1,12 @@
+{
+  "output_size": [
+    306,
+    1000
+  ],
+  "source_scale": 1.49191527,
+  "source_offset": [
+    45.9413893,
+    16.1304355
+  ],
+  "method": "SIFT+RANSAC alignment to the approved initial sprite, inverse affine sampling"
+}

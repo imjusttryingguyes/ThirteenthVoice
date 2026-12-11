@@ -1,0 +1,40 @@
+name: Verify Meshy B18 art pipeline
+
+on:
+  pull_request:
+    paths:
+      - 'docs/art/characters/**'
+      - 'scripts/art/**'
+      - 'tests/b18_art_pipeline_test.py'
+      - '.github/workflows/art-sprites.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/art/characters/**'
+      - 'scripts/art/**'
+      - 'tests/b18_art_pipeline_test.py'
+      - '.github/workflows/art-sprites.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  asset-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install image processing dependencies
+        run: python -m pip install -r scripts/art/requirements.txt
+      - name: Validate source files, transparent masks and exported sprites
+        run: python tests/b18_art_pipeline_test.py
+      - name: Rebuild exact cropped artwork and game sprites from canon
+        run: python scripts/art/export_character.py --character all
+      - name: Check rebuilt masks and exported alpha
+        run: python tests/b18_art_pipeline_test.py
