@@ -27,6 +27,11 @@ const hotspotDefs=[
  {id:'map',label:'Карта на стене',x:118,y:390,rx:116,ry:198,glow:[120,386,110,180],near:near.map,important:false}
 ];
 const localState={speaker:'',mood:''};
+// Selection history is UI-only, separate from world knowledge and one-time actions.
+// Keyed by stable interaction context + action ID, never by changing Russian labels.
+const seenChoices=new Set();
+function choiceVisitKey(context,id){return context+':'+id}
+
 const timeLighting={
  morning:{label:'утро',colour:'#f7d8a1',alpha:.065},
  day:{label:'день',colour:'#f7e6bc',alpha:.035},
@@ -92,10 +97,26 @@ function setSpeaker(who,mood){localState.speaker=who;localState.mood=mood;
  // Re-trigger painterly fade when emotional state changes.
  portrait.style.animation='none';void portrait.offsetWidth;portrait.style.animation='portrait-appear .34s ease both';
 }
-function showFolio({title,subtitle='',speaker='heir',mood='reflective',text='',options=[]}){
+function showFolio({title,subtitle='',speaker='heir',mood='reflective',text='',options=[],context='general'}){
  open=true;app.classList.add('interacting');folio.hidden=false;journal.hidden=true;
  dialogTitle.textContent=title;dialogSubtitle.textContent=subtitle;dialogText.textContent=text;setSpeaker(speaker,mood);
- choicesNode.replaceChildren();options.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o.label;if(o.leave)b.classList.add('leave');b.dataset.action=o.id||`choice-${i}`;b.onclick=()=>{o.run?.()};choicesNode.append(b)});
+ choicesNode.replaceChildren();options.forEach((o,i)=>{
+  const b=document.createElement('button'),id=o.id||`choice-${i}`;
+  const track=!o.leave&&o.track!==false;
+  const key=choiceVisitKey(context,id),seen=track&&seenChoices.has(key);
+  b.type='button';b.textContent=o.label;b.dataset.action=id;
+  b.setAttribute('aria-label',o.label);
+  if(o.leave)b.classList.add('leave');
+  if(seen){
+    b.classList.add('is-seen');b.dataset.seen='true';
+    const notice=context==='marta'?'Уже обсуждали':'Уже осмотрено';
+    b.setAttribute('aria-description',notice);
+    const mark=document.createElement('span');mark.className='choice-status';mark.textContent='✓ '+notice;
+    mark.setAttribute('aria-hidden','true');b.append(mark);
+  }
+  b.onclick=()=>{if(track)seenChoices.add(key);o.run?.()};
+  choicesNode.append(b);
+});
  // Restore text scrolling when a different topic is chosen.
  folio.querySelector('.text-column').scrollTop=0;
 }
@@ -109,27 +130,27 @@ function talkToMarta(text=null,mood='guarded'){
  {id:'father',label:'Каким отец был дома?',run:()=>{flag('fatherAsked');talkToMarta('«Он мог не замечать людей неделями. Но когда кухарка заболела, вызвал лучшего лекаря и оплатил лечение. А наутро забыл спросить, как она».','tired')}
  }];
  if(flags.secretOpened){opts.push({id:'letter',label:'В тайнике пропало письмо. Вы что-нибудь знаете?',run:()=>talkToMarta('«В тот ящик я никогда не заглядывала. Эдрик не любил чужих рук рядом с его бумагами. Но вчера один из обыскивающих знал, куда смотреть. Этого я не забуду».','stern')})}
- if(complete())opts.push({id:'decision',label:'Решить, что делать с находкой',run:finalChoiceMenu});
+ if(complete())opts.push({id:'decision',label:'Решить, что делать с находкой',track:false,run:finalChoiceMenu});
  opts.push(leave);
- showFolio({title:'Марта',subtitle:'Экономка дома Варенов',speaker:'marta',mood,text:text|| (flags.martaSpoken&&flags.raidAsked?'Марта сводит брови. «Вы хотели ещё о чём-то спросить?»':'Марта ровняет края бумаг и поднимает глаза.\n«Вы рано вернулись. Я думала, сегодня вам будет не до кабинета».'),options:opts});
+ showFolio({context:'marta',title:'Марта',subtitle:'Экономка дома Варенов',speaker:'marta',mood,text:text|| (flags.martaSpoken&&flags.raidAsked?'Марта сводит брови. «Вы хотели ещё о чём-то спросить?»':'Марта ровняет края бумаг и поднимает глаза.\n«Вы рано вернулись. Я думала, сегодня вам будет не до кабинета».'),options:opts});
 }
 function deskMenu(text=null){
  const opts=[{id:'inspect',label:'Осмотреть поверхность',run:()=>{flag('deskSeen');deskMenu('Под рукой — вмятины от тяжёлых предметов и свежие царапины. Кто-то двигал ящики, но, кажется, не нашёл всего.')}}];
- opts.push({id:'drawer',label:drawerOpen?'Закрыть обычный ящик':'Открыть обычный ящик',run:()=>{drawerOpen=!drawerOpen;if(drawerOpen)flag('drawerSeen');deskMenu(drawerOpen?'Внутри обычного ящика осталась официальная опись. Она перечисляет три вскрытых хранилища. На её полях — пометки чужой рукой. Это не тайник.':'Обычный ящик закрывается с глухим щелчком.')}});
+ opts.push({id:drawerOpen?'drawer-close':'drawer',track:!drawerOpen,label:drawerOpen?'Закрыть обычный ящик':'Открыть обычный ящик',run:()=>{drawerOpen=!drawerOpen;if(drawerOpen)flag('drawerSeen');deskMenu(drawerOpen?'Внутри обычного ящика осталась официальная опись. Она перечисляет три вскрытых хранилища. На её полях — пометки чужой рукой. Это не тайник.':'Обычный ящик закрывается с глухим щелчком.')}});
  if(flags.drawerSeen&&flags.deskSeen)opts.push({id:'compare',label:'Сверить опись со следами обыска',run:()=>{flag('inventoryCompared');deskMenu('В описи значатся три вскрытых хранилища, но следы говорят о большем. Один ящик обошли в официальном отчёте.')}});
  if(flags.inventoryCompared)opts.push({id:'secret',label:flags.secretOpened?'Ещё раз заглянуть в тайник':'Проверить потайное отделение',run:()=>{flag('secretOpened');deskMenu('Под боковой кромкой — знакомая пружина. За створкой пусто. На более светлом дереве ясно виден прямоугольник: здесь лежал конверт. Его забрали. Кто-то знал о тайнике до обыска.')}});
  opts.push(leave);
- showFolio({title:'Стол Эдрика',subtitle:'Записи · печати · повреждённые ящики',speaker:'heir',mood:'reflective',text:text||'Здесь прежде не было ни одного листа не на своём месте. Теперь стол словно пытается скрыть, что делали с ним ночью.',options:opts});
+ showFolio({context:'desk',title:'Стол Эдрика',subtitle:'Записи · печати · повреждённые ящики',speaker:'heir',mood:'reflective',text:text||'Здесь прежде не было ни одного листа не на своём месте. Теперь стол словно пытается скрыть, что делали с ним ночью.',options:opts});
 }
 function shelvesMenu(text=null){
  flag('shelfSeen');
- showFolio({title:'Книжные шкафы',subtitle:'Не всё на своих полках',speaker:'heir',mood:'reflective',text:text||'Книжные ряды выглядят почти нетронутыми. Но внизу зияет пустота шириной с тонкий шкаф. В официальной описи о нём ни слова.',options:[{id:'shelf-note',label:'Запомнить отсутствие шкафа',run:()=>shelvesMenu('Ты проводишь рукой по пыльному полу. Доски здесь светлее — шкаф перенесли недавно. Ещё одна деталь, которой нет в отчёте.')},leave]});
+ showFolio({context:'shelves',title:'Книжные шкафы',subtitle:'Не всё на своих полках',speaker:'heir',mood:'reflective',text:text||'Книжные ряды выглядят почти нетронутыми. Но внизу зияет пустота шириной с тонкий шкаф. В официальной описи о нём ни слова.',options:[{id:'shelf-note',label:'Запомнить отсутствие шкафа',run:()=>shelvesMenu('Ты проводишь рукой по пыльному полу. Доски здесь светлее — шкаф перенесли недавно. Ещё одна деталь, которой нет в отчёте.')},leave]});
 }
-function mapMenu(){flag('mapSeen');showFolio({title:'Карта и бумаги',subtitle:'Наметки на границе владений',speaker:'heir',mood:'alert',text:'Пальцем отец вёл по этой карте линии, о которых никогда не говорил за ужином. Сегодня они похожи на пути, по которым ему уже не дадут пройти.',options:[leave]});}
-function windowMenu(){flag('windowSeen');showFolio({title:'Окно',subtitle:'Холодный сад за стеклом',speaker:'heir',mood:'reflective',text:'За стеклом — голые кусты и мокрые дорожки. Издалека доносится похоронный колокол: столицу постепенно заставляют привыкать к отсутствию короля.',options:[leave]});}
+function mapMenu(){flag('mapSeen');showFolio({context:'map',title:'Карта и бумаги',subtitle:'Наметки на границе владений',speaker:'heir',mood:'alert',text:'Пальцем отец вёл по этой карте линии, о которых никогда не говорил за ужином. Сегодня они похожи на пути, по которым ему уже не дадут пройти.',options:[leave]});}
+function windowMenu(){flag('windowSeen');showFolio({context:'window',title:'Окно',subtitle:'Холодный сад за стеклом',speaker:'heir',mood:'reflective',text:'За стеклом — голые кусты и мокрые дорожки. Издалека доносится похоронный колокол: столицу постепенно заставляют привыкать к отсутствию короля.',options:[leave]});}
 function finalChoiceMenu(){
  if(!complete())return talkToMarta('«Вы ещё не знаете достаточно, чтобы решить, кому верить».','stern');
- showFolio({title:'Кому принадлежит правда?',subtitle:'Решение необратимо для этого эпизода',speaker:'heir',mood:'resolved',text:'Письмо исчезло из тайника, который должен был быть известен немногим. Марта видела обыск. Опись говорит не всю правду.\n\nЧто ты сделаешь с этой находкой?',options:[
+ showFolio({context:'final',title:'Кому принадлежит правда?',subtitle:'Решение необратимо для этого эпизода',speaker:'heir',mood:'resolved',text:'Письмо исчезло из тайника, который должен был быть известен немногим. Марта видела обыск. Опись говорит не всю правду.\n\nЧто ты сделаешь с этой находкой?',options:[
  {id:'confide',label:'Рассказать Марте всё и попросить помощи',run:()=>finish('confide')},
  {id:'hide',label:'Скрыть находку до лучших времён',run:()=>finish('hide')},
  {id:'pressure',label:'Потребовать от Марты назвать виновного',run:()=>finish('pressure')},
@@ -164,7 +185,7 @@ function drawJournal(){const items=[];
 function toggleJournal(){if(open)closeFolio();journal.hidden=!journal.hidden;if(!journal.hidden)drawJournal()}
 function setTimeOfDay(name){sceneTime=name;document.querySelector('#light-button').textContent=`Свет: ${timeLighting[name].label}`;}
 function nextLighting(){const phases=Object.keys(timeLighting);setTimeOfDay(phases[(phases.indexOf(sceneTime)+1)%phases.length])}
-function reset(){hero.x=575;hero.y=920;hero.facing=1;route=[];pending=null;runningTo=false;drawerOpen=false;hover=null;dust=[];resetFlags();closeFolio();journal.hidden=true;document.querySelector('#ending').hidden=true;playStart=performance.now();currentRating=null;setTimeOfDay('morning');refreshHUD();}
+function reset(){hero.x=575;hero.y=920;hero.facing=1;route=[];pending=null;runningTo=false;drawerOpen=false;hover=null;dust=[];resetFlags();seenChoices.clear();closeFolio();journal.hidden=true;document.querySelector('#ending').hidden=true;playStart=performance.now();currentRating=null;setTimeOfDay('morning');refreshHUD();}
 const keys=new Set();
 window.addEventListener('keydown',e=>{
  if(['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)&&started&&!open){e.preventDefault()}
