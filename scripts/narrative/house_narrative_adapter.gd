@@ -5,8 +5,8 @@ extends RefCounted
 ## Nothing here changes the Godot scene or the current HTML vertical slice.
 
 const NPC_CONTEXTS := ["marta", "nor", "ruta"]
+const INTENTS_PATH := "res://story/house_npc_intents.json"
 const COMMIT_PREFIX := "__legacy_commitment_"
-const CONTEXT_PREFIX := "__legacy_context_available_"
 const SOURCE_TAG := "legacy_unattributed" # Legacy booleans do NOT carry actual provenance.
 
 var legacy: HouseState
@@ -63,7 +63,16 @@ func _make_compat_scenario() -> Dictionary:
             conditions.append(_translate_condition(c))
         var context := str(original.get("context", ""))
         if context in NPC_CONTEXTS:
-            conditions.append({"scope": "world", "key": CONTEXT_PREFIX + context, "op": "eq", "value": true})
+            # Dynamic context, not a frozen one-time lookup: the NPC may leave
+            # after the new engine advances a period independently.
+            conditions.append({"scope": "belief", "actor": "player",
+                "key": "met_" + context, "op": "eq", "value": true})
+            if context == "nor":
+                conditions.append({"scope": "world", "key": "nor_status",
+                    "op": "in", "value": ["waiting", "contested", "admitted"]})
+            elif context == "ruta":
+                conditions.append({"scope": "world", "key": "ruta_present",
+                    "op": "eq", "value": true})
         action["requires"] = conditions
         var effects: Array[Dictionary] = []
         for e in original.get("effects", []):
@@ -71,12 +80,17 @@ func _make_compat_scenario() -> Dictionary:
         action["effects"] = effects
         # Keep stable IDs, topic IDs, order, once, and cost from story/house.json.
         translated.append(action)
+    var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(INTENTS_PATH))
+    if not (raw is Dictionary) or int(raw.get("schema_version", -1)) != 1:
+        return {"schema_version": -1, "initial": {}, "actions": [], "intents": []}
     return {
         "schema_version": 1,
-        "description": "Compatibility projection, not a replacement of HouseIntents.",
+        "description": "HouseState parity fixture with authored NPC plans.",
         "initial": {"world": {}, "clock": {"day": 2, "period": 0}},
         "actions": translated,
-        "intents": []
+        "actors": raw.get("actors", []),
+        "intents": raw.get("intents", []),
+        "period_rules": raw.get("period_rules", [])
     }
 
 func sync_from_legacy() -> bool:
@@ -86,8 +100,6 @@ func sync_from_legacy() -> bool:
     # projection for old can_use's implicit 'met NPC / still present' checks.
     engine.world = legacy.world.duplicate(true)
     engine.clock = {"day": int(legacy.world.get("day", 2)), "period": int(legacy.world.get("period", 0))}
-    for name in NPC_CONTEXTS:
-        engine.world[CONTEXT_PREFIX + name] = legacy.is_here(name) and legacy.has_knowledge("met_" + name)
     for key in legacy.commitments.keys():
         engine.world[COMMIT_PREFIX + str(key)] = bool(legacy.commitments[key])
     engine.beliefs = {"player": {}}
@@ -169,7 +181,7 @@ func compare_action_dry_run(id: String) -> Dictionary:
     if action.is_empty():
         return {"status": "unknown"}
     if int(action.get("cost", 0)) > 0:
-        return {"status": "unsupported", "reason": "temporal_NPC_intents_not_migrated", "id": id}
+        return compare_temporal_dry_run(id)
     if id.begins_with("marta_after_"):
         return {"status": "unsupported", "reason": "dynamic_witness_testimony_not_migrated", "id": id}
     sync_from_legacy()
@@ -213,3 +225,136 @@ func compare_action_dry_run(id: String) -> Dictionary:
             mismatches.append("commitments." + str(key))
     return {"status": "match" if mismatches.is_empty() else "diverged",
         "id": id, "mismatches": mismatches}
+
+
+func compare_temporal_dry_run(id: String) -> Dictionary:
+    var action := legacy.find_action(id)
+    if action.is_empty():
+        return {"status": "unknown", "id": id}
+    if int(action.get("cost", 0)) <= 0:
+        return {"status": "not_temporal", "id": id}
+    return _compare_temporal(true, id)
+
+
+func compare_period_dry_run(cause: String = "wait") -> Dictionary:
+    return _compare_temporal(false, cause)
+
+
+func _compare_temporal(is_action: bool, id_or_cause: String) -> Dictionary:
+    # Each implementation starts from its own deep clone. No sync after either
+    # advances time; otherwise we'd compare a shadow copy against itself.
+    sync_from_legacy()
+    var available := availability_report()
+    if not bool(available.get("ok", false)):
+        return {"status": "blocked_by_parity", "mismatches": available.get("mismatches", [])}
+    if is_action and not legacy.can_use(legacy.find_action(id_or_cause)):
+        return {"status": "unavailable", "id": id_or_cause}
+
+    var old := HouseState.new()
+    old.story = legacy.story
+    old.world = legacy.world.duplicate(true)
+    old.knowledge = legacy.knowledge.duplicate(true)
+    old.dialogue_history = legacy.dialogue_history.duplicate(true)
+    old.operations = legacy.operations.duplicate(true)
+    old.commitments = legacy.commitments.duplicate(true)
+    old.observations = legacy.observations.duplicate()
+    old.traces = legacy.traces.duplicate(true)
+    var trace_start := old.traces.size()
+    var observation_start := old.observations.size()
+
+    var fresh := NarrativeEngine.new()
+    if not bool(fresh.configure(engine.scenario).get("ok", false)):
+        return {"status": "shadow_setup_error", "id": id_or_cause}
+    if not fresh.restore(engine.snapshot()):
+        return {"status": "shadow_restore_error", "id": id_or_cause}
+
+    var expected_scenes: Array[String] = []
+    var generated: Array[Dictionary] = []
+    if is_action:
+        var old_result := old.use_action(id_or_cause)
+        var new_result := fresh.perform(id_or_cause)
+        if old_result.has("error") or not bool(new_result.get("ok", false)):
+            return {"status": "execute_error", "id": id_or_cause}
+        expected_scenes.assign(old_result.get("scenes", []))
+        generated.assign(new_result.get("period_events", []))
+    else:
+        expected_scenes = old.advance_period(id_or_cause)
+        generated = fresh.advance_period(id_or_cause)
+
+    var mismatches: Array[String] = []
+    for key in old.world.keys():
+        if str(key) in ["day", "period"]:
+            continue # clock is canonical in the new engine, not duplicated.
+        if old.world[key] != fresh.world.get(key):
+            mismatches.append("world." + str(key))
+    if int(old.world.get("day", 0)) != int(fresh.clock.get("day", -1)):
+        mismatches.append("clock.day")
+    if int(old.world.get("period", -1)) != int(fresh.clock.get("period", -1)):
+        mismatches.append("clock.period")
+    for key in old.knowledge.keys():
+        if old.knowledge[key] != fresh.fact("belief", str(key)):
+            mismatches.append("knowledge." + str(key))
+    for key in fresh.beliefs.get("player", {}).keys():
+        if fresh.fact("belief", str(key)) == true and not old.has_knowledge(str(key)):
+            mismatches.append("unexpected_player_knowledge." + str(key))
+    if old.dialogue_history != fresh.history.get("player", {}):
+        mismatches.append("history")
+    if old.operations != fresh.operations:
+        mismatches.append("operations")
+    for key in old.commitments.keys():
+        if bool(old.commitments[key]) != bool(fresh.world.get(COMMIT_PREFIX + str(key), false)):
+            mismatches.append("commitments." + str(key))
+
+    var scene_entries: Array[Dictionary] = []
+    var trace_entries: Array[Dictionary] = []
+    var new_observations: Array[String] = []
+    for event in generated:
+        var payload: Dictionary = event.get("payload", {})
+        if payload.has("scene_lines"):
+            scene_entries.append({"order": int(payload.get("scene_order", 0)),
+                "seq": int(event.get("seq", 0)), "lines": payload["scene_lines"]})
+        if payload.has("trace"):
+            trace_entries.append({"order": int(payload.get("trace_order", 0)),
+                "seq": int(event.get("seq", 0)), "value": payload["trace"]})
+        if payload.has("observation_line"):
+            new_observations.append(str(payload["observation_line"]))
+    scene_entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+        if int(a["order"]) == int(b["order"]):
+            return int(a["seq"]) < int(b["seq"])
+        return int(a["order"]) < int(b["order"])
+    )
+    trace_entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+        if int(a["order"]) == int(b["order"]):
+            return int(a["seq"]) < int(b["seq"])
+        return int(a["order"]) < int(b["order"])
+    )
+    var actual_scenes: Array[String] = []
+    for entry in scene_entries:
+        for line in entry["lines"]:
+            actual_scenes.append(str(line))
+    if expected_scenes != actual_scenes:
+        mismatches.append("scene_lines")
+
+    var new_traces: Array[Dictionary] = []
+    for entry in trace_entries:
+        new_traces.append(entry["value"])
+    var old_traces := old.traces.slice(trace_start)
+    if old_traces != new_traces:
+        mismatches.append("objective_traces")
+
+    var old_observations := old.observations.slice(observation_start)
+    if old_observations != new_observations:
+        mismatches.append("observations")
+
+    # Re-validate action eligibility *after* the independently simulated tick.
+    # Some characters have left the house and their dialogue must disappear.
+    for action in old.story.get("actions", []):
+        var action_id := str(action.get("id", ""))
+        if old.can_use(action) != bool(fresh.can_use(action_id).get("ok", false)):
+            mismatches.append("post_tick_availability." + action_id)
+
+    return {"status": "match" if mismatches.is_empty() else "diverged",
+        "id": id_or_cause, "mismatches": mismatches,
+        "expected_scenes": expected_scenes, "actual_scenes": actual_scenes,
+        "expected_traces": old_traces, "actual_traces": new_traces,
+        "expected_observations": old_observations, "actual_observations": new_observations}
