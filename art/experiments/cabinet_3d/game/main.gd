@@ -427,6 +427,11 @@ func run_test():
     get_tree().quit()
 
 func capture():
+    var folder=OS.get_environment("TV_VIEWS")
+    if folder.is_empty(): folder="/tmp/views"
+    if DirAccess.make_dir_recursive_absolute(folder)!=OK:
+        get_tree().quit(1)
+        return
     for n in ["room","dialog","near"]:
         if n=="dialog":
             actor.position=APPROACH["Марта"]
@@ -436,5 +441,9 @@ func capture():
             zoom=3.55
         for i in 15: await get_tree().process_frame
         await RenderingServer.frame_post_draw
-        get_viewport().get_texture().get_image().save_png("/tmp/views/"+n+".png")
+        var result=get_viewport().get_texture().get_image().save_png(folder.path_join(n+".png"))
+        if result!=OK:
+            push_error("Capture failed: "+n)
+            get_tree().quit(1)
+            return
     get_tree().quit()
