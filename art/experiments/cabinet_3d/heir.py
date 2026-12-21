@@ -12,7 +12,7 @@ def mat(name,color):
     m.roughness=.9
     return m
 coat,blue,edge,velvet,belt,boot,gold,white,skin,dusk,hair,lock,ink=[mat(*s.split()) for s in [
- 'Peacock 23515a','Night 182f3c','Silk 487479','Wine 79313c','Saddle 75442e','Cordovan 3a2423','Gilt c6a062','Bone e6d4b1','Skin ca8766','Shade 995a45','Walnut 322024','Chestnut 52302a','Ink 18151b']]
+ 'Peacock 2e4d52','Night 182f3c','Silk 487479','Wine 672e38','Saddle 75442e','Cordovan 3a2423','Gilt c6a062','Bone e6d4b1','Skin ca8766','Shade 995a45','Walnut 322024','Chestnut 52302a','Ink 18151b']]
 def start(name,origin):
     global coords,faces,colors,pivot,label
     coords=[];faces=[];colors=[];pivot=Vector(origin);label=name
@@ -67,15 +67,15 @@ body(gold,[(1.46,.113,.105),(1.468,.11,.104)])
 for i in range(26):
     a=-.67+i*.159
     x,y=cos(a),sin(a)
-    pts=[(.122*x,.111*y,1.456),(.24*x,.15*y,1.406),(.276*x,.174*y,1.335+.038*x),(.276*x,.174*y,1.323+.038*x)]
+    pts=[(.122*x,.111*y,1.456),(.24*x,.15*y,1.406),(.295*x,.183*y,1.277+.046*x),(.295*x,.183*y,1.265+.046*x)]
     k=len(coords);coords.extend(Vector(p)-pivot for p in pts)
     if i:
         for h in range(3):
             faces.append((k+h-4,k+h-3,k+h+1,k+h));colors.append(gold if h==2 else velvet)
 for side in [-1,1]:
     for i in range(3):
-        line(gold,(0,.181,1.351+.023*i),(side*.025,.178,1.376+.023*i),.004)
-line(gold,(0,.18,1.342),(0,.178,1.425),.004)
+        line(gold,(0,.191,1.301+.023*i),(side*.025,.188,1.326+.023*i),.004)
+line(gold,(0,.191,1.292),(0,.18,1.375),.004)
 ell(gold,.154,-.117,1.39,.03,.018,.029)
 finish()
 start('Head',(0,0,1.491))
@@ -92,8 +92,8 @@ ell(hair,0,.075,1.615,.097,.077,.096)
 for i in range(28):
     a=i*tau/28
     x,y=cos(a),sin(a)
-    low=1.559-.076*y+random.uniform(-.02,.02)
-    rings(random.choice([hair,hair,lock]),[(.101*x-.011,.013+.124*y,low,.002,.003),(.09*x,.016+.103*y,(low+1.725)/2,.031,.034),(.076*x+.021,.011+.076*y,1.73,.04,.043),(.04*x+.01,.03+.05*y,1.775,.029,.032),(.015*x,.03+.025*y,1.79,.013,.013)],8)
+    low=1.575-.067*y+random.uniform(-.037,.022)
+    rings(random.choice([hair,hair,lock]),[(.108*x-.022,.02+.135*y,low,.002,.003),(.098*x,.021+.115*y,(low+1.725)/2,.031,.034),(.076*x+.021,.011+.076*y,1.73,.04,.043),(.04*x+.01,.03+.05*y,1.775,.029,.032),(.015*x,.03+.025*y,1.79,.013,.013)],8)
 finish()
 for s,suffix in [(-1,'R'),(1,'L')]:
     x=.102*s

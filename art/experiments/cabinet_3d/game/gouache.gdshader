@@ -26,11 +26,14 @@ void fragment(){
  }
  vec2 v=floorboard?pos.xz*vec2(2.,110.):vec2(pos.x+pos.z*.51,pos.y-pos.z*.67)*17.;
  float wash=noise(v+noise(v*.4)*1.6)*.68+noise(v*3.2)*.32;
- c*=.84+floor(wash*5.)*.07;
+ c*=.82+floor(wash*5.)*.076;
+ float value=dot(c,vec3(.28,.57,.15));
+ c=mix(c,vec3(value)*vec3(1.04,.99,.95),person?.16:.22);
+ c*=person?.89:.84;
  if(!FRONT_FACING){NORMAL=-NORMAL;}
  float rim=pow(1.-abs(dot(NORMAL,VIEW)),3.);
  ALBEDO=c*(1.-rim*(person?.29:.12));
  ROUGHNESS=.95;
- EMISSION=luminous?vec3(1.,.84,.59):c*(person?.32:.11);
- if(glazed){EMISSION+=vec3(.1,.047,.008);}
+ EMISSION=luminous?vec3(1.,.84,.59):c*(person?.26:.115);
+ if(glazed){EMISSION+=vec3(.065,.034,.008);}
 }

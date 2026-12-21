@@ -13,11 +13,12 @@ var marta:Node3D
 var grid=AStarGrid2D.new()
 var steps=[]
 var pending=""
+var stuck=0.
 var phases=0.
 var gait=0.
 var near_name=""
-var zoom=5.9
-var focus=Vector3(0,1.27,.29)
+var zoom=6.12
+var focus=Vector3(0,1.43,.29)
 var base_focus=focus
 var panel=PanelContainer.new()
 var hud=CanvasLayer.new()
@@ -72,6 +73,17 @@ func block(x,z,w,d):
             if abs(x-i*.1)<w/2+.26 and abs(z-j*.1)<d/2+.26:
                 grid.set_point_solid(Vector2i(i,j))
 
+func contact(base,pos,dim):
+    var shadow=MeshInstance3D.new()
+    shadow.mesh=PlaneMesh.new()
+    shadow.mesh.size=dim
+    shadow.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    var ink=ShaderMaterial.new()
+    ink.shader=preload("res://contact.gdshader")
+    shadow.material_override=ink
+    base.add_child(shadow)
+    shadow.position=pos
+
 func lighting():
     var world=WorldEnvironment.new()
     add_child(world)
@@ -81,16 +93,16 @@ func lighting():
     env.background_color=Color("19171e")
     env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color=Color("ffe5d2")
-    env.ambient_light_energy=.56
+    env.ambient_light_energy=.48
     var sun=DirectionalLight3D.new()
     add_child(sun)
-    sun.rotation_degrees=Vector3(-52,-142,0)
+    sun.rotation_degrees=Vector3(-51,-36,0)
     sun.light_color=Color("ffe9cf")
-    sun.light_energy=1.03
+    sun.light_energy=.88
     sun.shadow_enabled=true
     sun.directional_shadow_max_distance=22
-    sun.shadow_opacity=.72
-    for spec in [[Vector3(-1.62,2.25,-1.65),Color("ffe1b0"),3.7,4.5],[Vector3(1.28,1.37,.25),Color("ffab52"),.7,1.48],[Vector3(-.45,2.68,1.75),Color("e1e7ff"),1.45,5.2]]:
+    sun.shadow_opacity=.66
+    for spec in [[Vector3(-1.62,2.25,-1.65),Color("ffe1b0"),1.65,4.15],[Vector3(1.28,1.37,.25),Color("ffab52"),.7,1.48],[Vector3(-.45,2.68,1.75),Color("e1e7ff"),.94,4.85]]:
         var l=OmniLight3D.new()
         add_child(l)
         l.position=spec[0]
@@ -130,6 +142,10 @@ func _ready():
     grid.update()
     for rect in [[-3.44,.4,.23,6.1],[3.46,.4,.22,6.1],[0,-2.22,7.,.24],[0,3.3,7.,.24],[.39,0.,2.57,1.04],[1.95,-1.81,2.72,.63],[-2.7,-1.0,.89,.76],[-1.11,-1.11,.68,.63],[.33,-1.04,.52,.41],[-1.68,.42,.53,.42],[2.5,-.6,.55,.41],[2.97,-1.28,.29,.56]]:
         block(rect[0],rect[1],rect[2],rect[3])
+    contact(actor,Vector3(0,.032,0),Vector2(.79,.52))
+    contact(marta,Vector3(0,.016,0),Vector2(1.03,.76))
+    contact(self,Vector3(.33,.031,.0),Vector2(3.44,1.82))
+    contact(self,Vector3(-1.1,.013,-1.1),Vector2(1.16,1.07))
     lighting()
     gui()
     var args=OS.get_cmdline_user_args()
@@ -147,6 +163,15 @@ func goto(point,action=""):
                 best=k.distance_squared_to(cell)
                 nearest=k
     var start=Vector2i(roundi(actor.position.x*10),roundi(actor.position.z*10))
+    if grid.is_point_solid(start):
+        var dmin=INF
+        for x in range(-2,3):
+            for y in range(-2,3):
+                var alt=Vector2i(roundi(actor.position.x*10)+x,roundi(actor.position.z*10)+y)
+                var cost=x*x+y*y
+                if grid.is_in_boundsv(alt) and not grid.is_point_solid(alt) and cost<dmin:
+                    dmin=cost
+                    start=alt
     steps=grid.get_id_path(start,nearest)
     pending=action
     if steps.size()>1: steps.pop_front()
@@ -171,6 +196,12 @@ func walk(dt):
             if actor.position.distance_to(APPROACH[name_now])<.48: interact(name_now)
     actor.velocity=v*1.91
     actor.move_and_slide()
+    if steps.size()>0 and v.length()>.1 and actor.get_real_velocity().length()<.1:
+        stuck+=dt
+        if stuck>.35:
+            steps.clear()
+            pending=""
+    else: stuck=0.
     if v.length()>.1: hero.rotation.y=lerp_angle(hero.rotation.y,atan2(v.x,v.z),min(1.,dt*14.))
     gait=move_toward(gait,min(1.,actor.get_real_velocity().length()),dt*8.)
     phases+=dt*9.4*gait
@@ -187,16 +218,16 @@ func _physics_process(dt):
     var to_hero=actor.position-marta.position
     marta.rotation.y=lerp_angle(marta.rotation.y,clamp(atan2(to_hero.x,to_hero.z)+.21,-.45,.65),min(1.,dt*4.))
     near_name=""
-    var distance=1.68
+    var distance=1.62
     for target in APPROACH:
         var d=actor.position.distance_to(APPROACH[target])
         if d<distance:
             near_name=target
             distance=d
-    if near_name=="Стол" and not talked: near_name="Марта"
+    if near_name=="Стол" and not talked and actor.position.x<.35: near_name="Марта"
     prompt.text="E   ·   "+near_name if near_name!="" else "Выберите предмет или персонажа"
     cam.size=lerp(cam.size,zoom,min(1.,dt*10.))
-    var anchor=actor.position+Vector3(0,.95,0)
+    var anchor=actor.position+Vector3(0,1.03,-.26)
     if speaking!="":
         anchor=(actor.position+ACTORS[speaking])*.5+Vector3(0,.37,0)
     var goal=base_focus.lerp(anchor,clamp((6.-zoom)/2.5,0.,1.))
@@ -228,7 +259,7 @@ func _unhandled_input(e):
                 var index=e.physical_keycode-KEY_1
                 if speaking!="" and index<targets.size(): targets[index].call()
     if e is InputEventMouseButton and e.pressed:
-        if e.button_index==MOUSE_BUTTON_WHEEL_UP: zoom=max(3.35,zoom-.45)
+        if e.button_index==MOUSE_BUTTON_WHEEL_UP: zoom=max(3.55,zoom-.45)
         if e.button_index==MOUSE_BUTTON_WHEEL_DOWN: zoom=min(6.35,zoom+.45)
         if speaking!="": return
         if e.button_index==MOUSE_BUTTON_LEFT:
@@ -299,6 +330,9 @@ func gui():
     names.add_child(label("ДОМ ВАРЕНОВ",14,GOLD))
     title=label("Марта",30,PAPER)
     names.add_child(title)
+    var sub=label("Экономка",16,Color("c1a48a"))
+    sub.name="Role"
+    names.add_child(sub)
     var sep=HSeparator.new()
     column.add_child(sep)
     speech.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -306,6 +340,7 @@ func gui():
     speech.add_theme_font_size_override("normal_font_size",19)
     speech.add_theme_constant_override("line_separation",6)
     speech.scroll_following=true
+    speech.selection_enabled=true
     column.add_child(speech)
     choices.add_theme_constant_override("separation",7)
     column.add_child(choices)
@@ -346,6 +381,7 @@ func interact(who):
     speaking=who
     portrait.visible=who=="Марта"
     title.text=who
+    title.get_parent().get_node("Role").visible=who=="Марта"
     var turn=ACTORS[who]-actor.position
     hero.rotation.y=atan2(turn.x,turn.z)
     history.clear()
@@ -397,7 +433,7 @@ func capture():
             interact("Марта")
         if n=="near":
             finish()
-            zoom=3.35
+            zoom=3.55
         for i in 15: await get_tree().process_frame
         await RenderingServer.frame_post_draw
         get_viewport().get_texture().get_image().save_png("/tmp/views/"+n+".png")
