@@ -1,7 +1,6 @@
 name: Cabinet playtest
 on:
-  push:
-    branches: [art/cabinet-3d-light]
+  pull_request:
     paths: ['art/experiments/cabinet_3d/game/**', '.github/workflows/cabinet.yml']
 permissions:
   contents: read
@@ -28,7 +27,7 @@ jobs:
       - name: Import and test
         run: |
           godot --headless --path "$GAME" --import
-          godot --headless --path "$GAME" -- --test
+          godot --headless --fixed-fps 60 --path "$GAME" -- --test
       - name: Render
         run: |
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path "$GAME" --audio-driver Dummy --resolution 1280x720 -- --capture
