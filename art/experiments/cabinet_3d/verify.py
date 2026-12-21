@@ -19,4 +19,23 @@ for name, camera_type in (("01 Story", "PERSP"), ("02 Play", "ORTHO")):
 assert not bpy.data.libraries
 assert not any(i.source == "FILE" and i.filepath and not i.packed_file
                for i in bpy.data.images)
-print("Cabinet OK")
+
+from pathlib import Path
+import hashlib
+expected = {"Cabinet": "tidy", "Searched": "searched"}[Path(bpy.data.filepath).stem]
+for scene in scenes:
+    assert scene["condition"] == expected
+    searched = any(c.name.startswith("17 | Searched archive") and len(c.objects)
+                   for c in scene.collection.children)
+    assert searched == (expected == "searched")
+    boards = [o for o in scene.objects if "floor_row" in o]
+    assert {o["floor_row"] for o in boards} == set(range(19))
+    assert all(o.data.materials[0].name.startswith("Oak board") for o in boards)
+    floor = sorted((tuple(o.location), tuple(o.dimensions)) for o in boards)
+    lights = sorted((tuple(o.location), tuple(o.rotation_euler), o.data.energy)
+                    for o in scene.objects if o.type == "LIGHT")
+    c = scene.camera
+    fingerprint = (floor, lights, tuple(c.location), tuple(c.rotation_euler),
+                   c.data.lens, c.data.ortho_scale)
+    print("Layout", scene.name, hashlib.sha256(repr(fingerprint).encode()).hexdigest())
+print("Cabinet OK", expected)

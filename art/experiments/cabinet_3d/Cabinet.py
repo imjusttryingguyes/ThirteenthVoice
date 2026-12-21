@@ -1,3 +1,5 @@
+import sys
+searched = '--searched' in sys.argv
 import bpy as b,random as R, math
 from math import *
 from mathutils import Vector
@@ -49,8 +51,43 @@ def light(pos,power,size,color,target=None):
  o=b.data.objects.new('Light',d);G.objects.link(o);o.location=pos
  if target:o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
 group('01 | Cabinet')
-for i in range(16):
- for j in range(13):box([stone,blue][(i+j)%2],(i-7.5)*.5,(j-7)*.5,-.053,.499,.499,.1,.007)
+group('16 | Pit-sawn oak')
+grain = R.Random(187)
+linen_floor = mat("Worn oak","aa7a50")
+boards = []
+for i, color in enumerate(['765038','90603f','795039','84593e','895b39','996b4a']):
+    m = mat('Oak board %02d' % i, color)
+    for node in m.node_tree.nodes:
+        if node.type == 'VECT_MATH':
+            node.inputs[1].default_value = (.17, 5.6, 1)
+        if node.type == 'TEX_NOISE':
+            node.inputs['Distortion'].default_value = .29
+        if node.type == 'BUMP':
+            node.inputs['Distance'].default_value = .003
+    boards.append(m)
+widths = [grain.uniform(.26,.42) for _ in range(19)]
+y0 = -3.75
+for row, width in enumerate(widths):
+    dy = 6.5 * width/sum(widths)
+    y = y0 + dy/2
+    y0 += dy
+    x = -4
+    joints = sorted(grain.sample([-2.7,-1.8,-.9,0,.9,1.8,2.7],2))
+    if joints[1]-joints[0] < 1.6:
+        joints.pop()
+    for end in joints+[4]:
+        z = grain.uniform(-.004,-.001)
+        board = box(grain.choice(boards),(x+end)/2,y,z-.052,end-x-.009,dy-.009,.104,.006)
+        board['floor_row'] = row
+        for peg in (x+.054,end-.054):
+            for side in (-1,1):
+                lat(wood,peg,y+side*dy*.31,z,[(0,.011),(.001,.011)],8)
+        for _ in range(6):
+            px=grain.uniform(x+.03,end-.48)
+            py=y+grain.uniform(-.41,.41)*dy
+            face(grain.choice([wood,oak,linen_floor]),[(px,py,z+.0005),(px+grain.uniform(.12,.43),py+.004,z+.0005),(px+.055,py+.006,z+.0005)])
+        x=end
+group('01 | Structure')
 box(dark,0,-.5,-.19,8.15,6.65,.23,.03)
 for x,w in [(-3.45,1.1),(1.55,4.9)]:box(wall,x,2.68,2.3,w,.34,4.6)
 for z,h in [(.45,.9),(4.25,.7)]:box(wall,-1.9,2.68,z,2,.34,h)
@@ -109,11 +146,24 @@ for x in [1.48,3.07]:
   X=x-.68
   while X<x+.55:
    w=u(.075,.165);h=u(.31,.505);Y=u(1.82,1.96);M=R.choice([wood,oak,dark,green,blue,red])
+   if searched and any(abs(z-level)<.01 and lo<X+w/2<hi for level,lo,hi in [
+       (1,2.47,3.48),(1.58,.8,1.75),(2.16,1.36,2.01),(2.74,2.83,3.53),(1.58,3.28,3.76)]):
+    for _ in range(3):R.choice([gold,oak])
+    R.random()
+    X+=w+.006
+    continue
    box(M,X+w/2,Y+.17,z+.04+h/2,w,.34,h)
    for H in [.05,h-.06,h-.092]:box(R.choice([gold,oak]),X+w/2,Y-.004,z+.04+H,w,.009,.011,.001)
    if R.random()<.4:box(paper,X+w/2,Y-.005,z+h*.62,w*.7,.01,.042)
    X+=w+.006
  for X in [x-.35,x+.35]:
+  if searched and X>3:
+   box(dark,X,2.31,.56,.68,.04,.77)
+   box(oak,X,2.08,.51,.66,.48,.04)
+   for angle,offset in [(1.04,.34)]:
+    box(oak,X+offset-.34*cos(angle),1.82-.34*sin(angle),.56,.68,.06,.77,.01,angle)
+    box(wood,X+offset-.3*cos(angle),1.79-.34*sin(angle),.56,.55,.034,.62,.006,angle)
+   continue
   box(oak,X,2.1,.56,.68,.53,.77);box(wood,X,1.82,.56,.56,.04,.64);rod(gold,(X,1.79,.6),(X,1.73,.6),.035)
 group('05 | Chancellor')
 for w,d,z,h,m in [(3.02,1.18,.88,.09,wood),(2.95,1.14,.81,.05,oak),(2.83,1.04,.75,.08,dark),(2.87,1.06,.08,.16,wood)]:
@@ -136,6 +186,7 @@ for x,w,m in [(-.18,.64,hem),(-.18,.57,red)]:
 box(hem,-.18,-.619,.336,.58,.008,.03)
 for i in range(30):rod(gold,(-.49+i*.021,-.603,.33),(-.49+i*.021,-.603,u(.25,.3)),.007)
 tree(-.18,-.63,.425,.38)
+group('Chair body')
 box(wood,-.32,1.1,.5,.7,.62,.12);box(red,-.32,1.08,.59,.67,.56,.1,.04)
 for x in [-.64,0]:
  for y in [.86,1.36]:
@@ -151,7 +202,9 @@ def book(x,y,z,w,h,a,m):
  box(paper,x,y,z+.009+h/2,w-.03,.32,h,.004,a)
  box(m,x+w*.48*cos(a),y+w*.48*sin(a),z+.01+h/2,.04,.34,h,.007,a)
 for x,y in [(-.59,-.05),(1.7,.21)]:
- for i in range(3):book(x,y,.938+i*.12,.51,.102,u(-.3,.3),[wood,green,oak][i])
+ for i in range(3):
+  angle=u(-.3,.3)
+  if not searched:book(x,y,.938+i*.12,.51,.102,angle*.42,[wood,green,oak][i])
 for x,y,a in [(.53,.04,.21),(.77,-.14,-.17),(.5,-.25,-.24)]:
  z=.945-y*.035
  box(cream,x,y,z,.42,.51,.005,.001,a)
@@ -269,7 +322,7 @@ ball(green,c,.133)
 rod(gold,(x+.22,y,1.1),(x-.22,y,2.06),.013)
 ball(leaf,(x-.22,y,2.06),.03)
 for i in range(4):book(x,y,.264+i*.098,.43,.08,u(-.2,.2),[green,oak,red,dark][i])
-group('14 | Upholstery')
+group('Chair trim')
 for i in range(13):
     for X in [-.561,-.079]:ball(brass,(X,1.267,.765+i*.061),.009)
 for i in range(3):
@@ -280,6 +333,7 @@ for i in range(2):
 ring(brass,(-.32,1.267,1.695),.054,(0,1,0),.008)
 for i in [-1,1]:
     rod(gold,(-.32,1.26,1.657),(-.32+.04*i,1.26,1.713),.009,.001)
+group('14 | Desk trim')
 for X in [-.88,-.27,1.19,1.81]:
     for z in [.188,.65]:
         box(brass,X,-.526,z,.167,.147,.012)
@@ -304,7 +358,7 @@ for i in range(7):
     a=i*2.4
     X=1.51+.038*cos(a);Y=-.3+.038*sin(a)
     rod(cream,(X,Y,1.524),(X,Y,1.52-u(.025,.12)),.009,.004)
-for i in range(3):
+for i in range(0 if searched else 3):
     A=Vector((-.69+i*.089,-.14,1.31+(i%2)*.048))
     D=Vector((-.086,.38,0))
     rod(paper,A,A+D,.046,n=18)
@@ -323,11 +377,80 @@ for i in range(64):
     z=u(.898,.915)
     face(oak,[(X,-.591,z),(X+u(.012,.08),-.591,z+.002),(X,-.591,z+.004)])
 
+# В комнате искали документы. Не добавляем имён и подсказок о тайнике.
+if searched:
+    from mathutils import Matrix
+    def move_set(prefix, centre, offset, angle):
+        pivot = Vector(centre)
+        transform = Matrix.Translation(pivot+Vector(offset)) @ Matrix.Rotation(angle,4,'Z') @ Matrix.Translation(-pivot)
+        for collection in s.collection.children:
+            if collection.name.startswith(prefix):
+                for obj in collection.objects:
+                    obj.matrix_world = transform @ obj.matrix_world
+    b.context.view_layer.update()
+    move_set('Chair',(-.32,1.1,0),(-.98,.21,0),-.58)
+    move_set('10 | Carpet',(.45,-.91,0),(.04,-.05,0),.084)
+    group('17 | Searched archive')
+    R.seed(812)
+    # Гнутые листы с прерывистыми строками чернил
+    def page(x,y,z,a,w=.265,h=.38,bend=.025):
+        def point(i,j):
+            return (x+w*i*cos(a)-h*j*sin(a), y+w*i*sin(a)+h*j*cos(a),
+                    z+bend*(max(0,2*i)**4+max(0,-2*j)**6*.46))
+        vs=[point(i/8-.5,j/8-.5) for j in range(9) for i in range(9)]
+        mesh(R.choice([paper,cream,linen]),vs,[(k,k+1,k+10,k+9) for k in range(72) if k%9<8])
+        for j in range(8):
+            t=.35-j*.084
+            for i in range(R.randint(2,3)):
+                start=-.38+.245*i
+                end=start+u(.11,.223)
+                face(ink,[Vector(point(k,l))+Vector((0,0,.001)) for k,l in ((start,t),(end,t),(end,t+.009),(start,t+.009))])
+    def tray(x,y,z,a):
+        for dx,dy,h,w,d,t,m in [(0,0,.016,.61,.43,.032,wood),
+            (0,-.22,.115,.67,.048,.23,oak),(0,.206,.105,.61,.026,.2,wood),
+            (-.29,0,.11,.035,.4,.2,oak),(.29,0,.11,.035,.4,.2,oak)]:
+            box(m,x+dx*cos(a)-dy*sin(a),y+dx*sin(a)+dy*cos(a),z+h,w,d,t,.006,a)
+        rod(gold,(x+.24*sin(a),y-.24*cos(a),z+.12),(x+.29*sin(a),y-.29*cos(a),z+.12),.032)
+        for i in range(3):page(x+i*.027,y,z+.037+.012*i,a+.14*i,.31,.24)
+    tray(2.94,.71,0,.46)
+    tray(-1.98,-.49,0,-.52)
+    # Книги, снятые с полок, открытый том у шкафа
+    for x,y,z,a,m in [(2.54,-.31,0,-.38,green),(2.52,-.32,.11,.21,red),
+        (3.46,1.31,0,.27,oak),(1.25,-1.11,.024,-.44,green),
+        (-.67,-1.44,.024,.18,oak),(-2.24,.32,0,-.44,red),
+        (1.22,.31,.93,-.28,green),(-.68,.21,.93,.36,wood)]:
+        book(x,y,z,.44,.092,a,m)
+    for side in [-1,1]:
+        for i in range(6):
+            o=box(dark if not i else paper,3.06+side*.159,-1.21,.012+i*.01,.32,.44,.012,.003)
+            o.rotation_euler.y=side*.023*i
+        page(3.06+side*.159,-1.21,.084,0,.29,.403,.012)
+    for x,y,z,count in [(2.07,1.27,0,6),(3.27,.08,0,4),(-1.95,-1.22,0,5),
+            (.27,-1.29,.023,7),(1.69,-1.71,.023,4),(-.68,-2.13,.023,3),
+            (2.95,-1.98,0,3),(-.25,.28,.974,4)]:
+        for i in range(count):
+            page(x+u(-.22,.22),y+u(-.21,.21),z+.003+i*.005,u(-2,2),bend=u(.01,.045))
+    for i,(x,y,a) in enumerate([(-.72,-.28,-.4),(-.4,-.39,.42),(-.19,-.24,-.64),
+            (.04,-.43,.19),(.33,.29,.43),(.89,-.28,-.28),(1.72,.16,.45),(1.61,.21,-.31)]):
+        page(x,y,.951+.005*i,a,.32,.43,.042)
+    for x,y,z,a in [(-.56,-.95,.072,.2),(1.94,.96,.048,-.6),(-.12,.06,1.032,.75)]:
+        A=Vector((x,y,z));D=Vector((.4*cos(a),.4*sin(a),0))
+        rod(paper,A,A+D,.047,n=16)
+        rod(ink,A,A-D*.004,.024)
+        ring(wine,A+D*.33,.048,D,.006)
+    # Лист свисает с края столешницы
+    for x in [-.45]:
+        points=[(-.3,1.062),(-.49,1.044),(-.61,.993),(-.66,.958),(-.69,.88),(-.705,.69),(-.74,.635)]
+        mesh(paper,[(x+side*.157+(y+.61)*.41,y,z+side*.026) for y,z in points for side in (-1,1)],[(k,k+2,k+3,k+1) for k in range(0,12,2)])
+    for i in range(3):
+        book(1.28,1.98,1.62+i*.115,.43,.093,u(-.23,.23),[red,oak,dark][i])
+
 s.cycles.sample_clamp_indirect=3
-s.render.filepath='//Story.png'
+s.render.filepath='//SearchedStory.png' if searched else '//Story.png'
 for area in b.context.screen.areas:
  if area.type=='VIEW_3D':
   area.spaces.active.region_3d.view_perspective='CAMERA';area.spaces.active.overlay.show_overlays=False;area.spaces.active.shading.color_type='MATERIAL'
+s['condition']='searched' if searched else 'tidy'
 s.name='01 Story'
 b.ops.scene.new(type='FULL_COPY')
 s=b.context.scene;s.name='02 Play'
@@ -340,7 +463,7 @@ s.world=s.world.copy();s.world.use_nodes=True
 n=s.world.node_tree.nodes;l=s.world.node_tree.links
 a=n.new('ShaderNodeMixRGB');a.inputs[1].default_value=(.24,.28,.36,1);a.inputs[2].default_value=(.019,.015,.024,1)
 l.new(n.new('ShaderNodeLightPath').outputs[0],a.inputs[0]);l.new(a.outputs[0],n.get('Background').inputs[0])
-s.render.filepath='//Play.png'
+s.render.filepath='//SearchedPlay.png' if searched else '//Play.png'
 b.context.window.scene=b.data.scenes['01 Story']
 b.context.preferences.filepaths.save_version=0
-b.ops.wm.save_as_mainfile(filepath=b.path.abspath('//Cabinet.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=b.path.abspath('//Searched.blend' if searched else '//Cabinet.blend'),compress=True)
