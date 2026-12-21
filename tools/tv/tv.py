@@ -122,15 +122,16 @@ def prepare():
     check()
     # Cache the input manifest only after a successful import. Missing caches force a rebuild.
     editor = godot()
-    files = sorted(f for f in GAME.rglob("*") if f.is_file() and ".godot" not in f.relative_to(GAME).parts)
-    signature = hashlib.sha256(str((editor, Path(editor).stat().st_mtime_ns,
-        [(str(f.relative_to(GAME)), f.stat().st_size, f.stat().st_mtime_ns) for f in files])).encode()).hexdigest()
+    def signature():
+        files = sorted(f for f in GAME.rglob("*") if f.is_file() and ".godot" not in f.relative_to(GAME).parts)
+        state = [(str(f.relative_to(GAME)), f.stat().st_size, f.stat().st_mtime_ns) for f in files]
+        return hashlib.sha256(str((editor, Path(editor).stat().st_mtime_ns, state)).encode()).hexdigest()
     stamp = OUT/"import.sha"
-    if stamp.is_file() and stamp.read_text()==signature and (GAME/".godot/imported").is_dir():
+    if stamp.is_file() and stamp.read_text()==signature() and all(any((GAME/".godot/imported").glob(n+"-*.scn")) for n in ("study.glb","housekeeper.glb","varen.glb")):
         print("OK import · кеш")
         return
     run("import",[editor,"--headless","--path",GAME,"--import"])
-    stamp.write_text(signature)
+    stamp.write_text(signature())
 
 
 def tests(pack=None):
@@ -166,6 +167,10 @@ def compare():
 
 
 def build(pack_only=False):
+    if not pack_only and os.name=="nt" and Path(godot()).parent==OUT/"bin":
+        template=OUT/"bin/editor_data/export_templates/4.8.stable/windows_release_x86_64.exe"
+        if not template.is_file():
+            raise ValueError("Сначала выполните tv.cmd templates (скачивание архива ≈1,3 ГиБ). Для тестов достаточно tv.cmd pack.")
     tests()
     BUILD.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=OUT) as temp:
@@ -245,7 +250,7 @@ def export(asset, apply):
 
 def main():
     parser=argparse.ArgumentParser(description="Тринадцатый голос · локальная разработка")
-    parser.add_argument("command",choices="status check story run editor test capture visual-test compare build pack export".split())
+    parser.add_argument("command",choices="status check story codex templates run editor test capture visual-test compare build pack export".split())
     parser.add_argument("asset",nargs="?",choices=["hero","cabinet"])
     parser.add_argument("--apply",action="store_true")
     a=parser.parse_args()
@@ -255,6 +260,11 @@ def main():
         if not a.asset: parser.error("export hero | cabinet")
         export(a.asset,a.apply)
     elif a.apply or a.asset: parser.error("Лишний аргумент")
+    elif a.command=="templates":
+        subprocess.run([sys.executable,str(HERE/"setup_windows.py"),"--templates"],check=True)
+    elif a.command=="codex":
+        # Interactive only. Don't send tasks, grant permissions or alter global configuration.
+        sys.exit(subprocess.call([tool("codex"),"--cd",str(ROOT)],cwd=ROOT))
     elif a.command in ("run","editor"):
         prepare()
         subprocess.Popen([godot(),"--path",str(GAME)]+(["--editor"] if a.command=="editor" else []),
@@ -270,6 +280,6 @@ def main():
 
 if __name__=="__main__":
     try: main()
-    except (OSError,ValueError,KeyError,RuntimeError,subprocess.TimeoutExpired) as exc:
+    except (OSError,ValueError,KeyError,RuntimeError,subprocess.SubprocessError) as exc:
         print("ОШИБКА",exc,file=sys.stderr)
         sys.exit(1)

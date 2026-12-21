@@ -1,45 +1,54 @@
-name: Cabinet playtest
+name: Cabinet playtest and local tools
 on:
   pull_request:
-    paths: ['art/experiments/cabinet_3d/game/**', '.github/workflows/cabinet.yml']
+    paths: ['tools/tv/**', 'tv', 'tv.cmd', '.github/workflows/cabinet.yml', 'art/experiments/cabinet_3d/game/**', 'art/experiments/cabinet_3d/test_controls.gd']
+concurrency:
+  group: cabinet-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   windows:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 16
-    env:
-      TAG: 4.8-stable
-      GAME: art/experiments/cabinet_3d/game
+    runs-on: windows-latest
+    timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Godot and Windows template
-        run: |
-          set -eu
-          url=https://github.com/godotengine/godot-builds/releases/download/$TAG/Godot_v${TAG}
-          curl -fL --retry 3 "${url}_linux.x86_64.zip" -o /tmp/g.zip
-          unzip -q /tmp/g.zip -d /tmp
-          sudo install -m 755 /tmp/Godot_v${TAG}_linux.x86_64 /usr/local/bin/godot
-          curl -fL --retry 3 "${url}_export_templates.tpz" -o /tmp/t.zip
-          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
-          unzip -j /tmp/t.zip templates/windows_release_x86_64.exe -d ~/.local/share/godot/export_templates/4.8.stable
-          mkdir -p /tmp/win /tmp/views
-      - name: Import and test
-        run: |
-          godot --headless --path "$GAME" --import
-          godot --headless --fixed-fps 60 --path "$GAME" -- --test
-      - name: Render
-        run: |
-          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path "$GAME" --audio-driver Dummy --resolution 1280x720 -- --capture
-      - uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
-          name: Cabinet-views
-          path: /tmp/views
+          python-version: '3.12'
+      - name: Install portable Godot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/tv/setup_windows.py --templates
+      - name: Check local startup
+        run: python tools/tv/start.py
+      - name: Check launcher
+        run: .\tv.cmd status
+      - name: Build and verify Windows package
+        run: .\tv.cmd build
+      - name: Verify offline setup
+        run: python tools/tv/setup_windows.py --templates
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Local-Cabinet-Win64
+          path: .tv/build/Cabinet-Win64.zip
+          include-hidden-files: true
           if-no-files-found: error
-      - name: Export
-        run: godot --headless --path "$GAME" --export-release Windows /tmp/win/Cabinet.exe
-      - uses: actions/upload-artifact@v4
+  views:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install engine
+        run: |
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o /tmp/editor.zip
+          unzip -q /tmp/editor.zip -d /tmp
+          sudo install -m 755 /tmp/Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
+      - run: ./tv test
+      - run: LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a ./tv visual-test
+      - uses: actions/upload-artifact@v6
         with:
-          name: Cabinet-Windows
-          path: /tmp/win
+          name: Local-Views
+          path: .tv/views
+          include-hidden-files: true
           if-no-files-found: error
