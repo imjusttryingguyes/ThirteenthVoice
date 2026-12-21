@@ -27,3 +27,14 @@ godot --path game --headless --export-release Windows /tmp/Cabinet.exe
 ```
 
 Тест проходит от входа к Марте, в архив, к столу и обратно, выбирает оба вопроса, проверяет повторный разговор и ортографическую проекцию. Для проверки с графикой используйте -- --capture с доступной папкой /tmp/views. Рабочий процесс cabinet.yml сохраняет три кадра и отдельный архив Windows.
+
+## Проверка Windows-пакета
+
+Сборка [431443c](https://github.com/imjusttryingguyes/ThirteenthVoice/actions/runs/50786556363) прошла импорт, маршрутный тест, графический прогон в Xvfb и экспорт Windows x64. Кадры игрового окна — [комната](room.png), [разговор](dialog.png), [приближение](near.png). Для проверки готового пакета в Godot 4.8 из этой папки
+
+```sh
+godot --headless --fixed-fps 60 --main-pack /path/to/Cabinet.pck -- --test
+godot --headless --fixed-fps 60 --main-pack /path/to/Cabinet.pck -s "$PWD/test_controls.gd"
+```
+
+Второй тест проверяет изменение масштаба, постоянство камеры, ширину правой панели, выбор мышью и клавиатурой и повторную реплику. Оба теста выполнены на пакете Windows под Linux. Запуск непосредственно на Windows требует отдельной проверки.
