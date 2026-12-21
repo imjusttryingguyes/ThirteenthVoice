@@ -14,14 +14,16 @@ def mat(name,h,emit=0):
   p.inputs['Emission Color'].default_value=(*c,1);p.inputs['Emission Strength'].default_value=emit
  else:
   t=n.new('ShaderNodeTexNoise');t.inputs['Scale'].default_value=5;t.inputs['Detail'].default_value=6;t.inputs['Distortion'].default_value=.5
-  l.new(n.new('ShaderNodeTexCoord').outputs['Object'],t.inputs[0])
+  v=n.new('ShaderNodeVectorMath');v.operation='MULTIPLY'
+  v.inputs[1].default_value=(.36,1.8,4.9) if name in ['Chestnut','Walnut','Ebony','Vellum'] else (1.4,1.2,.52)
+  l.new(n.new('ShaderNodeTexCoord').outputs['Object'],v.inputs[0]);l.new(v.outputs[0],t.inputs[0])
   a=n.new('ShaderNodeValToRGB');r=a.color_ramp;r.interpolation='CONSTANT';r.elements.remove(r.elements[1])
   for i,f in enumerate([.48,.74,.94,1.18,1.5]):
    e=r.elements.new(.32+i*.085) if i else r.elements[0];e.color=(*(k*f for k in c),1)
   l.new(t.outputs[0],a.inputs[0]);l.new(a.outputs[0],p.inputs[0])
   d=n.new('ShaderNodeBump');d.inputs['Distance'].default_value=.009;l.new(t.outputs[0],d.inputs['Height']);l.new(d.outputs[0],p.inputs['Normal'])
  return m
-wall,stone,wood,oak,dark,gold,red,hem,paper,cream,ink,green,black,blue=[mat(*v.split()) for v in ['Lime 657171','Sandstone b39b80','Walnut 593328','Chestnut 875032','Ebony 321e20','Bronze c68a42','Velvet 802632','Braid d4a056','Vellum d7b17c','Ivory ffe3ae','Sepia 643929','Malachite 254444','Iron 241d24','Slate 47505a']]
+wall,stone,wood,oak,dark,gold,red,hem,paper,cream,ink,green,black,blue=[mat(*v.split()) for v in ['Lime 757773','Sandstone b39b80','Walnut 593328','Chestnut 875032','Ebony 321e20','Bronze c68a42','Velvet 722b31','Braid d4a056','Vellum d7b17c','Ivory ffe3ae','Sepia 643929','Malachite 254444','Iron 241d24','Slate 47505a']]
 gold.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=.65
 sky=mat('Mist','ffe3c0',3);fire=mat('Flame','ffbc52',9)
 def group(name):
@@ -166,7 +168,7 @@ for i in range(27):
 lat(gold,1.51,-.3,.925,[(0,.14),(.032,.13),(.068,.045),(.14,.02),(.18,.055),(.22,.023),(.29,.025),(.32,.11),(.34,.105)])
 lat(cream,1.51,-.3,1.26,[(0,.042),(.27,.038)])
 lat(fire,1.51,-.3,1.53,[(0,.009),(.028,.019),(.094,0)])
-light((1.51,-.3,1.59),12,.065,(1,.42,.12))
+light((1.51,-.3,1.59),22,.065,(1,.42,.12))
 group('07 | Atlas')
 box(paper,-3.43,2.46,2.17,.91,.021,1.25)
 for i in range(9):
@@ -176,9 +178,9 @@ for i in range(9):
 for i in range(8):
  a=i*pi/4;rod(red,(-3.22,2.43,1.78),(-3.22+.126*cos(a),2.43,1.78+.126*sin(a)),.016,0)
 group('08 | Daylight')
-light((-1.85,3.12,2.55),490,1.85,(1,.79,.55),(.2,-1,.3))
-light((0,-3.3,3.6),165,4,(.85,.89,1),(0,0,1))
-d=b.data.lights.new('Sun','SUN');d.energy=4;d.angle=.055;d.color=(1,.75,.46);o=b.data.objects.new('Sun',d);G.objects.link(o);o.rotation_euler=Vector((.72,-1,-.68)).to_track_quat('-Z','Y').to_euler()
+light((-1.85,3.12,2.55),570,1.65,(1,.79,.55),(.2,-1,.3))
+light((0,-3.3,3.6),132,4,(.85,.89,1),(0,0,1))
+d=b.data.lights.new('Sun','SUN');d.energy=6;d.angle=.055;d.color=(1,.75,.46);o=b.data.objects.new('Sun',d);G.objects.link(o);o.rotation_euler=Vector((.82,-1,-.66)).to_track_quat('-Z','Y').to_euler()
 def cam(name,pos,target,lens,ortho=0):
  d=b.data.cameras.new(name);d.lens=lens;o=b.data.objects.new(name,d);G.objects.link(o);o.location=pos;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
  if ortho:d.type='ORTHO';d.ortho_scale=ortho
@@ -202,8 +204,127 @@ for i in range(24):
 for i in range(84):
  x=-1.7+i*.052
  rod(paper,(x,-2.61,.007),(x,-2.72+u(-.02,.02),.006),.009)
+# Второй проход. Сохраняем исходные камеры и масштаб.
+R.seed(314)
+brass=mat('Patina','916132')
+leaf=mat('Gilding','e6b96c')
+wine=mat('Lacquer','621d1f')
+linen=mat('Flax','b48e69')
+def ring(m,c,r,axis,width,steps=40):
+    q=Vector(axis).to_track_quat('Z','Y')
+    v=[]
+    for i in range(steps):
+        for j in range(6):
+            h=r+width*cos(j*tau/6)
+            v.append(q@Vector((h*cos(i*tau/steps),h*sin(i*tau/steps),width*sin(j*tau/6))))
+    mesh(m,v,[(6*i+j,6*i+(j+1)%6,6*((i+1)%steps)+(j+1)%6,6*((i+1)%steps)+j) for i in range(steps) for j in range(6)],c)
+def ball(m,p,r):
+    lat(m,*p,[(r*sin(i*pi/8),max(.0001,r*cos(i*pi/8))) for i in range(-4,5)],12)
+def path(m,points,r):
+    for A,B in zip(points,points[1:]):rod(m,A,B,r)
+group('12 | Oak panelling')
+for i in range(11):
+    y=-3.47+i*.56
+    if -2<y<0:continue
+    box(wood,-3.95,y,.65,.12,.56,1.25)
+    box(oak,-3.88,y,.68,.04,.49,1.02)
+    box(wood,-3.852,y,.68,.026,.43,.95)
+    box(oak,-3.92,y,1.28,.24,.56,.08)
+for i in range(9):
+    x=-3.65+i*.51
+    box(wood,x,2.44,.48,.508,.16,.89)
+    box(oak,x,2.34,.48,.43,.07,.67)
+    box(wood,x,2.3,.48,.38,.04,.61)
+for z,m,h in [(1.02,wood,.07),(.89,oak,.1),(.81,brass,.019)]:
+    box(m,-1.61,2.38,z,4.63,.21,h)
+for x in [-3.8,-.72,.54]:
+    for z,w,h in [(1.2,.2,.15),(1.3,.24,.06),(2.68,.2,2.7),(4,.29,.14),(4.12,.37,.11)]:
+        box(wood,x,2.34,z,w,.26,h)
+    for j in [-1,0,1]:rod(oak,(x+.052*j,2.2,1.37),(x+.052*j,2.2,3.94),.012)
+# Стрельчатые переплёты
+for x in [-2.7,-2.3,-1.9,-1.5,-1.1]:
+    for side in [-1,1]:
+        path(wood,[(x+side*.2*cos(i*pi/16),2.636,2.42+.43*sin(i*pi/16)) for i in range(9)],.015)
+    ring(wood,(x,2.65,3.16),.176,(0,1,0),.019)
+for X in [.79,2.26,3.79]:
+    for z in [1,1.58,2.16,2.74,3.32,3.92]:
+        box(oak,X,1.778,z,.144,.119,.094,.009)
+        box(brass,X,1.772,z-.047,.124,.112,.012)
+        box(wood,X,1.805,z-.286,.082,.08,.454)
+        rod(oak,(X,1.751,z-.48),(X,1.751,z-.1),.018)
+for z in [1,1.58,2.16,2.74,3.32]:
+    box(brass,2.27,1.76,z+.019,3.17,.025,.009)
+group('13 | Armillary')
+x,y=-3.18,1.18
+for dx in [-.37,.37]:
+    for dy in [-.29,.29]:
+        lat(wood,x+dx,y+dy,0,[(0,.057),(.09,.071),(.14,.037),(.52,.056),(.61,.082),(.66,.058),(.8,.066)])
+for z,w,h,m in [(.24,.84,.05,wood),(.79,.94,.18,wood),(.89,1.03,.055,oak),(.93,1.05,.04,dark)]:
+    box(m,x,y,z,w,w-.19,h)
+lat(brass,x,y,.95,[(0,.26),(.04,.26),(.06,.21),(.1,.13),(.17,.065),(.22,.12)])
+c=(x,y,1.58)
+for ax,r,w in [((.3,1,.2),.442,.021),((0,0,1),.421,.015),((1,0,.45),.36,.012),((-.46,0,1),.367,.012),((-.47,.4,.8),.364,.01)]:
+    ring(gold,c,r,ax,w,56)
+ball(green,c,.133)
+rod(gold,(x+.22,y,1.1),(x-.22,y,2.06),.013)
+ball(leaf,(x-.22,y,2.06),.03)
+for i in range(4):book(x,y,.264+i*.098,.43,.08,u(-.2,.2),[green,oak,red,dark][i])
+group('14 | Upholstery')
+for i in range(13):
+    for X in [-.561,-.079]:ball(brass,(X,1.267,.765+i*.061),.009)
+for i in range(3):
+    for j in range(4):
+        ball(brass,(-.49+i*.142+.064*(j%2),1.26,.93+.156*j),.014)
+for i in range(2):
+    path(oak,[(-.64+k*.64/24,1.285,1.59+.118*sin(k*pi/24)-i*.034) for k in range(25)],.013)
+ring(brass,(-.32,1.267,1.695),.054,(0,1,0),.008)
+for i in [-1,1]:
+    rod(gold,(-.32,1.26,1.657),(-.32+.04*i,1.26,1.713),.009,.001)
+for X in [-.88,-.27,1.19,1.81]:
+    for z in [.188,.65]:
+        box(brass,X,-.526,z,.167,.147,.012)
+    for dx in [-.032,0,.032]:rod(wood,(X+dx,-.56,.215),(X+dx,-.56,.625),.01)
+for X in [-.58,1.5]:
+    for r,m in [(.19,oak),(.159,brass)]:
+        path(m,[(X+r*cos(i*pi/2),-.505,.418+r*sin(i*pi/2)) for i in range(5)],.011)
+    ring(gold,(X,-.509,.418),.063,(0,1,0),.009)
+box(brass,.462,-.592,.847,2.97,.014,.01)
+for i in range(9):
+    X=.17+i*.158
+    box(gold,X,-.544,.747,.025,.012,.025,0).rotation_euler.y=.785
+group('15 | Seal and letters')
+ring(wine,(.58,-.41,.985),.041,(0,0,1),.005)
+for i in [-1,1]:
+    rod(wine,(.58,-.435,.986),(.58+.023*i,-.392,.986),.004)
+lat(gold,1.253,-.384,.93,[(0,.049),(.026,.046),(.038,.022),(.058,.023)])
+lat(wood,1.253,-.384,.986,[(0,.019),(.03,.022),(.112,.038),(.133,.022)])
+for z in [1.02,1.095,1.21,1.243]:
+    ring(gold,(1.02,-.21,z),.086 if z<1.04 else .044,(0,0,1),.005) if z<1.13 else ring(gold,(1.51,-.3,z),.032,(0,0,1),.006)
+for i in range(7):
+    a=i*2.4
+    X=1.51+.038*cos(a);Y=-.3+.038*sin(a)
+    rod(cream,(X,Y,1.524),(X,Y,1.52-u(.025,.12)),.009,.004)
+for i in range(3):
+    A=Vector((-.69+i*.089,-.14,1.31+(i%2)*.048))
+    D=Vector((-.086,.38,0))
+    rod(paper,A,A+D,.046,n=18)
+    rod(ink,A,A-D*.006,.023,n=18)
+    for t in [.41,.45,.49]:ring(wine,A+D*t,.047,D,.006)
+# Переплёты и следы использования на кромках
+for o in list(b.data.collections['06 | Correspondence'].objects):
+    if o.type=='MESH' and o.data.materials[0]==paper and o.name.startswith('Vellum') and o.location.z<1.28 and o.location.z>0.98:
+        for _ in range(10):
+            a=o.rotation_euler.z
+            X,Y,Z=o.location
+            box(linen,X+.161*sin(a),Y-.161*cos(a),Z+u(-.046,.046),u(.27,.44),.002,.0015,0,a)
+for i in range(64):
+    X=u(-.99,1.89)
+    if -.54<X<.17:continue
+    z=u(.898,.915)
+    face(oak,[(X,-.591,z),(X+u(.012,.08),-.591,z+.002),(X,-.591,z+.004)])
+
 s.cycles.sample_clamp_indirect=3
-s.render.filepath='//Study.png'
+s.render.filepath='//Story.png'
 for area in b.context.screen.areas:
  if area.type=='VIEW_3D':
   area.spaces.active.region_3d.view_perspective='CAMERA';area.spaces.active.overlay.show_overlays=False;area.spaces.active.shading.color_type='MATERIAL'
