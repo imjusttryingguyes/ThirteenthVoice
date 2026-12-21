@@ -1,0 +1,225 @@
+import bpy as b,random as R, math
+from math import *
+from mathutils import Vector
+R.seed(13);u=R.uniform
+b.ops.wm.read_factory_settings(use_empty=True)
+s=b.context.scene;s.render.engine='CYCLES';s.cycles.samples=72;s.cycles.use_denoising=False;s.cycles.max_bounces=4
+s.world=b.data.worlds.new('Dawn');s.world.color=(.24,.28,.36)
+s.view_settings.view_transform='AgX';s.view_settings.look='AgX - Medium High Contrast'
+def mat(name,h,emit=0):
+ m=b.data.materials.new(name);m.use_nodes=True;n=m.node_tree.nodes;l=m.node_tree.links
+ p=n.get('Principled BSDF');c=[(v/255)**2.2 for v in bytes.fromhex(h)]
+ m.diffuse_color=(*c,1);p.inputs['Roughness'].default_value=.78
+ if emit:
+  p.inputs['Emission Color'].default_value=(*c,1);p.inputs['Emission Strength'].default_value=emit
+ else:
+  t=n.new('ShaderNodeTexNoise');t.inputs['Scale'].default_value=5;t.inputs['Detail'].default_value=6;t.inputs['Distortion'].default_value=.5
+  l.new(n.new('ShaderNodeTexCoord').outputs['Object'],t.inputs[0])
+  a=n.new('ShaderNodeValToRGB');r=a.color_ramp;r.interpolation='CONSTANT';r.elements.remove(r.elements[1])
+  for i,f in enumerate([.48,.74,.94,1.18,1.5]):
+   e=r.elements.new(.32+i*.085) if i else r.elements[0];e.color=(*(k*f for k in c),1)
+  l.new(t.outputs[0],a.inputs[0]);l.new(a.outputs[0],p.inputs[0])
+  d=n.new('ShaderNodeBump');d.inputs['Distance'].default_value=.009;l.new(t.outputs[0],d.inputs['Height']);l.new(d.outputs[0],p.inputs['Normal'])
+ return m
+wall,stone,wood,oak,dark,gold,red,hem,paper,cream,ink,green,black,blue=[mat(*v.split()) for v in ['Lime 657171','Sandstone b39b80','Walnut 593328','Chestnut 875032','Ebony 321e20','Bronze c68a42','Velvet 802632','Braid d4a056','Vellum d7b17c','Ivory ffe3ae','Sepia 643929','Malachite 254444','Iron 241d24','Slate 47505a']]
+gold.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=.65
+sky=mat('Mist','ffe3c0',3);fire=mat('Flame','ffbc52',9)
+def group(name):
+ global G
+ G=b.data.collections.new(name);s.collection.children.link(G)
+def mesh(M,v,f,pos=(0,0,0),be=0,rot=(0,0,0)):
+ d=b.data.meshes.new(M.name);d.from_pydata(v,[],f);d.materials.append(M);o=b.data.objects.new(M.name,d);G.objects.link(o);o.location=pos;o.rotation_euler=rot
+ if be:
+  mod=o.modifiers.new('Edges','BEVEL');mod.width=be;mod.segments=1
+ return o
+def box(m,x,y,z,w,d,h,e=.005,a=0):
+ return mesh(m,[(i*w/2,j*d/2,k*h/2) for k in [-1,1] for j in [-1,1] for i in [-1,1]],[(0,2,3,1),(4,5,7,6),(0,1,5,4),(1,3,7,5),(3,2,6,7),(2,0,4,6)],(x,y,z),e,(0,0,a))
+def lat(m,x,y,z,P,n=16):
+ v=[(r*cos(i*tau/n),r*sin(i*tau/n),h) for h,r in P for i in range(n)]
+ return mesh(m,v,[tuple(reversed(range(n))),tuple(range(len(v)-n,len(v)))]+[(j+i,j+(i+1)%n,j+n+(i+1)%n,j+n+i) for j in range(0,len(v)-n,n) for i in range(n)],(x,y,z))
+def rod(m,A,B,r,q=None,n=8):
+ V=Vector(B)-Vector(A);o=lat(m,*A,[(0,r),(V.length,q if q!=None else r)],n);o.rotation_euler=V.to_track_quat('Z','Y').to_euler();return o
+def face(m,V):return mesh(m,V,[tuple(range(len(V)))])
+def light(pos,power,size,color,target=None):
+ d=b.data.lights.new('Light','AREA' if target else 'POINT');d.energy=power;d.color=color
+ if target:d.shape='DISK';d.size=size
+ else:d.shadow_soft_size=size
+ o=b.data.objects.new('Light',d);G.objects.link(o);o.location=pos
+ if target:o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
+group('01 | Cabinet')
+for i in range(16):
+ for j in range(13):box([stone,blue][(i+j)%2],(i-7.5)*.5,(j-7)*.5,-.053,.499,.499,.1,.007)
+box(dark,0,-.5,-.19,8.15,6.65,.23,.03)
+for x,w in [(-3.45,1.1),(1.55,4.9)]:box(wall,x,2.68,2.3,w,.34,4.6)
+for z,h in [(.45,.9),(4.25,.7)]:box(wall,-1.9,2.68,z,2,.34,h)
+box(wall,-4.1,-.53,2.3,.22,6.75,4.6)
+for z,h,m in [(.12,.24,wood),(.26,.04,oak),(4.35,.19,wood),(4.2,.06,oak),(4.55,.12,dark)]:
+ box(m,0,2.48,z,8,.15,h)
+ for i in ([-1,1] if z<1 else [-1]):box(m,i*3.96,-.6,z,.13,6.3,h)
+for x in [-3.91,3.88,-.74]:
+ box(wood,x,2.42,2.28,.17,.18,4.54)
+ for z in [.34,4.08]:box(oak,x,2.4,z,.25,.24,.13)
+group('02 | Window and city')
+box(stone,-1.9,2.49,.91,2.32,.75,.13,.023)
+for i in range(6):box(wood,-2.9+i*.4,2.71,2.4,.045,.1,3)
+for i in range(7):box(wood,-1.9,2.71,.95+i*.49,2,.11,.043)
+box(sky,-2,10,4,30,.1,17).visible_shadow=False
+far=mat("Distance","b2aaa1",1.1);haze=mat("City","dbbea1",1.3)
+for i in range(22):
+ x=u(-7,3);y=u(5,9);z=u(.4,1.8)
+ box(haze,x,y,z-2,.75,.76,4)
+ lat(far,x,y,z,[(0,.65),(u(.4,1.9),.015)],4)
+for x,z in [(-3.4,2.1),(-2.1,1.42)]:
+ lat(haze,x,5,z, [(-4,.31),(0,.31),(.05,.37),(.14,.37)])
+ lat(far,x,5,z+.14,[(0,.45),(.25,.3),(1.22,.02)])
+ for j in range(3):box(far,x+(j-1)*.16,4.69,z-.2,.055,.04,.28)
+def cloth(x,y,z,w,h,drift):
+ def pt(i,j):
+  a=i/40;t=j/16
+  return (x+(a-.5)*w+drift*sin(t*2),y+.054*cos(10*pi*a+t),z-t*(h-.18*abs(a-.5)*2))
+ mesh(red,[pt(i,j) for j in range(17) for i in range(41)],[(k,k+41,k+42,k+1) for k in range(656) if k%41!=40])
+ for i in range(40):face(hem,[pt(i,16),pt(i+1,16),tuple(Vector(pt(i+1,16))-Vector((0,0,.08))),tuple(Vector(pt(i,16))-Vector((0,0,.08)))])
+cloth(-2.77,2.28,4.2,.58,3.35,-.36);cloth(-.17,2.27,4.2,.85,2.52,0)
+def tree(x,y,z,f):
+ def p(i,j):return(x+i*f,y,z+j*f)
+ rod(hem,p(0,0),p(0,1),.013*f)
+ for j in [.2,.43,.66]:
+  for i in [-1,1]:
+   rod(hem,p(0,j),p(.26*i,j+.24),.012*f)
+   for a in [.13,.26]:
+    A=p(i*a,j+a*.92);rod(hem,A,p(i*(a+.035),j+a*.92+.073),.006*f,.035*f,4);rod(hem,p(i*(a+.035),j+a*.92+.073),p(i*(a+.09),j+a*.92+.15),.035*f,.001,4)
+ rod(hem,p(0,.94),p(0,1.12),.066*f,0,5)
+tree(-.17,2.19,2.1,.86)
+group('03 | Branches')
+lat(green,-2.25,2.26,.97,[(0,.11),(.28,.16),(.33,.074),(.42,.075),(.435,.092)])
+for i in range(10):
+ A=(-2.25,2.26,1.35);B=(-2.25+u(-.42,.42),2.24+u(-.12,.1),u(1.64,2.09));rod(wood,A,B,.012,.004)
+ for j in range(4):
+  P=Vector(A).lerp(Vector(B),u(.45,1));Q=P+Vector((u(-.1,.1),0,.083));rod(wood,P,Q,.004);lat(red,*Q,[(-.025,.006),(0,.025),(.036,.005)],7)
+group('04 | Archive')
+for x in [1.48,3.07]:
+ box(dark,x,2.4,1.98,1.56,.12,3.96)
+ for X in [x-.75,x+.75]:
+  box(wood,X,2.14,2,.09,.56,4);box(oak,X,1.845,2,.045,.039,3.98)
+ for z in [.13,1,1.58,2.16,2.74,3.32,3.92,4]:
+  box(wood,x,2.12,z,1.58,.62,.078);box(oak,x,1.8,z,1.58,.05,.027)
+  if z<1 or z>3.4:continue
+  X=x-.68
+  while X<x+.55:
+   w=u(.075,.165);h=u(.31,.505);Y=u(1.82,1.96);M=R.choice([wood,oak,dark,green,blue,red])
+   box(M,X+w/2,Y+.17,z+.04+h/2,w,.34,h)
+   for H in [.05,h-.06,h-.092]:box(R.choice([gold,oak]),X+w/2,Y-.004,z+.04+H,w,.009,.011,.001)
+   if R.random()<.4:box(paper,X+w/2,Y-.005,z+h*.62,w*.7,.01,.042)
+   X+=w+.006
+ for X in [x-.35,x+.35]:
+  box(oak,X,2.1,.56,.68,.53,.77);box(wood,X,1.82,.56,.56,.04,.64);rod(gold,(X,1.79,.6),(X,1.73,.6),.035)
+group('05 | Chancellor')
+for w,d,z,h,m in [(3.02,1.18,.88,.09,wood),(2.95,1.14,.81,.05,oak),(2.83,1.04,.75,.08,dark),(2.87,1.06,.08,.16,wood)]:
+ box(m,.46,0,z,w,d,h,.014)
+box(wood,.46,-.41,.42,2.76,.15,.65)
+for x in [-.66,1.58]:
+ box(wood,x,0,.44,.52,.94,.7)
+ for j in range(3):
+  box(oak,x,.48,.23+j*.21,.48,.06,.18);rod(gold,(x,.5,.23+j*.21),(x,.56,.23+j*.21),.028)
+for x in [-.88,-.27,1.19,1.81]:
+ box(oak,x,-.51,.43,.13,.095,.66)
+ for z in [.15,.685]:box(wood,x,-.52,z,.18,.14,.08)
+for r,m in [(.45,dark),(.49,oak),(.535,gold)]:
+ for i in range(20):
+  def arc(k):return(.46+r*cos(k*pi/20),-.505,.153+r*sin(k*pi/20))
+  rod(m,arc(i),arc(i+1),.011 if m==gold else .031)
+for x,w,m in [(-.18,.64,hem),(-.18,.57,red)]:
+ box(m,x,0,.931 if m==hem else .939,w,1.21,.007)
+ box(m,x,-.603 if m==hem else -.61,.627,w,.009,.61)
+box(hem,-.18,-.619,.336,.58,.008,.03)
+for i in range(30):rod(gold,(-.49+i*.021,-.603,.33),(-.49+i*.021,-.603,u(.25,.3)),.007)
+tree(-.18,-.63,.425,.38)
+box(wood,-.32,1.1,.5,.7,.62,.12);box(red,-.32,1.08,.59,.67,.56,.1,.04)
+for x in [-.64,0]:
+ for y in [.86,1.36]:
+  lat(wood,x,y,0,[(0,.045),(.08,.055),(.14,.035),(.45,.05),(.5,.05)])
+ lat(wood,x,1.36,.5,[(0,.042),(1.09,.047),(1.13,.071),(1.2,.025),(1.25,.059),(1.32,.002)])
+box(wood,-.32,1.36,1.12,.63,.09,.99,.04);box(red,-.32,1.3,1.14,.54,.055,.85,.027)
+for i in range(12):
+ def crest(k):return(-.64+k*.64/12,1.36,1.6+.11*sin(k*pi/12))
+ rod(wood,crest(i),crest(i+1),.064)
+group('06 | Correspondence')
+def book(x,y,z,w,h,a,m):
+ for H in [0,h]:box(m,x,y,z+H+.009,w,.34,.018,.005,a)
+ box(paper,x,y,z+.009+h/2,w-.03,.32,h,.004,a)
+ box(m,x+w*.48*cos(a),y+w*.48*sin(a),z+.01+h/2,.04,.34,h,.007,a)
+for x,y in [(-.59,-.05),(1.7,.21)]:
+ for i in range(3):book(x,y,.938+i*.12,.51,.102,u(-.3,.3),[wood,green,oak][i])
+for x,y,a in [(.53,.04,.21),(.77,-.14,-.17),(.5,-.25,-.24)]:
+ z=.945-y*.035
+ box(cream,x,y,z,.42,.51,.005,.001,a)
+ for i in range(12):
+  Y=.2-i*.029;box(ink,x-Y*sin(a),y+Y*cos(a),z+.003,u(.2,.36),.005,.001,0,a)
+lat(red,.58,-.41,.963,[(0,.054),(.014,.057),(.02,.041)])
+lat(black,1.02,-.21,.926,[(0,.09),(.11,.084),(.14,.045),(.165,.056)])
+A=(1.02,-.21,1.075);B=(1.34,-.2,1.62);rod(gold,A,B,.009,.002)
+for i in range(27):
+ t=.22+i*.028;P=Vector(A).lerp(Vector(B),t)
+ for j in [-1,1]:
+  D=Vector((j*.89,0,-j*.46))*.057*sin((t-.22)*4)**.65+Vector((.029,0,.058))
+  face(cream,[P,P+D,P+D+Vector((.009,0,.018)),P+Vector((.009,0,.018))])
+lat(gold,1.51,-.3,.925,[(0,.14),(.032,.13),(.068,.045),(.14,.02),(.18,.055),(.22,.023),(.29,.025),(.32,.11),(.34,.105)])
+lat(cream,1.51,-.3,1.26,[(0,.042),(.27,.038)])
+lat(fire,1.51,-.3,1.53,[(0,.009),(.028,.019),(.094,0)])
+light((1.51,-.3,1.59),12,.065,(1,.42,.12))
+group('07 | Atlas')
+box(paper,-3.43,2.46,2.17,.91,.021,1.25)
+for i in range(9):
+ X=u(-3.8,-3.16);Z=u(1.76,2.44)
+ for j in range(7):
+  A=(X,2.44,Z);X=max(-3.84,min(-3.04,X+u(-.1,.1)));Z+=.044;rod(blue if i<2 else ink,A,(X,2.44,Z),.008)
+for i in range(8):
+ a=i*pi/4;rod(red,(-3.22,2.43,1.78),(-3.22+.126*cos(a),2.43,1.78+.126*sin(a)),.016,0)
+group('08 | Daylight')
+light((-1.85,3.12,2.55),490,1.85,(1,.79,.55),(.2,-1,.3))
+light((0,-3.3,3.6),165,4,(.85,.89,1),(0,0,1))
+d=b.data.lights.new('Sun','SUN');d.energy=4;d.angle=.055;d.color=(1,.75,.46);o=b.data.objects.new('Sun',d);G.objects.link(o);o.rotation_euler=Vector((.72,-1,-.68)).to_track_quat('-Z','Y').to_euler()
+def cam(name,pos,target,lens,ortho=0):
+ d=b.data.cameras.new(name);d.lens=lens;o=b.data.objects.new(name,d);G.objects.link(o);o.location=pos;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
+ if ortho:d.type='ORTHO';d.ortho_scale=ortho
+ return o
+C=cam('Story',(1.63,-5.48,2.08),(-.19,.5,1.45),42)
+I=cam('Play',(4,-12,10),(0,-.35,1.94),42,14.8)
+s.camera=C;s.render.resolution_x=1600;s.render.resolution_y=900;s.render.resolution_percentage=100
+group('09 | West door')
+for i in range(9):box(wood,-3.96,-1.7+i*.165,1.29,.09,.16,2.58)
+for y in [-1.87,-.21]:
+ box(oak,-3.91,y,1.37,.22,.18,2.74)
+ for z in [.22,2.55]:box(wood,-3.9,y,z,.29,.26,.18)
+for z in [.45,2.14,2.68]:box(wood if z>2.5 else black,-3.85,-1.04,z,.12,1.94 if z>2.5 else 1.42,.16 if z>2.5 else .075)
+rod(gold,(-3.9,-1.54,1.13),(-3.72,-1.54,1.13),.059)
+group('10 | Carpet')
+for i,(m,k) in enumerate([(dark,0),(red,.06),(gold,.14),(red,.17),(hem,.3),(red,.33)]):
+ box(m,.45,-.91,.005+i*.003,4.35-k,3.42-k,.003,0)
+for i in range(24):
+ x=-1.47+i*.166
+ for y in [-2.36,.54]:box(hem,x,y,.024,.068,.068,.004,0,pi/4)
+for i in range(84):
+ x=-1.7+i*.052
+ rod(paper,(x,-2.61,.007),(x,-2.72+u(-.02,.02),.006),.009)
+s.cycles.sample_clamp_indirect=3
+s.render.filepath='//Study.png'
+for area in b.context.screen.areas:
+ if area.type=='VIEW_3D':
+  area.spaces.active.region_3d.view_perspective='CAMERA';area.spaces.active.overlay.show_overlays=False;area.spaces.active.shading.color_type='MATERIAL'
+s.name='01 Story'
+b.ops.scene.new(type='FULL_COPY')
+s=b.context.scene;s.name='02 Play'
+s.camera=next(o for o in s.objects if o.name.startswith("Play"))
+for o in s.objects:
+ if o.location.y>4 and o.type=='MESH':o.visible_camera=False
+group('11 | Window light')
+box(sky,-1.9,2.88,2.4,2,.015,3).visible_shadow=False
+s.world=s.world.copy();s.world.use_nodes=True
+n=s.world.node_tree.nodes;l=s.world.node_tree.links
+a=n.new('ShaderNodeMixRGB');a.inputs[1].default_value=(.24,.28,.36,1);a.inputs[2].default_value=(.019,.015,.024,1)
+l.new(n.new('ShaderNodeLightPath').outputs[0],a.inputs[0]);l.new(a.outputs[0],n.get('Background').inputs[0])
+s.render.filepath='//Play.png'
+b.context.window.scene=b.data.scenes['01 Story']
+b.context.preferences.filepaths.save_version=0
+b.ops.wm.save_as_mainfile(filepath=b.path.abspath('//Cabinet.blend'),compress=True)
