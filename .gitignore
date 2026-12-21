@@ -33,3 +33,10 @@ __pycache__/
 
 # Private character references and large locally staged Meshy source archives
 /reference/private/
+
+# Local workspace, reports, private inputs and portable tools
+/.tv/
+/art/experiments/cabinet_3d/game/housekeeper_*.png
+*.blend[0-9]
+/art/experiments/cabinet_3d/game/*.import
+/art/experiments/cabinet_3d/game/*.uid

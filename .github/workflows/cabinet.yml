@@ -1,0 +1,54 @@
+name: Cabinet playtest and local tools
+on:
+  pull_request:
+    paths: ['tools/tv/**', 'tv', 'tv.cmd', '.github/workflows/cabinet.yml', 'art/experiments/cabinet_3d/game/**', 'art/experiments/cabinet_3d/test_controls.gd']
+concurrency:
+  group: cabinet-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install portable Godot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/tv/setup_windows.py --templates
+      - name: Check local startup
+        run: python tools/tv/start.py
+      - name: Check launcher
+        run: .\tv.cmd status
+      - name: Build and verify Windows package
+        run: .\tv.cmd build
+      - name: Verify offline setup
+        run: python tools/tv/setup_windows.py --templates
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Local-Cabinet-Win64
+          path: .tv/build/Cabinet-Win64.zip
+          include-hidden-files: true
+          if-no-files-found: error
+  views:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install engine
+        run: |
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o /tmp/editor.zip
+          unzip -q /tmp/editor.zip -d /tmp
+          sudo install -m 755 /tmp/Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
+      - run: ./tv test
+      - run: LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a ./tv visual-test
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Local-Views
+          path: .tv/views
+          include-hidden-files: true
+          if-no-files-found: error
