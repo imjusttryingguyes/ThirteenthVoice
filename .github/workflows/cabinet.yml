@@ -1,0 +1,46 @@
+name: Cabinet playtest
+on:
+  push:
+    branches: [art/cabinet-3d-light]
+    paths: ['art/experiments/cabinet_3d/game/**', '.github/workflows/cabinet.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    env:
+      TAG: 4.8-stable
+      GAME: art/experiments/cabinet_3d/game
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and Windows template
+        run: |
+          set -eu
+          url=https://github.com/godotengine/godot-builds/releases/download/$TAG/Godot_v${TAG}
+          curl -fL --retry 3 "${url}_linux.x86_64.zip" -o /tmp/g.zip
+          unzip -q /tmp/g.zip -d /tmp
+          sudo install -m 755 /tmp/Godot_v${TAG}_linux.x86_64 /usr/local/bin/godot
+          curl -fL --retry 3 "${url}_export_templates.tpz" -o /tmp/t.zip
+          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
+          unzip -j /tmp/t.zip templates/windows_release_x86_64.exe -d ~/.local/share/godot/export_templates/4.8.stable
+          mkdir -p /tmp/win /tmp/views
+      - name: Import and test
+        run: |
+          godot --headless --path "$GAME" --import
+          godot --headless --path "$GAME" -- --test
+      - name: Render
+        run: |
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path "$GAME" --audio-driver Dummy --resolution 1280x720 -- --capture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cabinet-views
+          path: /tmp/views
+          if-no-files-found: error
+      - name: Export
+        run: godot --headless --path "$GAME" --export-release Windows /tmp/win/Cabinet.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cabinet-Windows
+          path: /tmp/win
+          if-no-files-found: error
